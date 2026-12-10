@@ -33,4 +33,11 @@ class ChemaHairCopyTest(unittest.TestCase):
         ficha = next(n for n in data if n.get("slug") == SLUG)
         self.assertEqual(ficha["horario"], HORARIO)
 
+    def test_browser_category_shard_matches_the_source_record(self):
+        shard = DATA.parents[2] / "public" / "datos" / "peluquerias-estetica.json"
+        rendered = [n for n in json.loads(shard.read_text(encoding="utf-8")) if n.get("slug") == SLUG]
+        source = [n for n in json.loads(DATA.read_text(encoding="utf-8")) if n.get("slug") == SLUG]
+        self.assertEqual(len(rendered), 1)
+        self.assertEqual(rendered[0], source[0], "La ficha tras cargar JavaScript debe coincidir con el HTML prerenderizado")
+
 if __name__ == "__main__": unittest.main()
