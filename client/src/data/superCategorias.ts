@@ -82,7 +82,7 @@ export const superCategorias: SuperCategoria[] = [
   {
     slug: "belleza",
     nombre: "Belleza y bienestar",
-    descripcion: "Peluquerías, estética, tatuajes y masaje. Cuidarse cerca de casa.",
+    descripcion: "Peluquerías, centros de estética, micropigmentación, tatuajes y masaje. Cuidarse cerca de casa.",
     icono: "Sparkles",
     color: {
       bg: "from-fuchsia-500/20 to-fuchsia-400/10",
@@ -90,7 +90,7 @@ export const superCategorias: SuperCategoria[] = [
       border: "border-fuchsia-500/20",
       hover: "hover:border-fuchsia-500/40 hover:shadow-fuchsia-500/10",
     },
-    categorias: ["tatuajes", "peluquerias-estetica", "masajes-bienestar"],
+    categorias: ["tatuajes", "peluquerias-estetica", "centros-estetica", "masajes-bienestar"],
   },
   {
     slug: "academias",
