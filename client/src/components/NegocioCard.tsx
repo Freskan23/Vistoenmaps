@@ -79,6 +79,12 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
             <span>{negocio.direccion}</span>
           </div>
         ) : null}
+        {negocio.telefono ? (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Phone className="w-4 h-4 shrink-0 text-primary" />
+            <span>{negocio.telefono}</span>
+          </div>
+        ) : null}
         {negocio.horario ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="w-4 h-4 shrink-0 text-accent" />
@@ -88,47 +94,55 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
       </div>
 
       {/* Servicios */}
-      <div className="flex flex-wrap gap-1.5 mb-4">
-        {(negocio.servicios_destacados || []).slice(0, 3).map((servicio, index) => (
-          <span
-            key={servicio}
-            className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${
-              index === 0
-                ? "bg-primary/10 text-primary"
-                : index === 1
-                  ? "bg-accent/10 text-accent"
-                  : "bg-amber-50 text-amber-700"
-            }`}
-          >
-            {servicio}
-          </span>
-        ))}
-        {(negocio.servicios_destacados || []).length > 3 && (
-          <span className="text-xs text-muted-foreground px-1">
-            +{(negocio.servicios_destacados || []).length - 3} mas
-          </span>
-        )}
-      </div>
+      {(negocio.servicios_destacados || []).length > 0 && (
+        <div className="flex flex-wrap gap-1.5 mb-4">
+          {(negocio.servicios_destacados || []).slice(0, 3).map((servicio, index) => (
+            <span
+              key={servicio}
+              className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${
+                index === 0
+                  ? "bg-primary/10 text-primary"
+                  : index === 1
+                    ? "bg-accent/10 text-accent"
+                    : "bg-amber-50 text-amber-700"
+              }`}
+            >
+              {servicio}
+            </span>
+          ))}
+          {(negocio.servicios_destacados || []).length > 3 && (
+            <span className="text-xs text-muted-foreground px-1">
+              +{(negocio.servicios_destacados || []).length - 3} mas
+            </span>
+          )}
+        </div>
+      )}
 
       {/* CTAs */}
-      <div className="flex gap-2 pt-3 border-t border-border/40">
-        <a
-          href={`tel:${(negocio.telefono || "").replace(/\s/g, "")}`}
-          className="flex-1 flex items-center justify-center gap-2 bg-accent text-white font-semibold text-sm py-2.5 rounded-xl hover:opacity-90 transition-opacity shadow-[0_2px_8px_rgba(234,88,12,0.25)]"
-        >
-          <Phone className="w-4 h-4" />
-          Llamar
-        </a>
-        <a
-          href={negocio.url_google_maps}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex-1 flex items-center justify-center gap-2 bg-primary text-white font-semibold text-sm py-2.5 rounded-xl hover:opacity-90 transition-opacity shadow-[0_2px_8px_rgba(37,99,235,0.25)]"
-        >
-          <ExternalLink className="w-4 h-4" />
-          Ver en Maps
-        </a>
-      </div>
+      {(negocio.telefono || negocio.url_google_maps) && (
+        <div className="flex gap-2 pt-3 border-t border-border/40">
+          {negocio.telefono ? (
+            <a
+              href={`tel:${negocio.telefono.replace(/\s/g, "")}`}
+              className="flex-1 flex items-center justify-center gap-2 bg-accent text-white font-semibold text-sm py-2.5 rounded-xl hover:opacity-90 transition-opacity shadow-[0_2px_8px_rgba(234,88,12,0.25)]"
+            >
+              <Phone className="w-4 h-4" />
+              Llamar
+            </a>
+          ) : null}
+          {negocio.url_google_maps ? (
+            <a
+              href={negocio.url_google_maps}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 flex items-center justify-center gap-2 bg-primary text-white font-semibold text-sm py-2.5 rounded-xl hover:opacity-90 transition-opacity shadow-[0_2px_8px_rgba(37,99,235,0.25)]"
+            >
+              <ExternalLink className="w-4 h-4" />
+              Ver en Maps
+            </a>
+          ) : null}
+        </div>
+      )}
     </article>
   );
 }

@@ -289,7 +289,7 @@ export default function NegocioPage() {
         : "",
       ``,
       `Negocio: ${neg.nombre}`,
-      `Direccion: ${neg.direccion}`,
+      neg.direccion ? `Direccion: ${neg.direccion}` : "",
     ]
       .filter(Boolean)
       .join("\n");
@@ -350,7 +350,7 @@ export default function NegocioPage() {
     description: neg.descripcion || `${cat.nombre} en ${bar.nombre}, ${ciu.nombre}`,
     address: {
       "@type": "PostalAddress",
-      streetAddress: neg.direccion,
+      streetAddress: neg.direccion || undefined,
       addressLocality: ciu.nombre,
       addressRegion: ciu.comunidad_autonoma,
       addressCountry: "ES",
@@ -596,15 +596,17 @@ export default function NegocioPage() {
                 <FileText className="w-5 h-5" />
                 Pedir presupuesto
               </button>
-              <a
-                href={neg.url_google_maps}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 flex items-center justify-center gap-2.5 bg-white/10 backdrop-blur-sm border border-white/15 text-white font-semibold py-3.5 rounded-xl hover:bg-white/20 transition-all duration-200 text-sm md:text-base"
-              >
-                <ExternalLink className="w-5 h-5" />
-                Ver en Maps
-              </a>
+              {neg.url_google_maps ? (
+                <a
+                  href={neg.url_google_maps}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 flex items-center justify-center gap-2.5 bg-white/10 backdrop-blur-sm border border-white/15 text-white font-semibold py-3.5 rounded-xl hover:bg-white/20 transition-all duration-200 text-sm md:text-base"
+                >
+                  <ExternalLink className="w-5 h-5" />
+                  Ver en Maps
+                </a>
+              ) : null}
             </div>
           </motion.div>
         </div>
@@ -1122,21 +1124,25 @@ export default function NegocioPage() {
                   Contacto
                 </h3>
                 <div className="space-y-0">
-                  {/* Address */}
-                  <div className="flex items-start gap-3 py-3">
-                    <div className="w-8 h-8 rounded-lg bg-[#1B4965]/8 flex items-center justify-center shrink-0">
-                      <MapPin className="w-4 h-4 text-[#1B4965]" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
-                        Direccion
-                      </p>
-                      <p className="text-foreground text-sm mt-0.5">
-                        {neg.direccion}
-                      </p>
-                    </div>
-                  </div>
-                  <Separator />
+                  {/* Address: las zonas de servicio no tienen calle */}
+                  {neg.direccion ? (
+                    <>
+                      <div className="flex items-start gap-3 py-3">
+                        <div className="w-8 h-8 rounded-lg bg-[#1B4965]/8 flex items-center justify-center shrink-0">
+                          <MapPin className="w-4 h-4 text-[#1B4965]" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
+                            Direccion
+                          </p>
+                          <p className="text-foreground text-sm mt-0.5">
+                            {neg.direccion}
+                          </p>
+                        </div>
+                      </div>
+                      <Separator />
+                    </>
+                  ) : null}
 
                   {/* Phone */}
                   <div className="flex items-start gap-3 py-3">
@@ -1222,29 +1228,31 @@ export default function NegocioPage() {
                 </div>
               </motion.div>
 
-              {/* Map Card */}
-              <motion.div
-                {...fadeIn}
-                className="rounded-xl overflow-hidden border border-border/60 shadow-sm"
-              >
-                {neg.coordenadas ? (
-                  <MapView
-                    initialCenter={neg.coordenadas}
-                    initialZoom={16}
-                    onMapReady={handleMapReady}
-                    className="h-[220px]"
-                  />
-                ) : (
-                  <div className="h-[220px] bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col items-center justify-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-[#1B4965]/10 flex items-center justify-center">
-                      <MapPin className="w-6 h-6 text-[#1B4965]" />
+              {/* Map Card: sin calle ni coordenadas no hay nada que pintar */}
+              {(neg.coordenadas || neg.direccion) && (
+                <motion.div
+                  {...fadeIn}
+                  className="rounded-xl overflow-hidden border border-border/60 shadow-sm"
+                >
+                  {neg.coordenadas ? (
+                    <MapView
+                      initialCenter={neg.coordenadas}
+                      initialZoom={16}
+                      onMapReady={handleMapReady}
+                      className="h-[220px]"
+                    />
+                  ) : (
+                    <div className="h-[220px] bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col items-center justify-center gap-3">
+                      <div className="w-12 h-12 rounded-full bg-[#1B4965]/10 flex items-center justify-center">
+                        <MapPin className="w-6 h-6 text-[#1B4965]" />
+                      </div>
+                      <p className="text-sm text-muted-foreground text-center px-4">
+                        {neg.direccion}
+                      </p>
                     </div>
-                    <p className="text-sm text-muted-foreground text-center px-4">
-                      {neg.direccion}
-                    </p>
-                  </div>
-                )}
-              </motion.div>
+                  )}
+                </motion.div>
+              )}
 
               {/* Social Media Card */}
               {socialLinks.length > 0 && (
@@ -1305,28 +1313,30 @@ export default function NegocioPage() {
                 </button>
               </motion.div>
 
-              {/* Trust Badge */}
-              <motion.div
-                {...fadeIn}
-                className="bg-white rounded-xl border border-border/60 shadow-sm p-4 flex items-center gap-3"
-              >
-                <div className="w-9 h-9 bg-emerald-50 rounded-lg flex items-center justify-center shrink-0">
-                  <Shield className="w-5 h-5 text-emerald-600" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                    Verificado en Google Maps
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {neg.valoracion_media && neg.num_resenas
-                      ? `${neg.valoracion_media} estrellas de ${neg.num_resenas} opiniones`
-                      : neg.valoracion_media
-                        ? `${neg.valoracion_media} estrellas`
-                        : "Datos contrastados con su ficha de Google"}
-                  </p>
-                </div>
-              </motion.div>
+              {/* Trust Badge: solo si hay ficha o nota de Google */}
+              {(neg.url_google_maps || neg.valoracion_media) && (
+                <motion.div
+                  {...fadeIn}
+                  className="bg-white rounded-xl border border-border/60 shadow-sm p-4 flex items-center gap-3"
+                >
+                  <div className="w-9 h-9 bg-emerald-50 rounded-lg flex items-center justify-center shrink-0">
+                    <Shield className="w-5 h-5 text-emerald-600" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                      Verificado en Google Maps
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {neg.valoracion_media && neg.num_resenas
+                        ? `${neg.valoracion_media} estrellas de ${neg.num_resenas} opiniones`
+                        : neg.valoracion_media
+                          ? `${neg.valoracion_media} estrellas`
+                          : "Datos contrastados con su ficha de Google"}
+                    </p>
+                  </div>
+                </motion.div>
+              )}
             </div>
           </div>
         </div>

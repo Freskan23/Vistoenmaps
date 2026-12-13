@@ -9,9 +9,11 @@ import { Link, useParams } from "wouter";
 import { MapPin, ArrowRight, Users } from "lucide-react";
 import {
   getCategoria,
+  ordenarNegocios,
 } from "@/data";
 import { useNegociosCategoria, useAllBarrios, useAllCiudades } from "@/hooks/useSupabaseNegocios";
 import CategoryIcon from "@/components/CategoryIcon";
+import NegocioCard from "@/components/NegocioCard";
 import Breadcrumb from "@/components/Breadcrumb";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -56,6 +58,16 @@ export default function CiudadPage() {
   const barriosData = allBarrios
     .filter((b) => b.ciudad_slug === ciu.slug && (conteoPorBarrio[b.slug] || 0) > 0)
     .sort((a, b) => (conteoPorBarrio[b.slug] || 0) - (conteoPorBarrio[a.slug] || 0));
+
+  // Mismo orden que el HTML prerenderizado: recomendados, luego fichas
+  // verificadas (destacado), luego el resto. Las primeras 30 se ven en la
+  // ciudad; el barrio sigue teniendo el listado completo.
+  const negociosCiudad = ordenarNegocios(
+    allNegocios.filter(
+      (n) => n.categoria_slug === cat.slug && n.ciudad_slug === ciu.slug
+    )
+  );
+  const listadoCiudad = negociosCiudad.slice(0, 30);
 
 
   return (
@@ -258,6 +270,25 @@ export default function CiudadPage() {
             </p>
           </div>
         )}
+
+        {listadoCiudad.length > 0 && (
+          <div className="mt-12">
+            <h2 className="text-xl font-bold text-foreground mb-6">
+              Todos los {cat.nombre.toLowerCase()} en {ciu.nombre}
+            </h2>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {listadoCiudad.map((negocio) => (
+                <NegocioCard key={negocio.slug} negocio={negocio} />
+              ))}
+            </div>
+            {negociosCiudad.length > listadoCiudad.length && (
+              <p className="text-sm text-muted-foreground mt-4">
+                {negociosCiudad.length - listadoCiudad.length} mas en los barrios de {ciu.nombre}.
+              </p>
+            )}
+          </div>
+        )}
+
         <ParaAgencias
           ciudadNombre={ciu.nombre}
           categoriaNombre={cat.nombre}
