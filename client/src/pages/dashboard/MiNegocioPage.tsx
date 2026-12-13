@@ -398,7 +398,7 @@ export default function MiNegocioPage() {
       descripcion: form.descripcion || null,
       categoria_slug: form.categoria_slug,
       ciudad_slug: slugify(form.ciudad),
-      barrio_slug: form.barrio ? slugify(form.barrio) : null,
+      barrio_slug: form.barrio ? slugify(form.barrio) : 'centro',
       provincia: form.provincia,
       comunidad: form.comunidad,
       ciudad_nombre: form.ciudad,

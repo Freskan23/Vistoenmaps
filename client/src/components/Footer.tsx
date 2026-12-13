@@ -71,7 +71,7 @@ export default function Footer() {
             </dl>
 
             <Link
-              href="/contacto"
+              href="/alta"
               className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm transition-transform hover:scale-[1.03]"
             >
               Destaca tu negocio

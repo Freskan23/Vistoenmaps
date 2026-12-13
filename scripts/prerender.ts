@@ -818,6 +818,17 @@ for (const lg of LEGALES) {
   count++;
 }
 
+// Alta pública: el HTML estático explica el flujo. La búsqueda vive en el cliente.
+generatePage({
+  route: "/alta",
+  title: "Añade o reclama tu negocio | Visto en Maps",
+  description: "Busca tu ficha en Visto en Maps. Si ya está, reclámala. Si no está, dala de alta en un solo paso.",
+  canonical: `${BASE_URL}/alta`,
+  schemaJson: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Añade o reclama tu negocio", url: `${BASE_URL}/alta` }],
+  ssrHtml: `<header><h1>Añade o reclama tu negocio</h1><p>Busca por nombre y ciudad. Si la ficha ya está, reclámala. Si no está, créala. La revisamos antes de publicarla.</p></header>`,
+});
+count++;
+
 // Contacto
 generatePage({
   route: "/contacto",

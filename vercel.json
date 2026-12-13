@@ -96,6 +96,22 @@
     {
       "source": "/admin/(.*)",
       "destination": "/index.html"
+    },
+    {
+      "source": "/alta",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:categoria/:ciudad",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:categoria/:ciudad/:barrio",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:categoria/:ciudad/:barrio/:negocio",
+      "destination": "/index.html"
     }
   ],
   "cleanUrls": true,

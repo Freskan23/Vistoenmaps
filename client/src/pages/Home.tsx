@@ -539,10 +539,10 @@ export default function Home() {
               </p>
             </div>
             <Link
-              href="/register"
+              href="/alta"
               className="inline-flex items-center gap-2 bg-accent hover:bg-accent/90 text-white font-bold px-6 py-3 rounded-xl transition-all hover:scale-105 shadow-lg shadow-accent/25 shrink-0"
             >
-              Aparecer en el directorio
+              Añade o reclama tu negocio
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

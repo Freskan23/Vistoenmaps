@@ -116,6 +116,13 @@ export default function RegisterPage() {
               Te mostramos los directorios mas importantes para tu tipo de negocio y ubicacion.
               Mejora tu SEO local en minutos.
             </p>
+            <p className="text-white/80 mt-3 text-sm">
+              Para salir en el directorio,{" "}
+              <Link href="/alta" className="text-amber-300 font-semibold hover:underline">
+                añade o reclama tu negocio
+              </Link>
+              .
+            </p>
           </div>
 
           <Card className="bg-white/95 backdrop-blur-sm">

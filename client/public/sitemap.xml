@@ -184375,6 +184375,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://vistoenmaps.com/alta</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://vistoenmaps.com/centros-estetica</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>

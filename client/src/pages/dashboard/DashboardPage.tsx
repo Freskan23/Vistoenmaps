@@ -15,6 +15,7 @@ import {
 import Header from '@/components/Header';
 import { getRecomendaciones, getResumenRecomendaciones, type Recomendacion } from '@/lib/recomendaciones';
 import { categorias, ciudades } from '@/data';
+import { supabase } from '@/lib/supabase';
 
 function PrioridadBadge({ prioridad }: { prioridad: Recomendacion['prioridad'] }) {
   const config = {
@@ -150,6 +151,7 @@ export default function DashboardPage() {
   const [seguimiento, setSeguimiento] = useState<DirectorioSeguimiento[]>([]);
   const [loadingSeg, setLoadingSeg] = useState(true);
   const [marking, setMarking] = useState<string | null>(null);
+  const [solicitud, setSolicitud] = useState<string | null>(null);
 
   // Get business info from user profile
   const categoriaNegocio = user?.categoria_negocio || '';
@@ -183,6 +185,29 @@ export default function DashboardPage() {
       loadSeguimiento();
     }
   }, [isAuthenticated, authLoading, loadSeguimiento]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    let vivo = true;
+    Promise.all([
+      supabase.from('negocios').select('nombre, estado, origen').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1),
+      supabase.from('reclamaciones').select('ficha_nombre, estado').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1),
+    ]).then(([neg, rec]) => {
+      if (!vivo) return;
+      const ficha = neg.data?.[0];
+      const claim = rec.data?.[0];
+      if (claim) {
+        const verbo = claim.estado === 'aprobada' ? 'aprobada' : claim.estado === 'rechazada' ? 'rechazada' : 'pendiente de revisión';
+        setSolicitud(`Reclamación de «${claim.ficha_nombre}»: ${verbo}. No se crea una ficha duplicada.`);
+      } else if (ficha) {
+        const verbo = ficha.estado === 'aprobado' ? 'aprobada y visible en el directorio' : ficha.estado === 'rechazado' ? 'rechazada' : 'pendiente de revisión';
+        setSolicitud(`Tu ficha «${ficha.nombre}» está ${verbo}.`);
+      }
+    }).catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [user?.id]);
 
   // Seguimiento map for quick lookup
   const seguimientoMap = useMemo(() => {
@@ -276,6 +301,12 @@ export default function DashboardPage() {
       </section>
 
       <div className="container py-6 md:py-8 flex-1 max-w-6xl">
+        {solicitud && (
+          <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+            {solicitud}{" "}
+            <Link href="/dashboard/mi-negocio" className="font-semibold underline">Completar la ficha</Link>
+          </div>
+        )}
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-8">
           <Card className="bg-white border-primary/20 shadow-sm">
