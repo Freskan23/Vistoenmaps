@@ -10,6 +10,7 @@ import CiudadPage from "./pages/CiudadPage";
 import BarrioPage from "./pages/BarrioPage";
 import NegocioPage from "./pages/NegocioPage";
 import ContactoPage from "./pages/ContactoPage";
+import AltaPage from "./pages/AltaPage";
 import CostesPage from "@/pages/CostesPage";
 import CostesIndicePage from "@/pages/CostesIndicePage";
 import HerramientasPage from "@/pages/HerramientasPage";
@@ -58,6 +59,7 @@ function Router() {
       <Route path="/admin/notificaciones" component={AdminNotificacionesPage} />
       <Route path="/admin/configuracion" component={AdminConfiguracionPage} />
       <Route path="/contacto" component={ContactoPage} />
+      <Route path="/alta" component={AltaPage} />
       <Route path="/directorios" component={DirectoriosPage} />
       <Route path="/directorios/:slug" component={DirectorioDetallePage} />
       <Route path="/directorio/:superCategoria" component={SuperCategoriaPage} />

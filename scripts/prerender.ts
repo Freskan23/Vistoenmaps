@@ -525,7 +525,7 @@ generatePage({
     <h2>Como se ordenan los listados</h2>
     <p>Combinando la nota con el numero de opiniones, no por la nota a secas. Un 5 con tres opiniones no dice lo mismo que un 4,7 con veinte mil.</p>
     <h2>Que hacen los espacios destacados</h2>
-    <p>Dan visibilidad con una etiqueta visible, pero NO cambian el orden de las guias ni la nota de nadie.</p>
+    <p>Aparecer en el directorio es gratis. El plan Destacado, de pago (100 euros al ano), coloca el negocio el primero en su categoria y ciudad con la marca Recomendado. No cambia la nota de nadie ni saca a los demas del listado.</p>
   </main>`,
 });
 count++;
@@ -818,6 +818,17 @@ for (const lg of LEGALES) {
   count++;
 }
 
+// Alta pública: el HTML estático explica el flujo. La búsqueda vive en el cliente.
+generatePage({
+  route: "/alta",
+  title: "Añade o reclama tu negocio | Visto en Maps",
+  description: "Busca tu ficha en Visto en Maps. Si ya está, reclámala. Si no está, dala de alta en un solo paso.",
+  canonical: `${BASE_URL}/alta`,
+  schemaJson: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Añade o reclama tu negocio", url: `${BASE_URL}/alta` }],
+  ssrHtml: `<header><h1>Añade o reclama tu negocio</h1><p>Busca por nombre y ciudad. Si la ficha ya está, reclámala. Si no está, créala. La revisamos antes de publicarla.</p></header><aside><p><strong>Recomendado · Plan Destacado.</strong> 100 € al año: tu negocio aparece el primero en su categoría y ciudad. Es opcional. El alta básica es gratis.</p><p><a href="https://buy.stripe.com/9B63cucpv9UjbgLgPS6g80t" target="_blank" rel="noopener noreferrer">Quiero ser destacado</a></p></aside>`,
+});
+count++;
+
 // Contacto
 generatePage({
   route: "/contacto",
@@ -825,7 +836,7 @@ generatePage({
   description: "Contacta con Visto en Maps. Añade tu negocio al directorio.",
   canonical: `${BASE_URL}/contacto`,
   schemaJson: [{ "@context": "https://schema.org", "@type": "ContactPage", name: "Contacto", url: `${BASE_URL}/contacto` }],
-  ssrHtml: `<header><h1>Contacto — Visto en Maps</h1><p>¿Tienes un negocio y no apareces aquí? Contacta con nosotros.</p></header>`,
+  ssrHtml: `<header><h1>Contacto — Visto en Maps</h1><p>¿Tienes un negocio y no apareces aquí? Contacta con nosotros.</p></header><aside><p><strong>Recomendado · Plan Destacado.</strong> 100 € al año: apareces el primero en tu categoría y ciudad. Es opcional. El alta básica es gratis.</p><p><a href="https://buy.stripe.com/9B63cucpv9UjbgLgPS6g80t" target="_blank" rel="noopener noreferrer">Quiero ser destacado</a></p></aside>`,
 });
 count++;
 

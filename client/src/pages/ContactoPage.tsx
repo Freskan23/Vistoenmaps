@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { Mail, Send, MessageCircle, Heart, Loader2, CheckCircle2 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -6,6 +7,7 @@ import SEOHead from "@/components/SEOHead";
 import EyeLogo from "@/components/EyeLogo";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import PlanDestacado from "@/components/PlanDestacado";
 
 export default function ContactoPage() {
   const [formData, setFormData] = useState({
@@ -140,6 +142,16 @@ export default function ContactoPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
           >
+            <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+              ¿Quieres salir en el directorio?{" "}
+              <Link href="/alta" className="font-semibold underline">
+                Añade o reclama tu negocio
+              </Link>
+              . Este formulario es solo para escribirnos.
+            </div>
+            <div className="mb-4">
+              <PlanDestacado />
+            </div>
             <div className="bg-white border border-gray-200/80 rounded-2xl shadow-sm p-6 md:p-8">
               {/*
                 CONFIRMACION. Antes, tras pulsar Enviar solo salia un aviso

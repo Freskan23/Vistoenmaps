@@ -4,6 +4,18 @@ import { negocios as staticNegocios, barrios as staticBarrios, ciudades as stati
 import { cargarCategoria, cargarCategorias, negociosEnMemoria } from '@/data/negociosPorCategoria';
 import resumen from '@/data/resumen.json';
 import type { Negocio, Barrio, Ciudad } from '@/data/types';
+import { fusionarNegocios } from '@/lib/alta';
+
+/**
+ * Publicación de altas aprobadas.
+ *
+ * El prerender y el sitemap siguen saliendo solo de los JSON. Así no se
+ * tocan las URLs que Google ya indexa ni hace falta Supabase en el build.
+ * En el navegador, una ficha con estado `aprobado` y tipo `alta` se mezcla
+ * con ese JSON (sin duplicar slug ni dirección). Si la ruta aún no tiene
+ * HTML estático, Vercel cae a la app (`vercel.json`) y la ficha se pinta igual.
+ * Una reclamación no entra en esta mezcla: no es una ficha nueva.
+ */
 
 /**
  * Hook que combina negocios estaticos (JSON) + aprobados de Supabase.
@@ -44,72 +56,65 @@ const EMPTY: CachedData = {
   dynamicCiudades: [],
 };
 
+let _filasAprobadas: Promise<Record<string, any>[]> | null = null;
+
+/** Fichas aprobadas y publicables. Una sola petición por carga de página. */
+export function filasAprobadas(): Promise<Record<string, any>[]> {
+  if (!_filasAprobadas) {
+    _filasAprobadas = (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('negocios')
+          .select('*')
+          .eq('estado', 'aprobado');
+        if (error || !data) return [];
+        return data.filter((sn) => !sn.tipo || sn.tipo === 'alta');
+      } catch {
+        return [];
+      }
+    })();
+  }
+  return _filasAprobadas;
+}
+
+function mapFila(sn: Record<string, any>): Negocio {
+  return {
+    nombre: sn.nombre,
+    slug: sn.slug || slugify(sn.nombre),
+    categoria_slug: sn.categoria_slug || '',
+    ciudad_slug: sn.ciudad_slug || '',
+    barrio_slug: sn.barrio_slug || 'centro',
+    direccion: sn.direccion || '',
+    telefono: sn.telefono || '',
+    horario: sn.horario || '',
+    coordenadas: { lat: sn.lat || 0, lng: sn.lng || 0 },
+    valoracion_media: sn.valoracion_media || 0,
+    num_resenas: sn.num_resenas || 0,
+    servicios_destacados: sn.servicios_destacados || (sn.descripcion ? [sn.descripcion] : []),
+    url_google_maps: sn.url_google_maps || '',
+    descripcion: sn.descripcion || undefined,
+    email: sn.email || undefined,
+    web: sn.web || undefined,
+    fotos: sn.fotos || undefined,
+    redes_sociales: sn.redes_sociales || undefined,
+    youtube_videos: sn.youtube_videos || undefined,
+    resenas_empleados: sn.resenas_empleados || undefined,
+    resenas_clientes: sn.resenas_clientes || undefined,
+    citaciones: sn.citaciones || undefined,
+    menciones_medios: sn.menciones_medios || undefined,
+    productos: sn.productos || undefined,
+    servicios_detallados: sn.servicios_detallados || undefined,
+    valor_anadido: sn.valor_anadido || undefined,
+    anos_experiencia: sn.anos_experiencia || undefined,
+    certificaciones: sn.certificaciones || undefined,
+  };
+}
+
 async function fetchAndMerge(): Promise<CachedData> {
   try {
-    const { data, error } = await supabase
-      .from('negocios')
-      .select('*')
-      .eq('estado', 'aprobado');
-
-    if (error || !data) return EMPTY;
-
-    // Convertir negocios de Supabase al formato Negocio
-    const dbNegocios: Negocio[] = data.map((sn) => ({
-      nombre: sn.nombre,
-      slug: sn.slug || slugify(sn.nombre),
-      categoria_slug: sn.categoria_slug || '',
-      ciudad_slug: sn.ciudad_slug || '',
-      barrio_slug: sn.barrio_slug || '',
-      direccion: sn.direccion || '',
-      telefono: sn.telefono || '',
-      horario: sn.horario || '',
-      coordenadas: { lat: sn.lat || 0, lng: sn.lng || 0 },
-      valoracion_media: sn.valoracion_media || 0,
-      num_resenas: sn.num_resenas || 0,
-      servicios_destacados: sn.servicios_destacados || (sn.descripcion ? [sn.descripcion] : []),
-      url_google_maps: sn.url_google_maps || '',
-      // Campos extendidos
-      descripcion: sn.descripcion || undefined,
-      email: sn.email || undefined,
-      web: sn.web || undefined,
-      fotos: sn.fotos || undefined,
-      redes_sociales: sn.redes_sociales || undefined,
-      youtube_videos: sn.youtube_videos || undefined,
-      resenas_empleados: sn.resenas_empleados || undefined,
-      resenas_clientes: sn.resenas_clientes || undefined,
-      citaciones: sn.citaciones || undefined,
-      menciones_medios: sn.menciones_medios || undefined,
-      productos: sn.productos || undefined,
-      servicios_detallados: sn.servicios_detallados || undefined,
-      valor_anadido: sn.valor_anadido || undefined,
-      anos_experiencia: sn.anos_experiencia || undefined,
-      certificaciones: sn.certificaciones || undefined,
-    }));
-
-    // Merge negocios: estaticos + DB. Se evita el duplicado por slug y ademas
-    // por direccion: el mismo negocio puede estar dado de alta con otro nombre
-    // ("YoteaBRO" vs "YoteaBro Cerrajeros Chamartin") y son slugs distintos.
-    const normaliza = (s: string | null | undefined) =>
-      (s || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
-        .replace(/[^a-z0-9]/g, "");
-
-    const existingSlugs = new Set(
-      staticNegocios.map((n) => `${n.slug}__${n.categoria_slug}`)
-    );
-    const existingDirs = new Set(
-      staticNegocios
-        .filter((n) => n.direccion)
-        .map((n) => `${normaliza(n.direccion)}__${n.categoria_slug}`)
-    );
-    const newFromDb = dbNegocios.filter(
-      (n) =>
-        !existingSlugs.has(`${n.slug}__${n.categoria_slug}`) &&
-        !(n.direccion && existingDirs.has(`${normaliza(n.direccion)}__${n.categoria_slug}`))
-    );
-    const allNegocios = [...staticNegocios, ...newFromDb];
+    const data = await filasAprobadas();
+    const dbNegocios: Negocio[] = data.map(mapFila);
+    const allNegocios = fusionarNegocios(staticNegocios, dbNegocios);
 
     // ---- Barrios dinamicos ----
     // Crear barrios que existen en Supabase pero no en barrios.json
@@ -119,7 +124,7 @@ async function fetchAndMerge(): Promise<CachedData> {
     const dynamicBarrioMap = new Map<string, Barrio>();
 
     for (const sn of data) {
-      const barrioSlug = sn.barrio_slug || '';
+      const barrioSlug = sn.barrio_slug || 'centro';
       const ciudadSlug = sn.ciudad_slug || '';
       if (!barrioSlug || !ciudadSlug) continue;
 
@@ -200,7 +205,17 @@ export function useNegociosCategoria(categoriaSlug: string | undefined) {
     cargarCategoria(categoriaSlug).then((datos) => {
       if (!vivo) return;
       setLista(datos);
-      setLoaded(true);
+      filasAprobadas()
+        .then((filas) => {
+          if (!vivo) return;
+          const extra = filas
+            .filter((sn) => sn.categoria_slug === categoriaSlug)
+            .map(mapFila);
+          setLista(fusionarNegocios(datos, extra));
+        })
+        .finally(() => {
+          if (vivo) setLoaded(true);
+        });
     });
     return () => {
       vivo = false;
@@ -228,8 +243,13 @@ export function useNegociosPrincipales(cuantasCategorias = 12, activo = true) {
     let vivo = true;
     cargarCategorias(slugs).then(() => {
       if (!vivo) return;
-      setLista(negociosEnMemoria());
+      const base = negociosEnMemoria();
+      setLista(base);
       setLoaded(true);
+      filasAprobadas().then((filas) => {
+        if (!vivo) return;
+        setLista(fusionarNegocios(base, filas.map(mapFila)));
+      });
     });
     return () => {
       vivo = false;

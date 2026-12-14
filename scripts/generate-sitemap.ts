@@ -33,6 +33,7 @@ urls.push({ loc: "/", priority: "1.0", changefreq: "weekly" });
 // Static pages
 urls.push({ loc: "/directorios", priority: "0.8", changefreq: "monthly" });
 urls.push({ loc: "/contacto", priority: "0.5", changefreq: "monthly" });
+urls.push({ loc: "/alta", priority: "0.7", changefreq: "monthly" });
 urls.push({ loc: "/herramientas", priority: "0.7", changefreq: "monthly" });
 urls.push({ loc: "/criterios", priority: "0.6", changefreq: "monthly" });
 urls.push({ loc: "/blog/consultores-seo-local-espana", priority: "0.6", changefreq: "monthly" });

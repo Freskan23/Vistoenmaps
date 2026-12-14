@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Menu, User, ArrowRight, BookOpen, Mail, X, Search, ArrowLeft, Calendar, Newspaper } from "lucide-react";
+import { Menu, User, ArrowRight, BookOpen, Mail, X, Search, ArrowLeft, Calendar, Newspaper, Store } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import { categorias } from "@/data";
 import SearchBar from "@/components/SearchBar";
@@ -123,15 +123,20 @@ export default function Header({ variant = "solid" }: HeaderProps) {
                 { href: "/eventos", label: "Eventos" },
                 { href: "/blog", label: "Blog" },
                 { href: "/precios", label: "Antes de contratar" },
+                { href: "/alta", label: "Añade tu negocio" },
               ].map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={cn(
                     "text-sm font-medium transition-colors",
-                    isTransparent
-                      ? "text-white/70 hover:text-white"
-                      : "text-muted-foreground hover:text-primary"
+                    item.href === "/alta"
+                      ? isTransparent
+                        ? "whitespace-nowrap font-semibold text-amber-300 hover:text-amber-200"
+                        : "whitespace-nowrap font-semibold text-accent hover:text-accent/80"
+                      : isTransparent
+                        ? "text-white/70 hover:text-white"
+                        : "text-muted-foreground hover:text-primary"
                   )}
                 >
                   {item.label}
@@ -375,6 +380,7 @@ export default function Header({ variant = "solid" }: HeaderProps) {
                 { href: "/eventos", icon: Calendar, label: "Eventos", iconColor: "text-purple-400/70" },
                 { href: "/blog", icon: Newspaper, label: "Blog", iconColor: "text-amber-400/70" },
                 { href: "/directorios", icon: BookOpen, label: "Directorios", iconColor: "text-white/50" },
+                { href: "/alta", icon: Store, label: "Añade tu negocio", iconColor: "text-amber-300/80" },
                 { href: "/contacto", icon: Mail, label: "Contacto", iconColor: "text-white/50" },
               ].map((item, i) => (
                 <Link

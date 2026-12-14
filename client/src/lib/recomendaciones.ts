@@ -40,6 +40,8 @@ const CATEGORIA_MAP: Record<string, string[]> = {
   'peluquerias': ['servicios', 'general', 'resenas'],
   'barberias': ['servicios', 'general', 'resenas'],
   'estetica': ['servicios', 'general', 'resenas'],
+  'centros-estetica': ['servicios', 'general', 'resenas'],
+  'peluquerias-estetica': ['servicios', 'general', 'resenas'],
   // Motor
   'talleres-mecanicos': ['servicios', 'general', 'resenas'],
   'autoescuelas': ['servicios', 'general'],

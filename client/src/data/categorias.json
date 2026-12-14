@@ -495,5 +495,12 @@
   "descripcion": "Fotógrafos y estudios de fotografía: fotografía para negocios, producto, eventos y retrato.",
   "icono": "Camera",
   "imagen": ""
+ },
+ {
+  "slug": "centros-estetica",
+  "nombre": "Centros de estética",
+  "descripcion": "Centros de estética, micropigmentación y micropigmentación capilar. Cejas, labios, párpados y tratamientos de belleza con las valoraciones de quien ya ha pasado por el centro.",
+  "icono": "Flower2",
+  "imagen": ""
  }
 ]
