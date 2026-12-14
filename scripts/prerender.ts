@@ -825,7 +825,7 @@ generatePage({
   description: "Busca tu ficha en Visto en Maps. Si ya está, reclámala. Si no está, dala de alta en un solo paso.",
   canonical: `${BASE_URL}/alta`,
   schemaJson: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Añade o reclama tu negocio", url: `${BASE_URL}/alta` }],
-  ssrHtml: `<header><h1>Añade o reclama tu negocio</h1><p>Busca por nombre y ciudad. Si la ficha ya está, reclámala. Si no está, créala. La revisamos antes de publicarla.</p></header>`,
+  ssrHtml: `<header><h1>Añade o reclama tu negocio</h1><p>Busca por nombre y ciudad. Si la ficha ya está, reclámala. Si no está, créala. La revisamos antes de publicarla.</p></header><aside><p><strong>Recomendado · Plan Destacado.</strong> 100 € al año: tu negocio aparece el primero en su categoría y ciudad. Es opcional. El alta básica es gratis.</p><p><a href="https://buy.stripe.com/9B63cucpv9UjbgLgPS6g80t" target="_blank" rel="noopener noreferrer">Quiero ser destacado</a></p></aside>`,
 });
 count++;
 
@@ -836,7 +836,7 @@ generatePage({
   description: "Contacta con Visto en Maps. Añade tu negocio al directorio.",
   canonical: `${BASE_URL}/contacto`,
   schemaJson: [{ "@context": "https://schema.org", "@type": "ContactPage", name: "Contacto", url: `${BASE_URL}/contacto` }],
-  ssrHtml: `<header><h1>Contacto — Visto en Maps</h1><p>¿Tienes un negocio y no apareces aquí? Contacta con nosotros.</p></header>`,
+  ssrHtml: `<header><h1>Contacto — Visto en Maps</h1><p>¿Tienes un negocio y no apareces aquí? Contacta con nosotros.</p></header><aside><p><strong>Recomendado · Plan Destacado.</strong> 100 € al año: apareces el primero en tu categoría y ciudad. Es opcional. El alta básica es gratis.</p><p><a href="https://buy.stripe.com/9B63cucpv9UjbgLgPS6g80t" target="_blank" rel="noopener noreferrer">Quiero ser destacado</a></p></aside>`,
 });
 count++;
 
