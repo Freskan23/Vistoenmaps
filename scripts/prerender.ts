@@ -525,7 +525,7 @@ generatePage({
     <h2>Como se ordenan los listados</h2>
     <p>Combinando la nota con el numero de opiniones, no por la nota a secas. Un 5 con tres opiniones no dice lo mismo que un 4,7 con veinte mil.</p>
     <h2>Que hacen los espacios destacados</h2>
-    <p>Dan visibilidad con una etiqueta visible, pero NO cambian el orden de las guias ni la nota de nadie.</p>
+    <p>Aparecer en el directorio es gratis. El plan Destacado, de pago (100 euros al ano), coloca el negocio el primero en su categoria y ciudad con la marca Recomendado. No cambia la nota de nadie ni saca a los demas del listado.</p>
   </main>`,
 });
 count++;
