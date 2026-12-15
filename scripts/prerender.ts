@@ -1,4 +1,5 @@
 import { aggregateRating } from "../client/src/lib/aggregateRating";
+import { comunidadDeCiudad } from "../client/src/lib/comunidades.ts";
 /**
  * Pre-rendering script for SEO.
  * Generates static HTML files with REAL visible content inside <div id="root">
@@ -197,6 +198,17 @@ ${schemaScripts}\n<div id="root">${wrappedSsr}</div>\n${cleanupScript}`;
 // 3) Categoria confirmada por el tipo de Google.
 // 4) `peso`: nota combinada con el volumen de opiniones (no la nota pura, que
 //    ponia un 5,0 con 4 resenas por encima de El Retiro con 208.099).
+function horarioTexto(horario: any): string | undefined {
+  if (!horario) return undefined;
+  if (typeof horario === "string") return horario;
+  const dias: [string, string][] = [
+    ["lunes", "Lunes"], ["martes", "Martes"], ["miercoles", "Miércoles"],
+    ["jueves", "Jueves"], ["viernes", "Viernes"], ["sabado", "Sábado"], ["domingo", "Domingo"],
+  ];
+  const lineas = dias.filter(([clave]) => horario[clave]).map(([clave, etiqueta]) => `${etiqueta}: ${horario[clave]}`);
+  return lineas.length ? lineas.join(", ") : undefined;
+}
+
 function ordenar(lista: any[]): any[] {
   return [...lista].sort((a, b) => {
     const ra = a.categoria_rechazada === true ? 1 : 0;
@@ -244,8 +256,8 @@ function renderNegocioCard(n: any): string {
     ${n.direccion ? `<p>${esc(n.direccion)}</p>` : ""}
     ${valoracion}
     ${n.telefono ? `<p><a href="tel:${esc(n.telefono)}">${esc(n.telefono)}</a></p>` : ""}
-    ${n.horario ? `<p>${esc(n.horario)}</p>` : ""}
-    ${n.web ? `<p><a href="${esc(n.web)}" rel="nofollow">${esc(n.web)}</a></p>` : ""}
+    ${typeof n.horario === "string" && n.horario ? `<p>${esc(n.horario)}</p>` : ""}
+    ${n.web ? `<p><a href="${esc(n.web)}" rel="${n.destacado || n.super_destacado ? "noopener" : "nofollow"}">${n.destacado || n.super_destacado ? "Visitar web" : esc(n.web)}</a></p>` : ""}
   </article>`;
 }
 
@@ -287,6 +299,7 @@ const cuenta = (cat: string, ciu: string) => _porCatCiu.get(cat + "|" + ciu) || 
 // Negocios agrupados: evita filtrar los 20.253 una y otra vez.
 const _gruposCiudad = new Map<string, any[]>();
 const _gruposBarrio = new Map<string, any[]>();
+const _destacadosPorCat = new Map<string, any[]>();
 for (const n of negocios as any[]) {
   const kc = n.categoria_slug + "|" + n.ciudad_slug;
   if (!_gruposCiudad.has(kc)) _gruposCiudad.set(kc, []);
@@ -294,6 +307,10 @@ for (const n of negocios as any[]) {
   const kb = kc + "|" + n.barrio_slug;
   if (!_gruposBarrio.has(kb)) _gruposBarrio.set(kb, []);
   _gruposBarrio.get(kb)!.push(n);
+  if (n.destacado || n.super_destacado) {
+    if (!_destacadosPorCat.has(n.categoria_slug)) _destacadosPorCat.set(n.categoria_slug, []);
+    _destacadosPorCat.get(n.categoria_slug)!.push(n);
+  }
 }
 
 // Los bloques del pie se repiten mucho: se guardan ya montados.
@@ -505,6 +522,16 @@ generatePage({
 });
 count++;
 
+const STRIPE_DESTACADO_COMUNIDAD = "https://buy.stripe.com/9B63cucpv9UjbgLgPS6g80t";
+const STRIPE_DESTACADO_ESPANA = "https://buy.stripe.com/5kQ28qdtz7MbdoTgPS6g80u";
+const TEXTO_DESTACADO =
+  "Destacado: 100 €/año en tu comunidad autónoma (precio de lanzamiento el primer año, en todas las categorías). Incluye ficha supercompleta con galería de fotos, descripción, servicios, horario, WhatsApp y redes, enlace a tu web y aparecer el primero y marcado en tu categoría.";
+
+/** Misma caja en /alta, /contacto y /criterios. El alta básica sigue siendo gratis. */
+function cajaDestacado(): string {
+  return `<aside><p><strong>Recomendado.</strong> ${TEXTO_DESTACADO} Es opcional. El alta básica es gratis.</p><p><a href="${STRIPE_DESTACADO_COMUNIDAD}" target="_blank" rel="noopener noreferrer">Destacado en mi comunidad · 100 €/año</a></p><p><a href="${STRIPE_DESTACADO_ESPANA}" target="_blank" rel="noopener noreferrer">Destacado en toda España · 1.100 €/año</a></p></aside>`;
+}
+
 // Criterios: como se selecciona y ordena. Da credibilidad y responde a la duda
 // legitima de "y por que me fio de vuestro ranking".
 generatePage({
@@ -525,7 +552,8 @@ generatePage({
     <h2>Como se ordenan los listados</h2>
     <p>Combinando la nota con el numero de opiniones, no por la nota a secas. Un 5 con tres opiniones no dice lo mismo que un 4,7 con veinte mil.</p>
     <h2>Que hacen los espacios destacados</h2>
-    <p>Aparecer en el directorio es gratis. El plan Destacado, de pago (100 euros al ano), coloca el negocio el primero en su categoria y ciudad con la marca Recomendado. No cambia la nota de nadie ni saca a los demas del listado.</p>
+    <p>Aparecer en el directorio es gratis. No cambia la nota de nadie y no saca a ningun competidor del listado.</p>
+    ${cajaDestacado()}
   </main>`,
 });
 count++;
@@ -825,7 +853,7 @@ generatePage({
   description: "Busca tu ficha en Visto en Maps. Si ya está, reclámala. Si no está, dala de alta en un solo paso.",
   canonical: `${BASE_URL}/alta`,
   schemaJson: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Añade o reclama tu negocio", url: `${BASE_URL}/alta` }],
-  ssrHtml: `<header><h1>Añade o reclama tu negocio</h1><p>Busca por nombre y ciudad. Si la ficha ya está, reclámala. Si no está, créala. La revisamos antes de publicarla.</p></header><aside><p><strong>Recomendado · Plan Destacado.</strong> 100 € al año: tu negocio aparece el primero en su categoría y ciudad. Es opcional. El alta básica es gratis.</p><p><a href="https://buy.stripe.com/9B63cucpv9UjbgLgPS6g80t" target="_blank" rel="noopener noreferrer">Quiero ser destacado</a></p></aside>`,
+  ssrHtml: `<header><h1>Añade o reclama tu negocio</h1><p>Busca por nombre y ciudad. Si la ficha ya está, reclámala. Si no está, créala. La revisamos antes de publicarla.</p></header>${cajaDestacado()}`,
 });
 count++;
 
@@ -836,7 +864,7 @@ generatePage({
   description: "Contacta con Visto en Maps. Añade tu negocio al directorio.",
   canonical: `${BASE_URL}/contacto`,
   schemaJson: [{ "@context": "https://schema.org", "@type": "ContactPage", name: "Contacto", url: `${BASE_URL}/contacto` }],
-  ssrHtml: `<header><h1>Contacto — Visto en Maps</h1><p>¿Tienes un negocio y no apareces aquí? Contacta con nosotros.</p></header><aside><p><strong>Recomendado · Plan Destacado.</strong> 100 € al año: apareces el primero en tu categoría y ciudad. Es opcional. El alta básica es gratis.</p><p><a href="https://buy.stripe.com/9B63cucpv9UjbgLgPS6g80t" target="_blank" rel="noopener noreferrer">Quiero ser destacado</a></p></aside>`,
+  ssrHtml: `<header><h1>Contacto — Visto en Maps</h1><p>¿Tienes un negocio y no apareces aquí? Contacta con nosotros.</p></header>${cajaDestacado()}`,
 });
 count++;
 
@@ -867,11 +895,19 @@ for (const cat of categorias) {
   // Category + City
   for (const ciu of ciudades) {
     const cityBarrios = barrios.filter((b: any) => b.ciudad_slug === ciu.slug);
-    const cityNegocios = ordenar(_gruposCiudad.get(cat.slug + "|" + ciu.slug) || []);
-
+    const locales = _gruposCiudad.get(cat.slug + "|" + ciu.slug) || [];
     // Sin negocios de esa categoria en esa ciudad no hay pagina que generar:
     // evita decenas de miles de paginas vacias (y 38 GB de salida).
-    if (cityNegocios.length === 0) continue;
+    if (locales.length === 0) continue;
+    const comunidad = comunidadDeCiudad(ciu.slug);
+    const vistos = new Set(locales.map((n: any) => n.slug));
+    const extra = (_destacadosPorCat.get(cat.slug) || []).filter((n: any) => {
+      if (vistos.has(n.slug)) return false;
+      if (n.destacado_alcance === "espana") return true;
+      const suya = comunidadDeCiudad(n.ciudad_slug);
+      return Boolean(comunidad && suya && comunidad === suya);
+    });
+    const cityNegocios = ordenar([...locales, ...extra]);
 
     const barriosWithNegocios = cityBarrios.filter(
       (b: any) => (_gruposBarrio.get(cat.slug + "|" + ciu.slug + "|" + b.slug) || []).length > 0
@@ -908,7 +944,7 @@ for (const cat of categorias) {
         }).join("")}</ul>
         <h2>Todos los ${esc(cat.nombre.toLowerCase())} en ${esc(ciu.nombre)}</h2>
         ${cityNegocios.slice(0, 30).map(renderNegocioCard).join("")}
-        ${cityNegocios.length > 30 ? `<section><h2>Mas ${esc(cat.nombre.toLowerCase())} en ${esc(ciu.nombre)}</h2><ul class="lista-enlaces">${cityNegocios.slice(30, 400).map((n: any) => `<li><a href="/${cat.slug}/${ciu.slug}/${n.barrio_slug}/${n.slug}">${esc(n.nombre)}</a></li>`).join("")}</ul></section>` : ""}
+        ${cityNegocios.length > 30 ? `<section><h2>Mas ${esc(cat.nombre.toLowerCase())} en ${esc(ciu.nombre)}</h2><ul class="lista-enlaces">${cityNegocios.slice(30, 400).map((n: any) => `<li><a href="/${n.categoria_slug}/${n.ciudad_slug}/${n.barrio_slug}/${n.slug}">${esc(n.nombre)}</a></li>`).join("")}</ul></section>` : ""}
         </main>`,
     });
     count++;
@@ -932,7 +968,7 @@ for (const cat of categorias) {
           telephone: n.telefono || undefined,
           geo: n.coordenadas ? { "@type": "GeoCoordinates", latitude: n.coordenadas.lat, longitude: n.coordenadas.lng } : undefined,
           aggregateRating: aggregateRating(n.valoracion_media, n.num_resenas),
-          openingHours: n.horario || undefined,
+          openingHours: horarioTexto(n.horario),
         })),
         ssrHtml: `
           ${renderBreadcrumb([
@@ -963,7 +999,7 @@ for (const cat of categorias) {
             telephone: neg.telefono || undefined,
             geo: neg.coordenadas ? { "@type": "GeoCoordinates", latitude: neg.coordenadas.lat, longitude: neg.coordenadas.lng } : undefined,
             aggregateRating: aggregateRating(neg.valoracion_media, neg.num_resenas),
-            openingHours: neg.horario || undefined,
+            openingHours: horarioTexto(neg.horario),
             ...(neg.web ? { url: neg.web } : {}),
           }, {
             // Sin esto Google pinta una ruta inventada bajo el titulo del resultado.
@@ -992,8 +1028,8 @@ for (const cat of categorias) {
               ${neg.super_destacado ? `<p><strong>Recomendado en Visto en Maps</strong></p>` : neg.destacado ? `<p><strong>Ficha verificada</strong></p>` : ""}
               ${neg.direccion ? `<p>${esc(neg.direccion)}</p>` : ""}
               ${neg.telefono ? `<p>📞 <a href="tel:${neg.telefono}">${esc(neg.telefono)}</a></p>` : ""}
-              ${neg.horario ? `<p>🕐 ${esc(neg.horario)}</p>` : ""}
-              ${neg.web ? `<p>🌐 <a href="${esc(neg.web)}" rel="nofollow">${esc(neg.web)}</a></p>` : ""}
+              ${horarioTexto(neg.horario) ? `<p>🕐 ${esc(horarioTexto(neg.horario) || "")}</p>` : ""}
+              ${neg.web ? `<p>🌐 <a href="${esc(neg.web)}" rel="${neg.destacado || neg.super_destacado ? "noopener" : "nofollow"}">${neg.destacado || neg.super_destacado ? "Visitar web" : esc(neg.web)}</a></p>` : ""}
               ${neg.servicios_destacados?.length ? `<p>Servicios: ${neg.servicios_destacados.map(esc).join(", ")}</p>` : ""}
               ${neg.descripcion ? renderDescripcion(neg) : ""}
               ${neg.url_google_maps ? `<p><a href="${esc(neg.url_google_maps)}" rel="nofollow">Ver en Google Maps</a></p>` : ""}

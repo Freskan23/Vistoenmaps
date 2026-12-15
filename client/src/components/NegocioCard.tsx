@@ -1,6 +1,7 @@
 import { Star, Phone, Clock, MapPin, ExternalLink, BadgeCheck } from "lucide-react";
 import { Link } from "wouter";
 import type { Negocio } from "@/data/types";
+import { textoHorario } from "@/lib/destacados";
 
 interface NegocioCardProps {
   negocio: Negocio;
@@ -82,7 +83,7 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
         {negocio.horario ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="w-4 h-4 shrink-0 text-accent" />
-            <span>{negocio.horario}</span>
+            <span className="whitespace-pre-line">{textoHorario(negocio.horario)}</span>
           </div>
         ) : null}
       </div>

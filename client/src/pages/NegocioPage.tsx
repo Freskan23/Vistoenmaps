@@ -46,6 +46,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { getCategoria, ordenarNegocios } from "@/data";
+import { esDestacado, textoHorario } from "@/lib/destacados";
+import FichaAmpliada from "@/components/FichaAmpliada";
 import { directorios } from "@/data/directorios";
 import {
   useFindNegocio,
@@ -212,7 +214,8 @@ export default function NegocioPage() {
   );
 
   // OpenStreetMap no necesita clave de API: el mapa se muestra siempre.
-  const officialPhotos = (neg.fotos || []).filter(Boolean);
+  const galeria = (neg.galeria || []).filter((foto) => foto?.url);
+  const officialPhotos = galeria.length ? galeria.map((foto) => foto.url) : (neg.fotos || []).filter(Boolean);
   // Free illustrative photography, never attributed to the business or used in its schema.
   const bathSpecialist = cat.slug === "reformas" && /ba[ñn]o/i.test((neg.servicios_destacados || []).join(" ") + " " + (neg.descripcion || ""));
   const inspirationPhotos = [
@@ -222,14 +225,15 @@ export default function NegocioPage() {
     "https://images.unsplash.com/photo-1763485956303-daf935882443",
     "https://images.unsplash.com/photo-1763485956292-7b9bed7b3c10",
   ].map(url => url + "?auto=format&fit=crop&w=1000&q=80");
-  const illustrative = !officialPhotos.length && bathSpecialist;
+  const illustrative = !officialPhotos.length && bathSpecialist && !galeria.length;
+  const altDe = (url: string, i: number) => galeria.find((foto) => foto.url === url)?.alt || (illustrative ? "Imagen de inspiración" : `${neg.nombre}, foto ${i + 1}`);
   const photos = officialPhotos.length ? officialPhotos : illustrative ? inspirationPhotos : [];
   const heroPhoto = photos[0];
   const specialty = bathSpecialist ? "Reformas de baños" : cat.nombre;
   const serviceCards: {nombre: string; descripcion?: string; precio?: string}[] = neg.servicios_detallados?.length ? neg.servicios_detallados : (neg.servicios_destacados || []).map(nombre => ({nombre}));
   const knownBenefits = neg.valor_anadido?.length ? neg.valor_anadido : serviceCards.filter(x => /3d|presupuesto|adaptad/i.test(x.nombre)).map(x=>x.nombre).slice(0,4);
   const phone = (neg.telefono || "").replace(/[^\d+]/g, "");
-  const whatsappPhone = formatPhoneForWhatsApp(neg.telefono).replace(/\D/g, "");
+  const whatsappPhone = formatPhoneForWhatsApp(neg.whatsapp || neg.telefono).replace(/\D/g, "");
   const canWhatsApp = /^34[67]\d{8}$/.test(whatsappPhone);
   const canContact = Boolean(canWhatsApp || neg.email);
   const showPhoto = (index: number) => setLightboxPhoto(photos[index] || null);
@@ -384,7 +388,7 @@ export default function NegocioPage() {
         }
       : undefined,
     aggregateRating: aggregateRating(neg.valoracion_media, neg.num_resenas),
-    openingHours: neg.horario || undefined,
+    openingHours: textoHorario(neg.horario) || undefined,
     url: neg.web || neg.url_google_maps,
     sameAs: sameAsUrls.length > 0 ? sameAsUrls : undefined,
     image: neg.fotos && neg.fotos.length > 0 ? neg.fotos[0] : undefined,
@@ -514,12 +518,12 @@ export default function NegocioPage() {
             {heroPhoto ? (
               <div className={`relative grid gap-1.5 overflow-hidden rounded-xl ${photos.length > 1 ? "grid-cols-1 sm:grid-cols-[1.25fr_1fr]" : "grid-cols-1"}`}>
                 <button type="button" onClick={() => showPhoto(0)} className="relative block w-full h-[230px] sm:h-[300px] xl:h-[340px] overflow-hidden bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label="Ampliar foto principal">
-                  <img src={heroPhoto} alt={illustrative ? "Ejemplo de diseño de baño, imagen de referencia" : `Foto de ${neg.nombre}`} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" fetchPriority="high" />
+                  <img src={heroPhoto} alt={altDe(heroPhoto, 0)} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" fetchPriority="high" />
                   {photos.length > 1 && <span className="absolute bottom-3 right-3 sm:hidden rounded-lg bg-white/95 px-3 py-2 text-sm font-semibold shadow">{photos.length} fotos</span>}
                 </button>
                 {photos.length > 1 && <div className={`hidden sm:grid h-[300px] xl:h-[340px] gap-2 ${photos.length === 2 ? "grid-cols-1" : photos.length === 3 ? "grid-cols-1 grid-rows-2" : "grid-cols-2 grid-rows-2"}`}>
                   {photos.slice(1,5).map((photo,i) => <button key={i} type="button" onClick={() => showPhoto(i+1)} className={`relative overflow-hidden bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600 ${photos.length === 4 && i === 2 ? "col-span-2" : ""}`} aria-label={`Ampliar foto ${i+2}`}>
-                    <img src={photo} alt={illustrative ? `Ejemplo de baño ${i+2}` : `${neg.nombre}, foto ${i+2}`} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" loading="lazy" />
+                    <img src={photo} alt={altDe(photo, i + 1)} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" loading="lazy" />
                     {i === Math.min(photos.length-2,3) && <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 text-white font-semibold text-sm gap-2"><Image className="w-6 h-6" />{illustrative ? "Ver inspiración" : "Ver todas las fotos"} ({photos.length})</span>}
                   </button>)}
                 </div>}
@@ -563,6 +567,7 @@ export default function NegocioPage() {
                     </p>
                   </motion.div>
                 )}
+                <FichaAmpliada negocio={neg} />
 
                 {serviceCards.length > 0 && (
                   <section>
@@ -970,12 +975,12 @@ export default function NegocioPage() {
                 <div className="grid gap-2">
                   {phone && <a href={`tel:${phone}`} className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl p-3 font-semibold text-sm"><Phone className="w-4 h-4" /> Llamar ahora <span className="ml-auto text-xs">{neg.telefono}</span></a>}
                   {canWhatsApp && <a href={`https://wa.me/${whatsappPhone}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl p-3 font-semibold text-sm"><MessageCircle className="w-4 h-4" /> Contactar por WhatsApp</a>}
-                  {neg.web && <a href={neg.web} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 rounded-xl p-3 font-semibold text-sm text-slate-800"><Globe className="w-4 h-4" /> Visitar página web <ExternalLink className="ml-auto w-4 h-4" /></a>}
+                  {neg.web && <a href={neg.web} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 rounded-xl p-3 font-semibold text-sm text-slate-800"><Globe className="w-4 h-4" /> {esDestacado(neg) ? "Visitar web" : "Visitar página web"} <ExternalLink className="ml-auto w-4 h-4" /></a>}
                   {(canWhatsApp || neg.email) && <button onClick={() => setShowPresupuesto(true)} className="flex items-center gap-3 bg-indigo-50 hover:bg-indigo-100 rounded-xl p-3 text-indigo-800 text-left"><FileText className="w-5 h-5 shrink-0" /><span><strong className="block text-sm">Solicitar presupuesto</strong><span className="text-xs">Cuéntanos qué necesitas</span></span><ChevronRight className="ml-auto w-4 h-4" /></button>}
                 </div>
                 <div className="mt-5 divide-y divide-slate-100 border-t border-slate-100 text-sm">
                   {neg.direccion && <div className="flex gap-3 py-3"><MapPin className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" /><div><strong className="block text-slate-900">Dirección</strong><p className="text-slate-600">{neg.direccion}</p></div></div>}
-                  {neg.horario && <div className="flex gap-3 py-3"><Clock className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" /><div><strong className="block text-slate-900">Horario</strong><p className="text-slate-600 whitespace-pre-line">{neg.horario}</p></div></div>}
+                  {textoHorario(neg.horario) && <div className="flex gap-3 py-3"><Clock className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" /><div><strong className="block text-slate-900">Horario</strong><p className="text-slate-600 whitespace-pre-line">{textoHorario(neg.horario)}</p></div></div>}
                   {neg.email && <div className="flex gap-3 py-3"><Mail className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" /><div className="min-w-0"><strong className="block text-slate-900">Correo electrónico</strong><a href={`mailto:${neg.email}`} className="text-indigo-700 break-all">{neg.email}</a></div></div>}
                   {neg.url_google_maps && <a href={neg.url_google_maps} target="_blank" rel="noopener noreferrer" className="flex gap-3 py-3 text-indigo-700 font-medium"><ExternalLink className="w-4 h-4 mt-0.5" /> Ver ficha en Google Maps</a>}
                 </div>
@@ -1043,7 +1048,7 @@ export default function NegocioPage() {
           {phone && <a href={`tel:${phone}`} className="flex-1 rounded-xl bg-indigo-600 text-white py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><Phone className="w-4 h-4" /> Llamar</a>}
           {canWhatsApp && <a href={`https://wa.me/${whatsappPhone}`} target="_blank" rel="noopener noreferrer" className="flex-1 rounded-xl bg-emerald-600 text-white py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><MessageCircle className="w-4 h-4" /> WhatsApp</a>}
           {(canWhatsApp || neg.email) && <button onClick={() => setShowPresupuesto(true)} className="flex-1 rounded-xl border border-indigo-200 text-indigo-800 py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><FileText className="w-4 h-4" /> Presupuesto</button>}
-          {!phone && !neg.email && neg.web && <a href={neg.web} target="_blank" rel="noopener noreferrer" className="flex-1 rounded-xl bg-indigo-600 text-white py-3 text-center text-sm font-semibold">Visitar web</a>}
+          {!phone && !neg.email && neg.web && <a href={neg.web} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex-1 rounded-xl bg-indigo-600 text-white py-3 text-center text-sm font-semibold">Visitar web</a>}
         </div>}
 
         {/* ============================================================ */}
@@ -1074,7 +1079,7 @@ export default function NegocioPage() {
           </DialogHeader>
           {lightboxPhoto && (
             <div>
-              <img src={lightboxPhoto} alt={illustrative ? "Imagen de inspiración, no es un trabajo de la empresa" : neg.nombre} className="w-full h-auto max-h-[72vh] object-contain rounded-lg" />
+              <img src={lightboxPhoto} alt={altDe(lightboxPhoto, photos.indexOf(lightboxPhoto))} className="w-full h-auto max-h-[72vh] object-contain rounded-lg" />
               {photos.length > 1 && <div className="flex items-center justify-between p-2 text-white">
                 <button type="button" aria-label="Foto anterior" onClick={() => showPhoto((photos.indexOf(lightboxPhoto) - 1 + photos.length) % photos.length)} className="p-3"><ChevronLeft /></button>
                 <span>{photos.indexOf(lightboxPhoto)+1} / {photos.length}{illustrative ? " · Imágenes de inspiración" : ""}</span>
