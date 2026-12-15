@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { guardarLlegada } from "@/lib/atribucion";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
@@ -91,6 +93,9 @@ function Router() {
 }
 
 function App() {
+  useEffect(() => {
+    guardarLlegada();
+  }, []);
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">

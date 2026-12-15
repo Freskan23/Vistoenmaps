@@ -189,3 +189,15 @@ export function buscarEnIndice(
   });
   return salida.slice(0, limite);
 }
+
+/** Ficha que llega preseleccionada desde «¿Es tu negocio?» (?reclamar=&categoria=). */
+export function fichaReclamable(
+  indice: FichaIndice[],
+  slug: string | null | undefined,
+  categoria: string | null | undefined,
+): FichaIndice | null {
+  const limpio = (slug || "").trim();
+  if (!limpio) return null;
+  const cat = (categoria || "").trim();
+  return indice.find((ficha) => ficha.s === limpio && (!cat || ficha.c === cat)) || null;
+}

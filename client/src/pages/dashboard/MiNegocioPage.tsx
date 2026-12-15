@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
+import { atribucionDeEnvio } from '@/lib/atribucion';
 import Header from '@/components/Header';
 import {
   Building2, MapPin, Phone, Globe, Clock, Tag, FileText,
@@ -467,6 +468,7 @@ export default function MiNegocioPage() {
             email: form.email,
             telefono: form.telefono,
             user_id: user.id,
+            ...atribucionDeEnvio(),
           }),
         });
       } catch {

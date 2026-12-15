@@ -87,7 +87,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  const { nombre, email, asunto, mensaje, empresa } = (req.body || {}) as Record<string, string>;
+  const { nombre, email, asunto, mensaje, empresa, pagina, referrer, utm_source, utm_medium, utm_campaign } = (req.body || {}) as Record<string, string>;
 
   // Trampa anti-robots: campo oculto que una persona nunca rellena.
   if (empresa) {
@@ -131,6 +131,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             <tr><td style="padding:12px 16px;color:#666;width:90px">Nombre</td><td style="padding:12px 16px;font-weight:600">${esc(nombre)}</td></tr>
             <tr><td style="padding:12px 16px;color:#666">Correo</td><td style="padding:12px 16px"><a href="mailto:${esc(email)}">${esc(email)}</a></td></tr>
             <tr><td style="padding:12px 16px;color:#666">Asunto</td><td style="padding:12px 16px">${esc(tema)}</td></tr>
+            <tr><td style="padding:12px 16px;color:#666">Página</td><td style="padding:12px 16px">${esc(pagina || "—")}</td></tr>
+            <tr><td style="padding:12px 16px;color:#666">Procedencia</td><td style="padding:12px 16px">${esc(referrer || "—")}</td></tr>
+            <tr><td style="padding:12px 16px;color:#666">utm_source</td><td style="padding:12px 16px">${esc(utm_source || "—")}</td></tr>
+            <tr><td style="padding:12px 16px;color:#666">utm_medium</td><td style="padding:12px 16px">${esc(utm_medium || "—")}</td></tr>
+            <tr><td style="padding:12px 16px;color:#666">utm_campaign</td><td style="padding:12px 16px">${esc(utm_campaign || "—")}</td></tr>
           </table>
           <div style="margin-top:20px;padding:16px;border-left:3px solid #e07b39;background:#fff">
             <p style="margin:0;white-space:pre-wrap;line-height:1.6">${esc(mensaje)}</p>
