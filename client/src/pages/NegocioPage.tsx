@@ -221,18 +221,9 @@ export default function NegocioPage() {
   // OpenStreetMap no necesita clave de API: el mapa se muestra siempre.
   const galeria = (neg.galeria || []).filter((foto) => foto?.url);
   const officialPhotos = galeria.length ? galeria.map((foto) => foto.url) : (neg.fotos || []).filter(Boolean);
-  // Free illustrative photography, never attributed to the business or used in its schema.
   const bathSpecialist = cat.slug === "reformas" && /ba[ñn]o/i.test((neg.servicios_destacados || []).join(" ") + " " + (neg.descripcion || ""));
-  const inspirationPhotos = [
-    "https://images.unsplash.com/photo-1763485955497-f5ef5d178698",
-    "https://images.unsplash.com/photo-1763485956310-55f3c0e822d5",
-    "https://images.unsplash.com/photo-1759691337823-5b348f5fd98d",
-    "https://images.unsplash.com/photo-1763485956303-daf935882443",
-    "https://images.unsplash.com/photo-1763485956292-7b9bed7b3c10",
-  ].map(url => url + "?auto=format&fit=crop&w=1000&q=80");
-  const illustrative = !officialPhotos.length && bathSpecialist && !galeria.length;
-  const altDe = (url: string, i: number) => galeria.find((foto) => foto.url === url)?.alt || (illustrative ? "Imagen de inspiración" : `${neg.nombre}, foto ${i + 1}`);
-  const photos = officialPhotos.length ? officialPhotos : illustrative ? inspirationPhotos : [];
+  const altDe = (url: string, i: number) => galeria.find((foto) => foto.url === url)?.alt || `${neg.nombre}, foto ${i + 1}`;
+  const photos = officialPhotos;
   const heroPhoto = photos[0];
   const specialty = bathSpecialist ? "Reformas de baños" : cat.nombre;
   const serviceCards: {nombre: string; descripcion?: string; precio?: string}[] = neg.servicios_detallados?.length ? neg.servicios_detallados : (neg.servicios_destacados || []).map(nombre => ({nombre}));
@@ -466,17 +457,12 @@ export default function NegocioPage() {
                 {photos.length > 1 && <div className={`hidden sm:grid h-[300px] xl:h-[340px] gap-2 ${photos.length === 2 ? "grid-cols-1" : photos.length === 3 ? "grid-cols-1 grid-rows-2" : "grid-cols-2 grid-rows-2"}`}>
                   {photos.slice(1,5).map((photo,i) => <button key={i} type="button" onClick={() => showPhoto(i+1)} className={`relative overflow-hidden bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600 ${photos.length === 4 && i === 2 ? "col-span-2" : ""}`} aria-label={`Ampliar foto ${i+2}`}>
                     <img src={photo} alt={altDe(photo, i + 1)} width={500} height={170} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" loading="lazy" />
-                    {i === Math.min(photos.length-2,3) && <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 text-white font-semibold text-sm gap-2"><Image className="w-6 h-6" />{illustrative ? "Ver inspiración" : "Ver todas las fotos"} ({photos.length})</span>}
+                    {i === Math.min(photos.length-2,3) && <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 text-white font-semibold text-sm gap-2"><Image className="w-6 h-6" />Ver todas las fotos ({photos.length})</span>}
                   </button>)}
                 </div>}
-                {illustrative && <span className="absolute left-3 top-3 z-10 rounded-md bg-black/75 text-white text-[11px] font-medium px-2.5 py-1.5 pointer-events-none">Imágenes de inspiración · no son trabajos de {neg.nombre}</span>}
+
               </div>
-            ) : (
-              <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-indigo-50 px-6 py-10 sm:py-14 flex flex-col items-center gap-3 text-center">
-                <CategoryIcon iconName={cat.icono} className="w-12 h-12 text-[#1B4965]" />
-                <p className="text-sm text-slate-600">Este negocio aún no tiene fotografías publicadas.</p>
-              </div>
-            )}
+            ) : null}
             <div className="pt-4 pb-5">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950">{neg.nombre}</h1>
@@ -514,14 +500,15 @@ export default function NegocioPage() {
                 {serviceCards.length > 0 && (
                   <section>
                     <h2 className="text-xl font-bold tracking-tight text-slate-950 mb-3">Servicios de {specialty.toLowerCase()}</h2>
-                    <div className={`grid grid-cols-2 sm:grid-cols-3 gap-3 ${serviceCards.length >= 5 ? "xl:grid-cols-5" : ""}`}>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {serviceCards.map((service,i) => (
-                        <article key={i} className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow">
-                          {illustrative ? <div className="relative aspect-[4/3] bg-slate-100"><img src={inspirationPhotos[i % inspirationPhotos.length]} loading="lazy" alt="Imagen ilustrativa" width={640} height={480} className="w-full h-full object-cover" /><span className="absolute bottom-1 left-1 rounded bg-black/70 text-white text-[9px] px-1.5 py-0.5">Ilustrativa</span></div> : <div className="bg-gradient-to-br from-slate-100 to-indigo-50 h-20 flex items-center justify-center"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-indigo-700" /></div>}
-                          <div className="p-3 flex flex-1 flex-col items-start">
+                        <article key={i} className="bg-white rounded-xl border border-slate-200 flex items-start gap-3 p-3">
+
+                          <CategoryIcon iconName={cat.icono} className="mt-0.5 w-5 h-5 shrink-0 text-[#1B4965]" />
+                          <div className="min-w-0 flex flex-1 flex-col items-start">
                             <h3 className="font-bold text-[13px] leading-snug text-slate-950">{service.nombre}</h3>
                             {service.descripcion && <p className="text-slate-600 text-xs mt-1.5 leading-relaxed">{service.descripcion}</p>}
-                            <span className="mt-3 mb-2 inline-flex rounded-full px-2 py-1 text-[11px] font-bold bg-amber-100 text-amber-950">{service.precio || "Consultar"}</span>
+                            {service.precio && <span className="mt-2 mb-1 text-xs font-medium text-slate-700">{service.precio}</span>}
                             {canContact && <button type="button" onClick={() => {setFormData(prev => ({...prev, descripcion: service.nombre}));setShowPresupuesto(true);}} className="mt-auto text-left text-[11px] text-indigo-700 font-semibold hover:underline">Solicitar información →</button>}
                             {!canContact && phone && <a className="mt-auto text-[11px] text-indigo-700 font-semibold" href={`tel:${phone}`}>Consultar por teléfono →</a>}
                           </div>
@@ -1043,7 +1030,7 @@ export default function NegocioPage() {
               <img src={lightboxPhoto} alt={altDe(lightboxPhoto, photos.indexOf(lightboxPhoto))} width={1200} height={800} className="w-full h-auto max-h-[72vh] object-contain rounded-lg" />
               {photos.length > 1 && <div className="flex items-center justify-between p-2 text-white">
                 <button type="button" aria-label="Foto anterior" onClick={() => showPhoto((photos.indexOf(lightboxPhoto) - 1 + photos.length) % photos.length)} className="p-3"><ChevronLeft /></button>
-                <span>{photos.indexOf(lightboxPhoto)+1} / {photos.length}{illustrative ? " · Imágenes de inspiración" : ""}</span>
+                <span>{photos.indexOf(lightboxPhoto)+1} / {photos.length}</span>
                 <button type="button" aria-label="Foto siguiente" onClick={() => showPhoto((photos.indexOf(lightboxPhoto)+1) % photos.length)} className="p-3"><ChevronRight /></button>
               </div>}
             </div>
