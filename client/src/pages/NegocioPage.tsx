@@ -145,15 +145,8 @@ export default function NegocioPage() {
   const visibleTabs = useMemo(() => {
     if (!neg) return [];
     const tabs: { id: string; label: string; icon: React.ReactNode }[] = [];
-    tabs.push({
-      id: "info",
-      label: "Información",
-      icon: <Building2 className="w-4 h-4" />,
-    });
-    if (
-      (neg.resenas_clientes && neg.resenas_clientes.length > 0) ||
-      (neg.resenas_empleados && neg.resenas_empleados.length > 0)
-    ) {
+
+    {
       tabs.push({
         id: "resenas",
         label: "Opiniones",
@@ -219,13 +212,34 @@ export default function NegocioPage() {
   );
 
   // OpenStreetMap no necesita clave de API: el mapa se muestra siempre.
-  const photos = (neg.fotos || []).filter(Boolean);
+  const officialPhotos = (neg.fotos || []).filter(Boolean);
+  // Free illustrative photography, never attributed to the business or used in its schema.
+  const bathSpecialist = cat.slug === "reformas" && /ba[ñn]o/i.test((neg.servicios_destacados || []).join(" ") + " " + (neg.descripcion || ""));
+  const inspirationPhotos = [
+    "https://images.unsplash.com/photo-1763485955497-f5ef5d178698",
+    "https://images.unsplash.com/photo-1763485956310-55f3c0e822d5",
+    "https://images.unsplash.com/photo-1759691337823-5b348f5fd98d",
+    "https://images.unsplash.com/photo-1763485956303-daf935882443",
+    "https://images.unsplash.com/photo-1763485956292-7b9bed7b3c10",
+  ].map(url => url + "?auto=format&fit=crop&w=1000&q=80");
+  const illustrative = !officialPhotos.length && bathSpecialist;
+  const photos = officialPhotos.length ? officialPhotos : illustrative ? inspirationPhotos : [];
   const heroPhoto = photos[0];
+  const specialty = bathSpecialist ? "Reformas de baños" : cat.nombre;
+  const serviceCards: {nombre: string; descripcion?: string; precio?: string}[] = neg.servicios_detallados?.length ? neg.servicios_detallados : (neg.servicios_destacados || []).map(nombre => ({nombre}));
+  const knownBenefits = neg.valor_anadido?.length ? neg.valor_anadido : serviceCards.filter(x => /3d|presupuesto|adaptad/i.test(x.nombre)).map(x=>x.nombre).slice(0,4);
   const phone = (neg.telefono || "").replace(/[^\d+]/g, "");
   const whatsappPhone = formatPhoneForWhatsApp(neg.telefono).replace(/\D/g, "");
   const canWhatsApp = /^34[67]\d{8}$/.test(whatsappPhone);
   const canContact = Boolean(canWhatsApp || neg.email);
   const showPhoto = (index: number) => setLightboxPhoto(photos[index] || null);
+  const shareListing = async () => {
+    const url = `https://vistoenmaps.com/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`;
+    try {
+      if (navigator.share) await navigator.share({ title: neg.nombre, url });
+      else { await navigator.clipboard.writeText(url); toast.success("Enlace copiado"); }
+    } catch { /* User cancelled or browser denied access. */ }
+  };
 
   /* ---- Map handler ---- */
   const handleMapReady = (mapa: MapaSimple) => {
@@ -488,27 +502,28 @@ export default function NegocioPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
-      <section className="container pt-5 pb-12 md:pt-7 md:pb-16">
+      <section className="w-full max-w-[1440px] mx-auto px-4 sm:px-7 lg:px-8 pt-4 pb-12 md:pb-16">
         <Breadcrumb items={[
           {label: cat.nombre, href: `/${cat.slug}`},
           {label: ciu.nombre, href: `/${cat.slug}/${ciu.slug}`},
           {label: bar.nombre, href: `/${cat.slug}/${ciu.slug}/${bar.slug}`},
           {label: neg.nombre},
         ]} />
-        <div className="mt-5 grid grid-cols-1 lg:grid-cols-[minmax(0,2.2fr)_minmax(290px,1fr)] items-start gap-6 xl:gap-8">
+        <div className="mt-4 grid grid-cols-1 min-[900px]:grid-cols-[minmax(0,2.5fr)_minmax(280px,1fr)] items-start gap-5 xl:gap-6">
           <motion.div className="min-w-0" initial="initial" animate="animate" variants={stagger}>
             {heroPhoto ? (
-              <div className={`grid gap-2 overflow-hidden rounded-2xl ${photos.length > 1 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"}`}>
-                <button type="button" onClick={() => showPhoto(0)} className="relative block w-full h-[230px] sm:h-[360px] overflow-hidden bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label="Ampliar foto principal">
-                  <img src={heroPhoto} alt={`Foto de ${neg.nombre}`} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" fetchPriority="high" />
+              <div className={`relative grid gap-1.5 overflow-hidden rounded-xl ${photos.length > 1 ? "grid-cols-1 sm:grid-cols-[1.25fr_1fr]" : "grid-cols-1"}`}>
+                <button type="button" onClick={() => showPhoto(0)} className="relative block w-full h-[230px] sm:h-[300px] xl:h-[340px] overflow-hidden bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label="Ampliar foto principal">
+                  <img src={heroPhoto} alt={illustrative ? "Ejemplo de diseño de baño, imagen de referencia" : `Foto de ${neg.nombre}`} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" fetchPriority="high" />
                   {photos.length > 1 && <span className="absolute bottom-3 right-3 sm:hidden rounded-lg bg-white/95 px-3 py-2 text-sm font-semibold shadow">{photos.length} fotos</span>}
                 </button>
-                {photos.length > 1 && <div className={`hidden sm:grid h-[360px] gap-2 ${photos.length === 2 ? "grid-cols-1" : photos.length === 3 ? "grid-cols-1 grid-rows-2" : "grid-cols-2 grid-rows-2"}`}>
+                {photos.length > 1 && <div className={`hidden sm:grid h-[300px] xl:h-[340px] gap-2 ${photos.length === 2 ? "grid-cols-1" : photos.length === 3 ? "grid-cols-1 grid-rows-2" : "grid-cols-2 grid-rows-2"}`}>
                   {photos.slice(1,5).map((photo,i) => <button key={i} type="button" onClick={() => showPhoto(i+1)} className={`relative overflow-hidden bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600 ${photos.length === 4 && i === 2 ? "col-span-2" : ""}`} aria-label={`Ampliar foto ${i+2}`}>
-                    <img src={photo} alt={`${neg.nombre}, foto ${i+2}`} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" loading="lazy" />
-                    {i === Math.min(photos.length-2,3) && <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 text-white font-semibold text-sm gap-2"><Image className="w-6 h-6" />Ver todas las fotos ({photos.length})</span>}
+                    <img src={photo} alt={illustrative ? `Ejemplo de baño ${i+2}` : `${neg.nombre}, foto ${i+2}`} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" loading="lazy" />
+                    {i === Math.min(photos.length-2,3) && <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 text-white font-semibold text-sm gap-2"><Image className="w-6 h-6" />{illustrative ? "Ver inspiración" : "Ver todas las fotos"} ({photos.length})</span>}
                   </button>)}
                 </div>}
+                {illustrative && <span className="absolute left-3 top-3 z-10 rounded-md bg-black/75 text-white text-[11px] font-medium px-2.5 py-1.5 pointer-events-none">Imágenes de inspiración · no son trabajos de {neg.nombre}</span>}
               </div>
             ) : (
               <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-indigo-50 px-6 py-10 sm:py-14 flex flex-col items-center gap-3 text-center">
@@ -516,36 +531,23 @@ export default function NegocioPage() {
                 <p className="text-sm text-slate-600">Este negocio aún no tiene fotografías publicadas.</p>
               </div>
             )}
-            <div className="py-6">
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950">{neg.nombre}</h1>
-              <p className="mt-1 text-lg sm:text-xl font-semibold text-slate-800">{cat.nombre} en {ciu.nombre}</p>
+            <div className="pt-4 pb-5">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950">{neg.nombre}</h1>
+                <button onClick={shareListing} className="inline-flex items-center gap-2 border border-slate-200 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-800"><ExternalLink className="w-4 h-4" /> Compartir ficha</button>
+              </div>
+              <p className="mt-1 text-lg sm:text-2xl font-bold tracking-tight text-slate-950">{bathSpecialist ? "Especialistas en reformas de baños" : specialty} en {ciu.nombre}</p>
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600">
-                <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-indigo-600" />{ciu.nombre} · {bar.nombre}</span>
+                <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-indigo-600" />{ciu.nombre}, {ciu.provincia}</span><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium">{specialty}</span>
                 {neg.valoracion_media > 0 && <span className="flex items-center gap-1.5"><Star className="w-4 h-4 fill-amber-400 text-amber-400" /><strong className="text-slate-900">{neg.valoracion_media}</strong>{neg.num_resenas > 0 && <span>({neg.num_resenas} opiniones)</span>}</span>}
                 {Boolean(neg.anos_experiencia && neg.anos_experiencia > 0) && <span className="rounded-full bg-slate-100 px-3 py-1">{neg.anos_experiencia} años de experiencia</span>}
                 {neg.certificaciones?.map((cert,i) => <span key={i} className="rounded-full bg-emerald-50 text-emerald-800 px-3 py-1">{cert}</span>)}
               </div>
             </div>
-            {!!neg.valor_anadido?.length && <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 rounded-2xl bg-slate-100/80 p-4">
-              {neg.valor_anadido.map((item,i) => <div key={i} className="flex items-center gap-2 text-sm font-medium text-slate-800"><CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />{item}</div>)}
+            {!!knownBenefits.length && <div className="mb-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 rounded-xl bg-[#edf1f7] px-4 py-4">
+              {knownBenefits.map((item,i) => <div key={i} className="flex items-center gap-2 text-sm font-medium text-slate-800"><CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />{item}</div>)}
             </div>}
-            <Tabs defaultValue="info" className="w-full">
-              {/* Tab triggers */}
-              <TabsList className="bg-white border border-border/60 shadow-sm rounded-xl h-auto p-1.5 w-full flex flex-wrap justify-start gap-1">
-                {visibleTabs.map((tab) => (
-                  <TabsTrigger
-                    key={tab.id}
-                    value={tab.id}
-                    className="data-[state=active]:bg-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-md rounded-lg px-4 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-all duration-200 flex items-center gap-2"
-                  >
-                    {tab.icon}
-                    {tab.label}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-
-              {/* ---- TAB: Informacion ---- */}
-              <TabsContent value="info" className="mt-6 space-y-6">
+            <div className="space-y-5">
                 {/* Description */}
                 {neg.descripcion && (
                   <motion.div
@@ -562,66 +564,24 @@ export default function NegocioPage() {
                   </motion.div>
                 )}
 
-                {/* Servicios detallados */}
-                {neg.servicios_detallados &&
-                neg.servicios_detallados.length > 0 ? (
-                  <motion.div {...fadeIn}>
-                    <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                      <Briefcase className="w-5 h-5 text-[#1B4965]" />
-                      Servicios
-                    </h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-                      {neg.servicios_detallados.map((s, i) => (
-                        <div
-                          key={i}
-                          className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 hover:shadow-md transition-shadow group flex flex-col gap-3"
-                        >
-                          <div className="flex items-start gap-3 flex-1">
-                            <div className="w-10 h-10 rounded-lg bg-[#1B4965]/8 flex items-center justify-center shrink-0 group-hover:bg-[#1B4965]/15 transition-colors">
-                              <Sparkles className="w-5 h-5 text-[#1B4965]" />
-                            </div>
-                            <div className="min-w-0">
-                              <h3 className="font-semibold text-foreground text-sm">
-                                {s.nombre}
-                              </h3>
-                              {s.descripcion && (
-                                <p className="text-muted-foreground text-xs mt-1 leading-relaxed">
-                                  {s.descripcion}
-                                </p>
-                              )}
-                              {s.precio && (
-                                <span className="inline-block mt-2 text-xs font-bold text-[#C45B28] bg-[#C45B28]/10 px-2.5 py-1 rounded-full">
-                                  {s.precio}
-                                </span>
-                              )}
-                            </div>
+                {serviceCards.length > 0 && (
+                  <section>
+                    <h2 className="text-xl font-bold tracking-tight text-slate-950 mb-3">Servicios de {specialty.toLowerCase()}</h2>
+                    <div className={`grid grid-cols-2 sm:grid-cols-3 gap-3 ${serviceCards.length >= 5 ? "xl:grid-cols-5" : ""}`}>
+                      {serviceCards.map((service,i) => (
+                        <article key={i} className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow">
+                          {illustrative ? <div className="relative aspect-[4/3] bg-slate-100"><img src={inspirationPhotos[i % inspirationPhotos.length]} loading="lazy" alt="Imagen ilustrativa" className="w-full h-full object-cover" /><span className="absolute bottom-1 left-1 rounded bg-black/70 text-white text-[9px] px-1.5 py-0.5">Ilustrativa</span></div> : <div className="bg-gradient-to-br from-slate-100 to-indigo-50 h-20 flex items-center justify-center"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-indigo-700" /></div>}
+                          <div className="p-3 flex flex-1 flex-col items-start">
+                            <h3 className="font-bold text-[13px] leading-snug text-slate-950">{service.nombre}</h3>
+                            {service.descripcion && <p className="text-slate-600 text-xs mt-1.5 leading-relaxed">{service.descripcion}</p>}
+                            <span className="mt-3 mb-2 inline-flex rounded-full px-2 py-1 text-[11px] font-bold bg-amber-100 text-amber-950">{service.precio || "Consultar"}</span>
+                            {canContact && <button type="button" onClick={() => {setFormData(prev => ({...prev, descripcion: service.nombre}));setShowPresupuesto(true);}} className="mt-auto text-left text-[11px] text-indigo-700 font-semibold hover:underline">Solicitar información →</button>}
+                            {!canContact && phone && <a className="mt-auto text-[11px] text-indigo-700 font-semibold" href={`tel:${phone}`}>Consultar por teléfono →</a>}
                           </div>
-                          {canContact && <button type="button" onClick={() => {setFormData(prev => ({...prev, descripcion: s.nombre})); setShowPresupuesto(true);}} className="text-left text-sm text-indigo-700 font-semibold hover:underline">Solicitar información →</button>}
-                        </div>
+                        </article>
                       ))}
                     </div>
-                  </motion.div>
-                ) : (
-                  /* Fallback: servicios_destacados as tags */
-                  neg.servicios_destacados &&
-                  (neg.servicios_destacados || []).length > 0 && (
-                    <motion.div {...fadeIn}>
-                      <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
-                        <Briefcase className="w-5 h-5 text-[#1B4965]" />
-                        Servicios destacados
-                      </h2>
-                      <div className="flex flex-wrap gap-2">
-                        {(neg.servicios_destacados || []).map((s, i) => (
-                          <span
-                            key={i}
-                            className="text-sm bg-[#1B4965]/8 text-[#1B4965] px-3.5 py-1.5 rounded-full font-medium border border-[#1B4965]/10"
-                          >
-                            {s}
-                          </span>
-                        ))}
-                      </div>
-                    </motion.div>
-                  )
+                  </section>
                 )}
 
                 {/* Productos */}
@@ -666,10 +626,29 @@ export default function NegocioPage() {
                     </div>
                   </motion.div>
                 )}
-              </TabsContent>
-
+            </div>
+            {knownBenefits.length > 0 && <section className="mt-7 mb-6">
+              <h2 className="text-xl font-bold text-slate-950 mb-3">Qué ofrece {neg.nombre}</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {knownBenefits.map((benefit,i)=><div key={i} className="flex items-center gap-2 text-sm font-medium text-slate-800"><span className="rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold w-7 h-7 flex items-center justify-center shrink-0">{String(i+1).padStart(2,"0")}</span>{benefit}</div>)}
+              </div>
+            </section>}
+            <Tabs defaultValue="resenas" className="w-full mt-6">
+              <TabsList className="bg-white border border-border/60 shadow-sm rounded-xl h-auto p-1.5 w-full flex flex-wrap justify-start gap-1">
+                {visibleTabs.map((tab) => (
+                  <TabsTrigger
+                    key={tab.id}
+                    value={tab.id}
+                    className="data-[state=active]:bg-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-md rounded-lg px-4 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-all duration-200 flex items-center gap-2"
+                  >
+                    {tab.icon}
+                    {tab.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
               {/* ---- TAB: Resenas ---- */}
-              <TabsContent value="resenas" className="mt-6 space-y-8">
+              <TabsContent value="resenas" className="mt-4 space-y-6">
+                {!neg.resenas_clientes?.length && !neg.resenas_empleados?.length && <div className="rounded-xl bg-indigo-50 border border-indigo-100 px-4 py-4 text-sm text-indigo-950"><strong>No hay opiniones detalladas publicadas en Visto en Maps.</strong>{neg.url_google_maps && <a href={neg.url_google_maps} target="_blank" rel="noopener noreferrer" className="block text-indigo-700 font-semibold mt-1">Consultar ficha en Google Maps →</a>}</div>}
                 {/* Client reviews */}
                 {neg.resenas_clientes && neg.resenas_clientes.length > 0 && (
                   <motion.div {...fadeIn}>
@@ -982,11 +961,11 @@ export default function NegocioPage() {
 
           {/* Contacto, siempre visible en escritorio */}
           <aside className="min-w-0">
-            <div className="lg:sticky lg:top-24 space-y-4">
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-                <div className="flex items-center gap-3 mb-5">
-                  <div className="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0"><CategoryIcon iconName={cat.icono} className="w-6 h-6 text-indigo-700" /></div>
-                  <div className="min-w-0"><h2 className="font-bold text-lg text-slate-950 break-words">{neg.nombre}</h2><p className="text-sm text-slate-500">{cat.nombre}</p></div>
+            <div className="min-[900px]:sticky min-[900px]:top-20 space-y-3">
+              <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+                <div className="min-h-[110px] flex flex-col items-center justify-center text-center pb-4 gap-1.5">
+                  <div className="flex items-center justify-center gap-2"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-emerald-700 shrink-0" /><h2 className="font-extrabold tracking-tight text-3xl text-slate-950 break-words">{neg.nombre}</h2></div>
+                  <p className="uppercase tracking-[.15em] text-[10px] font-medium text-slate-500">{specialty}</p>
                 </div>
                 <div className="grid gap-2">
                   {phone && <a href={`tel:${phone}`} className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl p-3 font-semibold text-sm"><Phone className="w-4 h-4" /> Llamar ahora <span className="ml-auto text-xs">{neg.telefono}</span></a>}
@@ -1095,10 +1074,10 @@ export default function NegocioPage() {
           </DialogHeader>
           {lightboxPhoto && (
             <div>
-              <img src={lightboxPhoto} alt={neg.nombre} className="w-full h-auto max-h-[72vh] object-contain rounded-lg" />
+              <img src={lightboxPhoto} alt={illustrative ? "Imagen de inspiración, no es un trabajo de la empresa" : neg.nombre} className="w-full h-auto max-h-[72vh] object-contain rounded-lg" />
               {photos.length > 1 && <div className="flex items-center justify-between p-2 text-white">
                 <button type="button" aria-label="Foto anterior" onClick={() => showPhoto((photos.indexOf(lightboxPhoto) - 1 + photos.length) % photos.length)} className="p-3"><ChevronLeft /></button>
-                <span>{photos.indexOf(lightboxPhoto)+1} / {photos.length}</span>
+                <span>{photos.indexOf(lightboxPhoto)+1} / {photos.length}{illustrative ? " · Imágenes de inspiración" : ""}</span>
                 <button type="button" aria-label="Foto siguiente" onClick={() => showPhoto((photos.indexOf(lightboxPhoto)+1) % photos.length)} className="p-3"><ChevronRight /></button>
               </div>}
             </div>
