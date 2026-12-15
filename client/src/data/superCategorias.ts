@@ -12,7 +12,7 @@ export const superCategorias: SuperCategoria[] = [
       border: "border-blue-500/20",
       hover: "hover:border-blue-500/40 hover:shadow-blue-500/10",
     },
-    categorias: ["cerrajeros", "fontaneros", "electricistas", "pintores", "limpieza", "reformas", "pavimentos-suelos", "taxis-transporte-pasajeros", "talleres-mecanicos", "tejados-impermeabilizacion", "control-plagas", "interiorismo-decoracion", "mudanzas-trasteros", "energia-solar", "aislamiento-eficiencia", "reparacion-electrodomesticos", "jardineria", "transporte-logistica", "ventanas-cerramientos", "carpinteria-muebles", "tapiceria-cortinas", "seguridad-alarmas", "piscinas", "informatica-moviles", "residencias-mayores", "ascensores", "mascotas-servicios"],
+    categorias: ["cerrajeros", "fontaneros", "electricistas", "pintores", "limpieza", "reformas", "pavimentos-suelos", "taxis-transporte-pasajeros", "talleres-mecanicos", "tejados-impermeabilizacion", "control-plagas", "interiorismo-decoracion", "mudanzas-trasteros", "alquiler-de-coches", "energia-solar", "aislamiento-eficiencia", "reparacion-electrodomesticos", "jardineria", "transporte-logistica", "ventanas-cerramientos", "carpinteria-muebles", "tapiceria-cortinas", "seguridad-alarmas", "piscinas", "informatica-moviles", "residencias-mayores", "ascensores", "mascotas-servicios"],
   },
   {
     slug: "salud",
