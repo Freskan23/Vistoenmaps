@@ -86,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser({
         id: s.user.id,
         email: s.user.email || '',
-        role: meta.role || 'business',
+        role: 'business',
         nombre_negocio: meta.nombre_negocio,
         categoria_negocio: meta.categoria_negocio,
         ciudad: meta.ciudad,
@@ -127,7 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
       options: {
         data: {
-          role: metadata?.role || 'business',
+          role: 'business',
           nombre_negocio: metadata?.nombre_negocio || '',
           categoria_negocio: metadata?.categoria_negocio || '',
           ciudad: metadata?.ciudad || '',
