@@ -63,6 +63,7 @@ import SEOHead from "@/components/SEOHead";
 import { MapView, type MapaSimple } from "@/components/Map";
 import NotFound from "./NotFound";
 import EsTuNegocio from "@/components/EsTuNegocio";
+import { admitePresupuestoGestionado, telefonoPresupuestoValido } from "@/lib/leads";
 import { toast } from "sonner";
 
 /* ------------------------------------------------------------------ */
@@ -116,6 +117,10 @@ export default function NegocioPage() {
   }>();
 
   const [showPresupuesto, setShowPresupuesto] = useState(false);
+  const [consentimientoLead, setConsentimientoLead] = useState(false);
+  const [enviandoLead, setEnviandoLead] = useState(false);
+  const [trampaLead, setTrampaLead] = useState("");
+  const admiteLead = admitePresupuestoGestionado(categoria);
   const [lightboxPhoto, setLightboxPhoto] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     nombre: "",
@@ -264,6 +269,61 @@ export default function NegocioPage() {
       errors.descripcion = "Describe el servicio que necesitas";
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
+  };
+
+  const handleLead = async () => {
+    if (enviandoLead || !admiteLead || !validateForm()) return;
+    if (!telefonoPresupuestoValido(formData.telefono.trim())) {
+      setFormErrors({ telefono: "Introduce un teléfono de contacto válido." });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(formData.email.trim())) {
+      setFormErrors({ email: "Para gestionar tu solicitud necesitamos un correo válido." });
+      return;
+    }
+    if (!consentimientoLead) {
+      toast.error("Confirma que quieres que Visto en Maps gestione la solicitud.");
+      return;
+    }
+    if (formData.descripcion.trim().length < 10 || formData.descripcion.length > 2000) {
+      setFormErrors({ descripcion: "Describe el servicio en 10 a 2.000 caracteres." });
+      return;
+    }
+    setEnviandoLead(true);
+    try {
+      const respuesta = await fetch("/api/contacto", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tipo: "presupuesto", consentimiento: true,
+          nombre: formData.nombre.trim(), email: formData.email.trim(),
+          empresa: trampaLead,
+          asunto: "Presupuesto: " + cat.nombre + " en " + ciu.nombre,
+          pagina: "/" + [categoria, ciudad, barrio, negocioSlug].join("/"),
+          mensaje: [
+            "Negocio de interés: " + neg.nombre,
+            "Sector: " + cat.nombre, "Zona: " + bar.nombre + ", " + ciu.nombre,
+            "Teléfono: " + formData.telefono.trim(),
+            "Horario: " + (formData.horario_contacto || "Sin preferencia"),
+            "Solicitud: " + formData.descripcion.trim(),
+          ].join("\n"),
+        }),
+      });
+      const datos = await respuesta.json().catch(() => ({}));
+      if (!respuesta.ok || !datos.ok) {
+        toast.error(datos.error || "No se ha podido enviar. Inténtalo de nuevo.");
+        return;
+      }
+      toast.success("Solicitud recibida por Visto en Maps. Te contactaremos para gestionarla.");
+      setShowPresupuesto(false);
+      setConsentimientoLead(false);
+      setFormErrors({});
+      setFormData({ nombre: "", telefono: "", email: "", descripcion: "", horario_contacto: "" });
+    } catch {
+      toast.error("No se ha podido conectar. Inténtalo de nuevo.");
+    } finally {
+      setEnviandoLead(false);
+    }
   };
 
   const handleWhatsApp = () => {
@@ -850,6 +910,11 @@ export default function NegocioPage() {
                 ¿Es tu negocio? Reclama o corrige esta ficha
               </a>
             </p>
+            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
+              <p className="text-sm font-bold text-slate-900">¿Gestionas este negocio?</p>
+              <p className="mt-1 text-xs text-slate-700">Reclama tu ficha gratis o consulta los planes destacados para aumentar su visibilidad.</p>
+              <a href={`/alta?reclamar=${encodeURIComponent(neg.slug)}&categoria=${encodeURIComponent(neg.categoria_slug)}`} className="mt-3 inline-flex rounded-lg bg-[#1B4965] px-4 py-2 text-xs font-semibold text-white">Ver opciones para profesionales</a>
+            </div>
             <div className="mt-6">
               <EsTuNegocio
                 negocio={neg}
@@ -872,7 +937,7 @@ export default function NegocioPage() {
                   {phone && <a href={`tel:${phone}`} className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl p-3 font-semibold text-sm"><Phone className="w-4 h-4" /> Llamar ahora <span className="ml-auto text-xs">{neg.telefono}</span></a>}
                   {canWhatsApp && <a href={`https://wa.me/${whatsappPhone}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl p-3 font-semibold text-sm"><MessageCircle className="w-4 h-4" /> Contactar por WhatsApp</a>}
                   {neg.web && <a href={neg.web} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 rounded-xl p-3 font-semibold text-sm text-slate-800"><Globe className="w-4 h-4" /> {esDestacado(neg) ? "Visitar web" : "Visitar página web"} <ExternalLink className="ml-auto w-4 h-4" /></a>}
-                  {(canWhatsApp || neg.email) && <button onClick={() => setShowPresupuesto(true)} className="flex items-center gap-3 bg-indigo-50 hover:bg-indigo-100 rounded-xl p-3 text-indigo-800 text-left"><FileText className="w-5 h-5 shrink-0" /><span><strong className="block text-sm">Solicitar presupuesto</strong><span className="text-xs">Cuéntanos qué necesitas</span></span><ChevronRight className="ml-auto w-4 h-4" /></button>}
+                  {(admiteLead || canWhatsApp || neg.email) && <button onClick={() => setShowPresupuesto(true)} className="flex items-center gap-3 bg-indigo-50 hover:bg-indigo-100 rounded-xl p-3 text-indigo-800 text-left"><FileText className="w-5 h-5 shrink-0" /><span><strong className="block text-sm">Solicitar presupuesto</strong><span className="text-xs">Cuéntanos qué necesitas</span></span><ChevronRight className="ml-auto w-4 h-4" /></button>}
                 </div>
                 <div className="mt-5 divide-y divide-slate-100 border-t border-slate-100 text-sm">
                   {neg.direccion && <div className="flex gap-3 py-3"><MapPin className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" /><div><strong className="block text-slate-900">Dirección</strong><p className="text-slate-600">{neg.direccion}</p></div></div>}
@@ -940,10 +1005,10 @@ export default function NegocioPage() {
             </div>
           </aside>
         </div>
-        {(phone || canWhatsApp || neg.email || neg.web) && <div className="lg:hidden fixed z-40 bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] flex gap-2 shadow-lg">
+        {(admiteLead || phone || canWhatsApp || neg.email || neg.web) && <div className="lg:hidden fixed z-40 bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] flex gap-2 shadow-lg">
           {phone && <a href={`tel:${phone}`} className="flex-1 rounded-xl bg-indigo-600 text-white py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><Phone className="w-4 h-4" /> Llamar</a>}
           {canWhatsApp && <a href={`https://wa.me/${whatsappPhone}`} target="_blank" rel="noopener noreferrer" className="flex-1 rounded-xl bg-emerald-600 text-white py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><MessageCircle className="w-4 h-4" /> WhatsApp</a>}
-          {(canWhatsApp || neg.email) && <button onClick={() => setShowPresupuesto(true)} className="flex-1 rounded-xl border border-indigo-200 text-indigo-800 py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><FileText className="w-4 h-4" /> Presupuesto</button>}
+          {(admiteLead || canWhatsApp || neg.email) && <button onClick={() => setShowPresupuesto(true)} className="flex-1 rounded-xl border border-indigo-200 text-indigo-800 py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><FileText className="w-4 h-4" /> Presupuesto</button>}
           {!phone && !neg.email && neg.web && <a href={neg.web} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex-1 rounded-xl bg-indigo-600 text-white py-3 text-center text-sm font-semibold">Visitar web</a>}
         </div>}
 
@@ -990,12 +1055,11 @@ export default function NegocioPage() {
       {/*  6. PRESUPUESTO DIALOG                                       */}
       {/* ============================================================ */}
       <Dialog open={showPresupuesto} onOpenChange={setShowPresupuesto}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Pedir presupuesto</DialogTitle>
             <DialogDescription>
-              Contacta con {neg.nombre} para solicitar un presupuesto sin
-              compromiso.
+              {admiteLead ? "Solicita ayuda gratuita a Visto en Maps para gestionar tu presupuesto, o contacta directamente con el profesional." : <>Contacta con {neg.nombre} para solicitar un presupuesto sin compromiso.</>}
             </DialogDescription>
           </DialogHeader>
 
@@ -1050,11 +1114,12 @@ export default function NegocioPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, email: e.target.value })
                 }
-                placeholder="tu@email.com (opcional)"
+                placeholder={admiteLead ? "Correo para gestionar tu solicitud" : "tu@email.com (opcional)"}
                 className="mt-1 w-full text-sm bg-secondary border border-border rounded-xl px-3 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#1B4965]"
               />
             </div>
 
+            {formErrors.email && <p className="text-xs text-destructive">{formErrors.email}</p>}
             <div>
               <label className="text-sm font-medium text-foreground">
                 Describe el servicio que necesitas{" "}
@@ -1065,7 +1130,8 @@ export default function NegocioPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, descripcion: e.target.value })
                 }
-                placeholder="Ej: Necesito cambiar la cerradura de mi puerta principal..."
+                placeholder={"Describe qué necesitas y cuándo. No incluyas datos sensibles."}
+                maxLength={2000}
                 rows={3}
                 className="mt-1 w-full text-sm bg-secondary border border-border rounded-xl px-3 py-2.5 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[#1B4965] resize-none"
               />
@@ -1101,6 +1167,17 @@ export default function NegocioPage() {
               </select>
             </div>
 
+            {admiteLead && <div className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3">
+              <p className="text-sm font-bold text-indigo-900">Gestionar mi presupuesto gratis</p>
+              <p className="text-xs text-indigo-900">El equipo de Visto en Maps recibirá tu solicitud y te contactará. No se enviará a empresas sin tu autorización adicional.</p>
+              <div aria-hidden="true" className="hidden"><input tabIndex={-1} autoComplete="off" value={trampaLead} onChange={e => setTrampaLead(e.target.value)} /></div>
+              <label className="flex items-start gap-2 text-xs text-slate-800">
+                <input type="checkbox" className="mt-0.5" checked={consentimientoLead} onChange={e => setConsentimientoLead(e.target.checked)} />
+                <span>Solicito que Visto en Maps gestione mi petición y me contacte. He leído la <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="underline">política de privacidad</a>.</span>
+              </label>
+              <button type="button" onClick={handleLead} disabled={enviandoLead || !consentimientoLead} className="w-full rounded-xl bg-indigo-700 hover:bg-indigo-800 disabled:opacity-50 py-3 px-4 font-bold text-white text-sm">{enviandoLead ? "Enviando…" : "Enviar solicitud a Visto en Maps"}</button>
+            </div>}
+            {(canWhatsApp || neg.email) && <p className="text-xs text-muted-foreground">O contacta directamente con el negocio:</p>}
             <div className="flex flex-col sm:flex-row gap-2 pt-2">
               {canWhatsApp && <button
                 onClick={handleWhatsApp}

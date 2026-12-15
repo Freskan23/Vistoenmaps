@@ -13,6 +13,7 @@ import {
   Circle, Clock, XCircle
 } from 'lucide-react';
 import Header from '@/components/Header';
+import PlanDestacado from '@/components/PlanDestacado';
 import { getRecomendaciones, getResumenRecomendaciones, type Recomendacion } from '@/lib/recomendaciones';
 import { categorias, ciudades } from '@/data';
 import { supabase } from '@/lib/supabase';
@@ -307,6 +308,14 @@ export default function DashboardPage() {
             <Link href="/dashboard/mi-negocio" className="font-semibold underline">Completar la ficha</Link>
           </div>
         )}
+        <div className="mb-6">
+          <PlanDestacado />
+          <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-5">
+            <h2 className="font-bold text-slate-900">Consigue nuevos clientes</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Estamos preparando la captación de solicitudes de presupuesto por sector y zona. Solicita información sobre el piloto y las opciones de patrocinio.</p>
+            <Link href="/contacto" className="mt-3 inline-flex rounded-lg bg-[#1B4965] px-4 py-2 text-sm font-semibold text-white">Contactar con el equipo</Link>
+          </div>
+        </div>
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-8">
           <Card className="bg-white border-primary/20 shadow-sm">

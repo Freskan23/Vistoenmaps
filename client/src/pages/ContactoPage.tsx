@@ -220,6 +220,8 @@ export default function ContactoPage() {
                     <option value="Sugerencia">Sugerencia de mejora</option>
                     <option value="Reportar error">Reportar un error</option>
                     <option value="Colaboración">Propuesta de colaboración</option>
+                    <option value="Interés en leads">Recibir solicitudes de clientes</option>
+                    <option value="Patrocinio local">Patrocinar mi sector y ciudad</option>
                     <option value="Otro">Otro</option>
                   </select>
                   {formErrors.asunto && <p className="text-xs text-red-500 mt-1">{formErrors.asunto}</p>}

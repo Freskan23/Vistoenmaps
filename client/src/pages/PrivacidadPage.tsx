@@ -12,13 +12,14 @@ export default function PrivacidadPage() {
           titulo: "Navegar por el directorio no exige darnos datos",
           parrafos: [
             "Puedes consultar cualquier ficha, categoría o ciudad sin registrarte ni facilitar dato personal alguno.",
-            "Solo tratamos datos personales en dos casos: cuando nos escribes por el formulario de contacto y cuando creas una cuenta para gestionar la ficha de tu negocio.",
+            "Tratamos los datos que nos facilitas al escribirnos, solicitar ayuda para gestionar un presupuesto o crear una cuenta para gestionar la ficha de tu negocio.",
           ],
         },
         {
           titulo: "Qué datos y para qué",
           parrafos: [
             "Formulario de contacto: nombre, correo electrónico, teléfono si lo indicas y el mensaje. Se usan únicamente para responderte.",
+            "Solicitud de presupuesto: nombre, teléfono, correo, servicio, negocio de interés, zona y horario preferido. Los utilizamos para gestionar la petición y contactar contigo. No incluyas información médica ni otros datos sensibles.",
             "Cuenta de negocio: correo electrónico y los datos de la ficha que tú mismo introduces. Se usan para que puedas gestionar tu presencia en el directorio.",
             "La base legal es tu consentimiento al enviar el formulario o crear la cuenta, y el interés legítimo en mantener el directorio actualizado.",
           ],
@@ -33,14 +34,14 @@ export default function PrivacidadPage() {
         {
           titulo: "Con quién se comparten",
           parrafos: [
-            "No se venden ni se ceden datos a terceros con fines comerciales.",
+            "No vendemos los datos de las solicitudes en esta fase. Si para gestionar un presupuesto es necesario compartir tus datos con un profesional, solicitaremos tu autorización específica antes de hacerlo.",
             "Se emplean proveedores necesarios para que el sitio funcione: alojamiento web y base de datos. Estos proveedores tratan los datos por cuenta nuestra y bajo contrato.",
           ],
         },
         {
           titulo: "Cuánto tiempo se conservan",
           parrafos: [
-            "Los mensajes de contacto se conservan mientras dure la consulta y el tiempo necesario para atender posibles responsabilidades. Los datos de cuenta, mientras la cuenta siga activa.",
+            "Los mensajes de contacto y las solicitudes de presupuesto se conservan mientras dure la consulta y el tiempo necesario para atender posibles responsabilidades. Los datos de cuenta, mientras la cuenta siga activa.",
           ],
         },
         {
