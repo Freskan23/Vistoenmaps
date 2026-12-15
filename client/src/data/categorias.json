@@ -502,5 +502,12 @@
   "descripcion": "Centros de estética, micropigmentación y micropigmentación capilar. Cejas, labios, párpados y tratamientos de belleza con las valoraciones de quien ya ha pasado por el centro.",
   "icono": "Flower2",
   "imagen": ""
+ },
+ {
+  "slug": "alquiler-de-coches",
+  "nombre": "Alquiler de coches",
+  "descripcion": "Empresas de alquiler de coches y vehículos con las valoraciones publicadas en Google Maps.",
+  "icono": "Car",
+  "imagen": ""
  }
 ]

@@ -66,7 +66,16 @@
     {"source": "/veterinarios/malaga/teatinos/hospital-veterinario-sos-animal-malaga", "destination": "/veterinarios/malaga/cruz-de-humilladero/hospital-veterinario-sos-animal-malaga", "permanent": true},
     {"source": "/veterinarios/murcia/centro-murcia/la-clinica-veterinaria-de-manuela-murcia", "destination": "/veterinarios/murcia/centro/la-clinica-veterinaria-de-manuela-murcia", "permanent": true},
     {"source": "/veterinarios/murcia/infante-juan-manuel/hospital-de-urgencias-veterinarias-region-de-murcia-murcia", "destination": "/veterinarios/murcia/centro/hospital-de-urgencias-veterinarias-region-de-murcia-murcia", "permanent": true},
-    {"source": "/veterinarios/murcia/infante-juan-manuel/vetter-hospital-veterinario-24h-murcia-murcia", "destination": "/veterinarios/murcia/centro/vetter-hospital-veterinario-24h-murcia-murcia", "permanent": true}
+    {"source": "/veterinarios/murcia/infante-juan-manuel/vetter-hospital-veterinario-24h-murcia-murcia", "destination": "/veterinarios/murcia/centro/vetter-hospital-veterinario-24h-murcia-murcia", "permanent": true},
+    {"source": "/fontaneros/madrid/centro/alquiler-altavoces-madrid-madrid", "destination": "/eventos-bodas/madrid/centro/alquiler-altavoces-madrid-madrid", "permanent": true},
+    {"source": "/inmobiliarias/madrid/chamartin/alquiler-aulas-en-madrid-madrid", "destination": "/coworking-oficinas/madrid/chamartin/alquiler-aulas-en-madrid-madrid", "permanent": true},
+    {"source": "/inmobiliarias/madrid/retiro/alquiler-aulas-madrid-madrid", "destination": "/coworking-oficinas/madrid/retiro/alquiler-aulas-madrid-madrid", "permanent": true},
+    {"source": "/talleres-mecanicos/salou/centro/alquiler-de-coches-en-salou-salou", "destination": "/alquiler-de-coches/salou/centro/alquiler-de-coches-en-salou-salou", "permanent": true},
+    {"source": "/talleres-mecanicos/alicante/centro/alquiler-de-coches-para-bodas-en-alicante-kombis-pasion-alicante", "destination": "/eventos-bodas/alicante/centro/alquiler-de-coches-para-bodas-en-alicante-kombis-pasion-alicante", "permanent": true},
+    {"source": "/fontaneros/madrid/centro/alquiler-de-manteleria-y-decoracion-eventoh-madrid", "destination": "/eventos-bodas/madrid/centro/alquiler-de-manteleria-y-decoracion-eventoh-madrid", "permanent": true},
+    {"source": "/fontaneros/madrid/centro/alquiler-de-maquinaria-y-herramientas-en-madrid-peyser-maquinaria-madrid", "destination": "/ferreterias/madrid/centro/alquiler-de-maquinaria-y-herramientas-en-madrid-peyser-maquinaria-madrid", "permanent": true},
+    {"source": "/fontaneros/jerez-de-la-frontera/centro/alquiler-de-material-para-eventos-en-jerez-jedal-alquileres-jerez-de-la-frontera", "destination": "/eventos-bodas/jerez-de-la-frontera/centro/alquiler-de-material-para-eventos-en-jerez-jedal-alquileres-jerez-de-la-frontera", "permanent": true},
+    {"source": "/fontaneros/madrid/centro/alquiler-de-mobiliario-para-eventos-madrid", "destination": "/eventos-bodas/madrid/centro/alquiler-de-mobiliario-para-eventos-madrid", "permanent": true}
   ],
   "rewrites": [
     {
