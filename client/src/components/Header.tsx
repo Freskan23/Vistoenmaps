@@ -21,7 +21,7 @@ const CAT_ACCENTS = [
 ];
 
 interface HeaderProps {
-  variant?: "transparent" | "solid";
+  variant?: "transparent" | "solid" | "home";
 }
 
 export default function Header({ variant = "solid" }: HeaderProps) {
@@ -66,13 +66,14 @@ export default function Header({ variant = "solid" }: HeaderProps) {
   }, []);
 
   const isTransparent = variant === "transparent" && !scrolled;
+  const isHome = variant === "home";
 
   return (
     <>
       <header
         className={cn(
           "sticky top-0 z-50 transition-all duration-300",
-          isTransparent
+          isHome ? "bg-white border-b border-slate-100" : isTransparent
             ? "bg-transparent border-b border-transparent"
             : "bg-background/95 backdrop-blur-md border-b border-border/50 shadow-sm"
         )}
@@ -89,7 +90,7 @@ export default function Header({ variant = "solid" }: HeaderProps) {
               <div className="group-hover:scale-105 transition-transform">
                 <EyeLogo size={44} />
               </div>
-              <div className="flex flex-col leading-none">
+              {isHome ? <span className="font-black tracking-tight whitespace-nowrap text-[22px] sm:text-[30px] text-[#0c2b43]" style={{fontFamily:"Outfit, Inter, sans-serif"}}>Visto en <span className="text-[#ff8705]">Maps</span></span> : <div className="flex flex-col leading-none">
                 <span className={cn(
                   "text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.2em]",
                   isTransparent ? "text-white/60" : "text-muted-foreground"
@@ -102,7 +103,7 @@ export default function Header({ variant = "solid" }: HeaderProps) {
                 >
                   Maps
                 </span>
-              </div>
+              </div>}
             </Link>
 
             {/*
@@ -110,7 +111,7 @@ export default function Header({ variant = "solid" }: HeaderProps) {
               justo debajo y salian dos iguales, gastando alto de pantalla para
               nada (lo primero que se ve deberia ser contenido util).
             */}
-            {!isTransparent && (
+            {!isHome && !isTransparent && (
               <div className="hidden md:block w-[min(42vw,520px)] mx-4">
                 <SearchBar variant="header" />
               </div>
@@ -182,18 +183,18 @@ export default function Header({ variant = "solid" }: HeaderProps) {
               )}
               aria-label="Abrir menú"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className={isHome ? "w-7 h-7 text-[#0c2b43]" : "w-5 h-5"} />
             </button>
           </div>
 
           {/* En móvil el buscador debe estar visible en TODAS las páginas: no
               escondido detrás del menú. La ubicación se pide desde el botón. */}
-          <div className={cn(
+          {!isHome && <div className={cn(
             "md:hidden pb-3 transition-colors",
             isTransparent ? "text-white" : "text-foreground"
           )}>
             <SearchBar variant={isTransparent ? "hero" : "header"} />
-          </div>
+          </div>}
         </div>
       </header>
 
