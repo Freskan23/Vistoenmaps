@@ -553,7 +553,7 @@ generatePage({
 count++;
 
 function cajaDestacado(): string {
-  return '<aside><p><strong>Publicidad exclusiva por sector.</strong> 100 €/año en tu comunidad autónoma o 1.100 €/año en España. Primeras diez plazas de lanzamiento por modalidad.</p><p><a href="/publicidad">Consultar disponibilidad y espacios</a></p></aside>';
+  return '<aside><p><strong>Publicidad exclusiva por sector.</strong> 100 €/año en tu comunidad autónoma o 1.100 €/año en España. Primeras diez plazas de lanzamiento por modalidad. Después, tarifas regionales de 9 €/día, 39 €/semana o 99 €/mes; nacionales de 49 €/día, 249 €/semana o 699 €/mes. El equivalente a 12 meses a la futura tarifa mensual es 1.188 € o 8.388 €, respectivamente. Sin renovación anual garantizada al precio de lanzamiento.</p><p><a href="/publicidad">Consultar disponibilidad y espacios</a></p></aside>';
 }
 
 // Criterios: como se selecciona y ordena. Da credibilidad y responde a la duda
