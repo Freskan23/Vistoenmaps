@@ -76,18 +76,7 @@ export default function DirectorioDetallePage() {
       <Header />
 
       {/* Schema.org JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: directorio.nombre,
-            url: directorio.url,
-            description: directorio.descripcion,
-          }),
-        }}
-      />
+      
 
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#0a1628] via-[#0f2035] to-[#142d45] text-primary-foreground py-12 md:py-16">

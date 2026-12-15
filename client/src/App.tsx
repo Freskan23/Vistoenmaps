@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { guardarLlegada } from "@/lib/atribucion";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -6,39 +6,39 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import Home from "./pages/Home";
-import CategoriaPage from "./pages/CategoriaPage";
-import CiudadPage from "./pages/CiudadPage";
-import BarrioPage from "./pages/BarrioPage";
-import NegocioPage from "./pages/NegocioPage";
-import ContactoPage from "./pages/ContactoPage";
-import AltaPage from "./pages/AltaPage";
-import CostesPage from "@/pages/CostesPage";
-import CostesIndicePage from "@/pages/CostesIndicePage";
-import HerramientasPage from "@/pages/HerramientasPage";
-import CriteriosPage from "@/pages/CriteriosPage";
-import AvisoLegalPage from "@/pages/AvisoLegalPage";
-import PrivacidadPage from "@/pages/PrivacidadPage";
-import CookiesPage from "@/pages/CookiesPage";
-import DirectoriosPage from "./pages/DirectoriosPage";
-import DirectorioDetallePage from "./pages/DirectorioDetallePage";
-import LoginPage from "./pages/auth/LoginPage";
-import RegisterPage from "./pages/auth/RegisterPage";
-import DashboardPage from "./pages/dashboard/DashboardPage";
-import MiNegocioPage from "./pages/dashboard/MiNegocioPage";
-import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
-import AdminNegociosPage from "./pages/admin/AdminNegociosPage";
-import AdminUsuariosPage from "./pages/admin/AdminUsuariosPage";
-import AdminNotificacionesPage from "./pages/admin/AdminNotificacionesPage";
-import AdminConfiguracionPage from "./pages/admin/AdminConfiguracionPage";
+const Home = lazy(() => import("./pages/Home"));
+const CategoriaPage = lazy(() => import("./pages/CategoriaPage"));
+const CiudadPage = lazy(() => import("./pages/CiudadPage"));
+const BarrioPage = lazy(() => import("./pages/BarrioPage"));
+const NegocioPage = lazy(() => import("./pages/NegocioPage"));
+const ContactoPage = lazy(() => import("./pages/ContactoPage"));
+const AltaPage = lazy(() => import("./pages/AltaPage"));
+const CostesPage = lazy(() => import("@/pages/CostesPage"));
+const CostesIndicePage = lazy(() => import("@/pages/CostesIndicePage"));
+const HerramientasPage = lazy(() => import("@/pages/HerramientasPage"));
+const CriteriosPage = lazy(() => import("@/pages/CriteriosPage"));
+const AvisoLegalPage = lazy(() => import("@/pages/AvisoLegalPage"));
+const PrivacidadPage = lazy(() => import("@/pages/PrivacidadPage"));
+const CookiesPage = lazy(() => import("@/pages/CookiesPage"));
+const DirectoriosPage = lazy(() => import("./pages/DirectoriosPage"));
+const DirectorioDetallePage = lazy(() => import("./pages/DirectorioDetallePage"));
+const LoginPage = lazy(() => import("./pages/auth/LoginPage"));
+const RegisterPage = lazy(() => import("./pages/auth/RegisterPage"));
+const DashboardPage = lazy(() => import("./pages/dashboard/DashboardPage"));
+const MiNegocioPage = lazy(() => import("./pages/dashboard/MiNegocioPage"));
+const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage"));
+const AdminNegociosPage = lazy(() => import("./pages/admin/AdminNegociosPage"));
+const AdminUsuariosPage = lazy(() => import("./pages/admin/AdminUsuariosPage"));
+const AdminNotificacionesPage = lazy(() => import("./pages/admin/AdminNotificacionesPage"));
+const AdminConfiguracionPage = lazy(() => import("./pages/admin/AdminConfiguracionPage"));
 import { AuthProvider } from "./context/AuthContext";
 import FloatingEye from "./components/FloatingEye";
-import SuperCategoriaPage from "./pages/SuperCategoriaPage";
-import EventosPage from "./pages/EventosPage";
-import EventosCiudadPage from "./pages/EventosCiudadPage";
-import BlogPage from "./pages/BlogPage";
-import BlogPostPage from "./pages/BlogPostPage";
-import ConsultoresSeoLocalPage from "./pages/ConsultoresSeoLocalPage";
+const SuperCategoriaPage = lazy(() => import("./pages/SuperCategoriaPage"));
+const EventosPage = lazy(() => import("./pages/EventosPage"));
+const EventosCiudadPage = lazy(() => import("./pages/EventosCiudadPage"));
+const BlogPage = lazy(() => import("./pages/BlogPage"));
+const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
+const ConsultoresSeoLocalPage = lazy(() => import("./pages/ConsultoresSeoLocalPage"));
 import { UserLocationProvider } from "./context/UserLocationContext";
 import ScrollToTop from "./components/ScrollToTop";
 
@@ -48,6 +48,7 @@ function Router() {
       {/* Sin esto, al pulsar un enlace del pie llegabas a la pagina nueva
           con el scroll abajo: aterrizabas en mitad del pie. */}
       <ScrollToTop />
+    <Suspense fallback={null}>
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/login" component={LoginPage} />
@@ -88,6 +89,7 @@ function Router() {
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
+    </Suspense>
     </>
   );
 }

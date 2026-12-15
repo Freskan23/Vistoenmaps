@@ -105,6 +105,8 @@ export default function EventosCiudadPage() {
             itemListElement: eventos.map((e, i) => ({
               "@type": "ListItem",
               position: i + 1,
+              name: e.nombre,
+              ...(e.url_compra ? { url: e.url_compra } : {}),
               item: {
                 "@type": "Event",
                 name: e.nombre,

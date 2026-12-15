@@ -16,6 +16,7 @@ import { useEventos } from "@/hooks/useEventos";
 import { useBlogDestacado } from "@/hooks/useBlogPosts";
 import AdSlot from "@/components/ads/AdSlot";
 import portada from "@/data/portada.json";
+import { valoracionVisible } from "@/lib/seo";
 
 export default function Home() {
   const { eventos, loading: eventosLoading } = useEventos({ limit: 4 });
@@ -31,40 +32,8 @@ export default function Home() {
       <Header variant="transparent" />
 
       {/* Schema.org JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: "Visto en Maps",
-            url: "https://vistoenmaps.com",
-            description:
-              "Directorio de profesionales y negocios locales verificados en Google Maps en toda España.",
-            potentialAction: {
-              "@type": "SearchAction",
-              target: "https://vistoenmaps.com/?q={search_term_string}",
-              "query-input": "required name=search_term_string",
-            },
-          }),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "ItemList",
-            name: "Categorías de servicios",
-            itemListElement: categorias.map((cat, i) => ({
-              "@type": "ListItem",
-              position: i + 1,
-              name: cat.nombre,
-              url: `https://vistoenmaps.com/${cat.slug}`,
-            })),
-          }),
-        }}
-      />
+      
+      
 
       {/*
         PRIMERA PANTALLA.
@@ -207,15 +176,17 @@ export default function Home() {
               <p className="mt-1.5 font-bold text-foreground leading-snug group-hover:text-primary transition-colors">
                 {n.nombre}
               </p>
+              {valoracionVisible(n.valoracion_media, n.num_resenas) && (
               <div className="mt-2 flex items-center gap-2 text-sm">
                 <span className="inline-flex items-center gap-1 font-semibold text-foreground">
                   <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                   {String(n.valoracion_media).replace(".", ",")}
                 </span>
                 <span className="text-muted-foreground text-xs">
-                  {new Intl.NumberFormat("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions).format(n.num_resenas)} opiniones
+                  {new Intl.NumberFormat("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions).format(n.num_resenas)} opiniones en Google Maps
                 </span>
               </div>
+              )}
               <p className="mt-2 text-xs text-muted-foreground">{n.categoria_nombre}</p>
             </Link>
           ))}

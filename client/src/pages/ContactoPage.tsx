@@ -89,10 +89,7 @@ export default function ContactoPage() {
       />
       <Header />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
-      />
+      
 
       {/* Hero section with dramatic gradient, ambient orbs, and wave separator */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#0a1628] via-[#0f2035] to-[#142d45]">

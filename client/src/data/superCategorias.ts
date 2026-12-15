@@ -25,7 +25,7 @@ export const superCategorias: SuperCategoria[] = [
       border: "border-emerald-500/20",
       hover: "hover:border-emerald-500/40 hover:shadow-emerald-500/10",
     },
-    categorias: ["dentistas", "fisioterapeutas", "veterinarios", "farmacias", "psicologos", "clinicas-medicas"],
+    categorias: ["dentistas", "fisioterapeutas", "veterinarios", "farmacias", "psicologos", "clinicas-medicas", "funerarias", "terapias-infantiles"],
   },
   {
     slug: "ocio",
@@ -64,7 +64,7 @@ export const superCategorias: SuperCategoria[] = [
       border: "border-indigo-500/20",
       hover: "hover:border-indigo-500/40 hover:shadow-indigo-500/10",
     },
-    categorias: ["marketing-diseno", "inmobiliarias", "servicios-empresa", "arquitectura", "imprenta-rotulacion", "fotografia-video", "seguros", "coworking-oficinas", "detectives"],
+    categorias: ["marketing-diseno", "inmobiliarias", "servicios-empresa", "arquitectura", "imprenta-rotulacion", "fotografia-video", "seguros", "coworking-oficinas", "detectives", "asesorias"],
   },
   {
     slug: "tiendas-comercio",

@@ -8,7 +8,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { lastmodDe } from "../client/src/lib/lastmod.ts";
+import { fechaReal } from "../client/src/lib/lastmod.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(__dirname, "..", "client", "src", "data");
@@ -22,9 +22,8 @@ const negocios = JSON.parse(fs.readFileSync(path.join(dataDir, "negocios.json"),
 
 const BASE_URL = "https://vistoenmaps.com";
 const LIMITE = 45000;
-const BUILD_DATE = new Date().toISOString().slice(0, 10);
 
-type Entrada = { loc: string; lastmod: string };
+type Entrada = { loc: string; lastmod?: string };
 
 function xml(texto: string): string {
   return texto
@@ -40,8 +39,8 @@ function urlset(entradas: Entrada[]): string {
 ${entradas
   .map(
     (u) => `  <url>
-    <loc>${xml(BASE_URL + u.loc)}</loc>
-    <lastmod>${u.lastmod}</lastmod>
+    <loc>${xml(BASE_URL + u.loc)}</loc>${u.lastmod ? `
+    <lastmod>${u.lastmod}</lastmod>` : ""}
   </url>`,
   )
   .join("\n")}
@@ -52,7 +51,7 @@ ${entradas
 function escribir(nombre: string, entradas: Entrada[]) {
   const rel = `sitemaps/${nombre}`;
   fs.writeFileSync(path.join(publicDir, rel), urlset(entradas), "utf-8");
-  return { loc: `${BASE_URL}/${rel}`, lastmod: BUILD_DATE, urls: entradas.length };
+  return { loc: `${BASE_URL}/${rel}`, urls: entradas.length };
 }
 
 const porBarrio = new Map<string, any[]>();
@@ -69,22 +68,22 @@ for (const barrio of barrios as any[]) {
   barriosPorCiudad.get(barrio.ciudad_slug)!.push(barrio);
 }
 
-const hijos: { loc: string; lastmod: string }[] = [];
+const hijos: { loc: string }[] = [];
 
 const paginas: Entrada[] = [
-  { loc: "/", lastmod: BUILD_DATE },
-  { loc: "/directorios", lastmod: BUILD_DATE },
-  { loc: "/contacto", lastmod: BUILD_DATE },
-  { loc: "/alta", lastmod: BUILD_DATE },
-  { loc: "/herramientas", lastmod: BUILD_DATE },
-  { loc: "/criterios", lastmod: BUILD_DATE },
-  { loc: "/blog", lastmod: BUILD_DATE },
-  { loc: "/blog/consultores-seo-local-espana", lastmod: BUILD_DATE },
-  { loc: "/precios", lastmod: BUILD_DATE },
-  { loc: "/eventos", lastmod: BUILD_DATE },
-  { loc: "/aviso-legal", lastmod: BUILD_DATE },
-  { loc: "/privacidad", lastmod: BUILD_DATE },
-  { loc: "/cookies", lastmod: BUILD_DATE },
+  { loc: "/" },
+  { loc: "/directorios" },
+  { loc: "/contacto" },
+  { loc: "/alta" },
+  { loc: "/herramientas" },
+  { loc: "/criterios" },
+  { loc: "/blog" },
+  { loc: "/blog/consultores-seo-local-espana" },
+  { loc: "/precios" },
+  { loc: "/eventos" },
+  { loc: "/aviso-legal" },
+  { loc: "/privacidad" },
+  { loc: "/cookies" },
 ];
 
 try {
@@ -92,7 +91,7 @@ try {
     fs.readFileSync(path.join(publicDir, "datos", "costes.json"), "utf-8"),
   );
   for (const guia of costes) {
-    if (guia?.slug) paginas.push({ loc: `/precios/${guia.slug}`, lastmod: lastmodDe(guia, BUILD_DATE) });
+    if (guia?.slug) paginas.push({ loc: `/precios/${guia.slug}`, lastmod: fechaReal(guia) });
   }
   console.log("guias antes-de-contratar en sitemap:", costes.length);
 } catch {
@@ -102,15 +101,21 @@ try {
 try {
   const guias = JSON.parse(fs.readFileSync(path.join(publicDir, "datos", "blog.json"), "utf-8"));
   for (const guia of guias) {
-    if (guia?.slug) paginas.push({ loc: `/blog/${guia.slug}`, lastmod: lastmodDe(guia, BUILD_DATE) });
+    if (guia?.slug) paginas.push({ loc: `/blog/${guia.slug}`, lastmod: fechaReal(guia) });
   }
   console.log("guias en sitemap:", guias.length);
 } catch {
   console.warn("sin blog.json: el sitemap sale sin guias");
 }
 
+const fichasPorCategoria = new Map<string, number>();
+for (const n of negocios as any[]) {
+  if (!n?.categoria_slug) continue;
+  fichasPorCategoria.set(n.categoria_slug, (fichasPorCategoria.get(n.categoria_slug) || 0) + 1);
+}
 for (const cat of categorias) {
-  paginas.push({ loc: `/${cat.slug}`, lastmod: BUILD_DATE });
+  if ((fichasPorCategoria.get(cat.slug) || 0) === 0) continue;
+  paginas.push({ loc: `/${cat.slug}` });
 }
 
 fs.mkdirSync(sitemapsDir, { recursive: true });
@@ -126,23 +131,24 @@ const fichasPorCat = new Map<string, Entrada[]>();
 for (const cat of categorias) {
   for (const ciu of ciudades) {
     const cityBarrios = barriosPorCiudad.get(ciu.slug) || [];
-    let ciudadConFichas = false;
-    for (const bar of cityBarrios) {
-      const grupo = porBarrio.get(`${cat.slug}|${ciu.slug}|${bar.slug}`);
-      if (!grupo?.length) continue;
-      ciudadConFichas = true;
-      lugares.push({ loc: `/${cat.slug}/${ciu.slug}/${bar.slug}`, lastmod: BUILD_DATE });
+    const conFichas = cityBarrios.filter((bar: any) => (porBarrio.get(`${cat.slug}|${ciu.slug}|${bar.slug}`) || []).length > 0);
+    if (!conFichas.length) continue;
+    lugares.push({ loc: `/${cat.slug}/${ciu.slug}` });
+    const barrioUnico = conFichas.length === 1;
+    for (const bar of conFichas) {
+      const grupo = porBarrio.get(`${cat.slug}|${ciu.slug}|${bar.slug}`) || [];
+      if (!barrioUnico) {
+        lugares.push({ loc: `/${cat.slug}/${ciu.slug}/${bar.slug}` });
+      }
       if (!fichasPorCat.has(cat.slug)) fichasPorCat.set(cat.slug, []);
       const lista = fichasPorCat.get(cat.slug)!;
       for (const neg of grupo) {
-        lista.push({
-          loc: `/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`,
-          lastmod: lastmodDe(neg, BUILD_DATE),
-        });
+        if (neg.categoria_rechazada === true) continue;
+        const entrada: Entrada = { loc: `/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}` };
+        const fecha = fechaReal(neg);
+        if (fecha) entrada.lastmod = fecha;
+        lista.push(entrada);
       }
-    }
-    if (ciudadConFichas) {
-      lugares.push({ loc: `/${cat.slug}/${ciu.slug}`, lastmod: BUILD_DATE });
     }
   }
 }
@@ -167,7 +173,6 @@ ${hijos
   .map(
     (h) => `  <sitemap>
     <loc>${xml(h.loc)}</loc>
-    <lastmod>${h.lastmod}</lastmod>
   </sitemap>`,
   )
   .join("\n")}
@@ -176,5 +181,5 @@ ${hijos
 
 fs.writeFileSync(path.join(publicDir, "sitemap.xml"), indice, "utf-8");
 console.log(
-  `Sitemap index: ${hijos.length} hijos, ${fichas} fichas, ${lugares.length} ciudades/barrios, ${paginas.length} paginas -> ${BUILD_DATE}`,
+  `Sitemap index: ${hijos.length} hijos, ${fichas} fichas, ${lugares.length} ciudades/barrios, ${paginas.length} paginas`,
 );

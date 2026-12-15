@@ -64,46 +64,8 @@ export default function CategoriaPage() {
       <Header />
 
       {/* Schema.org JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                name: "Inicio",
-                item: "https://vistoenmaps.com",
-              },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: cat.nombre,
-                item: `https://vistoenmaps.com/${cat.slug}`,
-              },
-            ],
-          }),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "ItemList",
-            name: `${cat.nombre} en España`,
-            description: cat.descripcion,
-            itemListElement: allCiudades.map((ciudad, i) => ({
-              "@type": "ListItem",
-              position: i + 1,
-              name: `${cat.nombre} en ${ciudad.nombre}`,
-              url: `https://vistoenmaps.com/${cat.slug}/${ciudad.slug}`,
-            })),
-          }),
-        }}
-      />
+      
+      
 
       {/* ===== CATEGORY HERO ===== */}
       <section className="relative overflow-hidden">
@@ -226,6 +188,8 @@ export default function CategoriaPage() {
                             <img
                               src={ciudad.imagen}
                               alt={`${cat.nombre} en ${ciudad.nombre}`}
+                              width={640}
+                              height={144}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             />
                           </div>
