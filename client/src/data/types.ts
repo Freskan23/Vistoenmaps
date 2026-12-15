@@ -99,6 +99,7 @@ export interface Producto {
 
 export interface ServicioDetallado {
   nombre: string;
+  imagen?: string;
   descripcion?: string;
   precio?: string;
 }
