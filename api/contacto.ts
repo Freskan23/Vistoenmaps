@@ -38,11 +38,13 @@ const ultimos = new Map<string, number[]>();
 const VENTANA = 10 * 60 * 1000; // 10 minutos
 const MAXIMO = 3; // 3 mensajes por IP en esa ventana
 
-function esc(s: string) {
+function esc(s: unknown) {
   return String(s || "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function demasiados(ip: string) {
@@ -87,14 +89,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  const { nombre, email, asunto, mensaje, empresa, pagina, referrer, utm_source, utm_medium, utm_campaign } = (req.body || {}) as Record<string, string>;
+  const { nombre, email, asunto, mensaje, empresa, pagina, referrer, utm_source, utm_medium, utm_campaign, tipo, consentimiento } = (req.body || {}) as Record<string, unknown>;
+
+  if (tipo === "presupuesto" && consentimiento !== true) {
+    return res.status(400).json({ error: "Debes autorizar la gestión de la solicitud." });
+  }
 
   // Trampa anti-robots: campo oculto que una persona nunca rellena.
   if (empresa) {
     return res.status(200).json({ ok: true });
   }
 
-  if (!nombre || !email || !mensaje) {
+  if (typeof nombre !== "string" || typeof email !== "string" || typeof mensaje !== "string" || !nombre.trim() || !email.trim() || !mensaje.trim()) {
     return res.status(400).json({ error: "Faltan datos: nombre, email y mensaje son obligatorios." });
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
@@ -114,7 +120,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  const tema = asunto || "Consulta desde la web";
+  const tema = (tipo === "presupuesto" ? "LEAD · " : "") + (typeof asunto === "string" ? asunto.replace(/[\r\n]/g, " ").slice(0, 180) : "Consulta desde la web");
 
   try {
     // 1. Aviso a Edu. reply_to = quien escribe, para contestar directamente.
@@ -160,7 +166,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       html: `
         <div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:600px;margin:0 auto;color:#111">
           <h2 style="margin:0 0 8px">Gracias, ${esc(nombre.split(" ")[0])}</h2>
-          <p style="line-height:1.6;color:#333">Tenemos tu mensaje y te contestamos lo antes posible, normalmente en menos de 48 horas.</p>
+          <p style="line-height:1.6;color:#333">${tipo === "presupuesto" ? "Hemos recibido tu solicitud de presupuesto. Nuestro equipo se pondrá en contacto contigo para gestionarla." : "Tenemos tu mensaje y te contestamos lo antes posible, normalmente en menos de 48 horas."}</p>
           <div style="margin:20px 0;padding:16px;background:#f7f7f5;border-radius:10px">
             <p style="margin:0 0 6px;color:#666;font-size:13px">Esto es lo que nos has escrito:</p>
             <p style="margin:0;white-space:pre-wrap;line-height:1.6">${esc(mensaje)}</p>
