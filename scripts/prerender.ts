@@ -896,6 +896,27 @@ generatePage({
 });
 count++;
 
+// Rutas de publicidad y territorios con HTML real para acceso directo.
+generatePage({route:"/publicidad",title:"Publicidad exclusiva por sector",description:"Contrata publicidad por comunidad autónoma desde 100 euros al año o patrocinio nacional por 1.100 euros al año.",canonical:BASE_URL+"/publicidad",schemaJson:[],ssrHtml:'<main><h1>Publicidad exclusiva por sector</h1>'+cajaDestacado()+'<p>Consulta las plazas de lanzamiento y solicita tu reserva.</p></main>'});count++;
+for(const ruta of ["/admin/patrocinios","/admin/opiniones","/admin","/admin/negocios","/admin/usuarios","/admin/notificaciones","/admin/configuracion","/login","/register","/dashboard","/dashboard/mi-negocio"]){
+ generatePage({route:ruta,title:"Acceso privado | Visto en Maps",description:"Acceso a tu cuenta.",canonical:BASE_URL+ruta,robots:"noindex,nofollow",schemaJson:[],ssrHtml:'<main><h1>Acceso a tu cuenta</h1></main>'});count++;
+}
+const territorioSlug=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+for(const [base,campo,titulo] of [["/comunidades","comunidad_autonoma","Comunidades autónomas"],["/provincias","provincia","Provincias de España"]]){
+ const nombres=[...new Set<string>(ciudades.map((c:any)=>c[campo]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+ const generar=(ruta:string,title:string,html:string)=>{generatePage({route:ruta,title,description:"Encuentra los negocios y servicios de "+title+" en Visto en Maps.",canonical:BASE_URL+ruta,schemaJson:[],ssrHtml:"<main><h1>"+esc(title)+"</h1>"+html+"</main>"});count++};
+ generar(base,titulo,"<ul>"+nombres.map(n=>'<li><a href="'+base+'/'+territorioSlug(n)+'">'+esc(n)+'</a></li>').join("")+"</ul>");
+ for(const nombre of nombres){
+  const lista=ciudades.filter((c:any)=>c[campo]===nombre);
+  const ruta=base+"/"+territorioSlug(nombre);
+  const sectores=categorias.filter((c:any)=>lista.some((ciu:any)=>cuenta(c.slug,ciu.slug)>0));
+  generar(ruta,nombre,"<ul>"+sectores.map((c:any)=>'<li><a href="'+ruta+'/'+c.slug+'">'+esc(c.nombre)+'</a></li>').join("")+"</ul>");
+  for(const cat of sectores){
+    const disponibles=lista.filter((ciu:any)=>cuenta(cat.slug,ciu.slug)>0);
+    generar(ruta+"/"+cat.slug,cat.nombre+" en "+nombre,"<ul>"+disponibles.map((ciu:any)=>'<li><a href="/'+cat.slug+'/'+ciu.slug+'">'+esc(ciu.nombre)+'</a></li>').join("")+"</ul>");
+  }
+ }
+}
 const nombresPorCiudad = new Map<string, number>();
 for (const n of negocios as any[]) {
   const clave = `${n.nombre}|${n.ciudad_slug}`;

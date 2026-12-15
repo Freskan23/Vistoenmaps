@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import {categorias,ciudades,barrios} from "@/data";
+import resumen from "@/data/resumen.json";
 import {comunidades,precio,leerPatrocinios,plazasLibres,ocupado,slugTerritorio,type Modalidad,type Patrocinio} from "@/lib/patrocinios";
 export default function PublicidadPage(){
  const [params]=useState(()=>new URLSearchParams(window.location.search));
@@ -16,7 +17,7 @@ export default function PublicidadPage(){
  const [enviando,setEnviando]=useState(false);const [estado,setEstado]=useState("");const [enviado,setEnviado]=useState(false);
  useEffect(()=>{leerPatrocinios(true).then(v=>{setFilas(v);setCargado(true)}).catch(()=>setEstado("No hemos podido comprobar el inventario. Recarga la página para volver a intentarlo."))},[]);
  const bloqueo=ocupado(filas,modalidad,sector,comunidad)||plazasLibres(filas,modalidad)<=0;
- const cs=ciudades.filter(c=>c.comunidad_autonoma===comunidad);const ciu=cs[0];const bar=ciu?barrios.find(b=>b.ciudad_slug===ciu.slug):undefined;
+ const conteos=resumen.porCategoriaCiudad as Record<string,Record<string,number>>;const cs=ciudades.filter(c=>c.comunidad_autonoma===comunidad&&(!sector||(conteos[sector]?.[c.slug]||0)>0));const ciu=cs[0];const bar=ciu?barrios.find(b=>b.ciudad_slug===ciu.slug):undefined;
  const ejemplos=modalidad==="regional"?(sector&&comunidad?[{name:"Comunidad autónoma",url:"/comunidades/"+slugTerritorio(comunidad)+"/"+sector},...(ciu?[{name:"Provincia",url:"/provincias/"+slugTerritorio(ciu.provincia)+"/"+sector},{name:"Ciudad",url:"/"+sector+"/"+ciu.slug}]:[]),...(bar&&ciu?[{name:"Barrio",url:"/"+sector+"/"+ciu.slug+"/"+bar.slug}]:[])]:[]):[{name:"Página principal",url:"/"},{name:"Sector en España",url:sector?"/"+sector:"/"},{name:"Blog",url:"/blog"},{name:"Eventos",url:"/eventos"},{name:"Directorio y herramientas",url:"/directorios"}];
  async function solicitar(e:React.FormEvent){e.preventDefault();if(!cargado||bloqueo||!acepta||!sector||(modalidad==="regional"&&!comunidad)||enviando)return;setEnviando(true);setEstado("");
  try{const actual=await leerPatrocinios(true);setFilas(actual);if(ocupado(actual,modalidad,sector,comunidad)||plazasLibres(actual,modalidad)<=0){setEstado("La plaza ya no está disponible.");return}const r=await fetch("/api/contacto",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({nombre,email,empresa:trampa,asunto:"Solicitud de patrocinio exclusivo",mensaje:["Modalidad: "+modalidad,"Precio de lanzamiento: "+precio(modalidad)+" €/año","Sector: "+sector,"Comunidad: "+(modalidad==="regional"?comunidad:"España"),"Web: "+web,"Origen: "+(params.get("origen")||"/publicidad"),"Solicito confirmación de disponibilidad y condiciones antes de pagar."].join("\n")})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw Error();setEnviado(true);setEstado("Solicitud enviada. La plaza no queda reservada hasta que nuestro equipo confirme disponibilidad y condiciones.");}catch{setEstado("No se pudo enviar la solicitud. Inténtalo de nuevo o contacta con nosotros.")}finally{setEnviando(false)}}
