@@ -1,5 +1,7 @@
 import { Link } from "wouter";
-import { MapPin, ArrowRight, CheckCircle2, Clock, Shield, Star, Eye, Calendar, Newspaper } from "lucide-react";
+import { MapPin, ArrowRight, CheckCircle2, Clock, Shield, Star, Eye, Calendar, Newspaper, Store, Layers, Home as House, Wrench, KeyRound, Building2, Sparkles, PaintRoller, UtensilsCrossed, Phone, Users } from "lucide-react";
+import "./home-mockup.css";
+import { citySprite } from "./home-city-illustrations";
 import { superCategorias } from "@/data/superCategorias";
 import { categorias } from "@/data";
 import resumen from "@/data/resumen.json";
@@ -23,125 +25,81 @@ export default function Home() {
   const { posts: blogPosts, loaded: blogLoaded } = useBlogDestacado();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fafaf7]">
+    <div className="min-h-screen flex flex-col bg-white">
       <SEOHead
         title="Visto en Maps — Profesionales verificados en Google Maps"
         description="Cerrajeros, fontaneros, dentistas, restaurantes... Solo negocios reales con reseñas verificadas en Google Maps. Encuentra al mejor profesional de tu ciudad en segundos."
         canonical="https://vistoenmaps.com"
       />
-      <Header variant="transparent" />
+      <Header variant="home" />
 
-      {/* Schema.org JSON-LD */}
-      
-      
-
-      {/*
-        PRIMERA PANTALLA.
-        Auditados Yelp, Habitissimo, Cronoshare y otros: ellos muestran 86-137
-        elementos sin hacer scroll; nosotros teniamos 15. El ojo de 160px y las
-        animaciones encadenadas se comian la pantalla entera y no se veia NADA
-        util sin bajar.
-        Ahora: ojo mas pequeno al lado del titular, buscador arriba, los sectores
-        mas buscados con su numero real, y las cifras que demuestran que esto
-        tiene datos detras (7,9 millones de opiniones).
-      */}
-      <section className="relative overflow-hidden -mt-16 pt-16">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0a1628] via-[#0f2035] to-[#142d45]" />
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-[15%] left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-cyan-500/15 rounded-full blur-[120px]" />
-          <div className="absolute -top-20 right-[10%] w-[300px] h-[300px] bg-accent/15 rounded-full blur-[100px]" />
-        </div>
-        <div
-          className="absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.8) 1px, transparent 1px)',
-            backgroundSize: '32px 32px',
-          }}
-        />
-
-        <div className="relative container pt-5 pb-7 md:pt-6 md:pb-8">
-          <div className="flex flex-col items-center text-center">
-            {/* Titular con el ojo al lado: ocupa mucho menos y sigue siendo la marca */}
-            <div className="flex items-center justify-center gap-3 mb-3">
-              <EyeLogo size={72} glow />
-              <h1 className="text-[clamp(1.6rem,4vw+0.4rem,3rem)] leading-[1.06] font-extrabold text-white text-left max-w-xl">
-                Encuentra al profesional{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-accent">
-                  que necesitas hoy
-                </span>
-              </h1>
-            </div>
-
-            <p className="text-sm md:text-base text-white/55 leading-relaxed mb-4 max-w-xl">
-              {new Intl.NumberFormat("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions).format(portada.cifras.negocios)} negocios de toda España con su ficha real de Google Maps:
-              valoración, teléfono y horario. Sin registros ni intermediarios.
-            </p>
-
-            {/* El buscador, lo primero que se ve */}
-            <div className="w-full max-w-2xl mb-4">
-              <SearchBar variant="hero" />
-            </div>
-
-            {/* Los sectores mas buscados, CON SU NUMERO REAL */}
-            <div className="flex flex-wrap justify-center gap-2 mb-5 max-w-3xl">
-              {portada.sectores.slice(0, 10).map((s: any) => (
-                <Link key={s.slug} href={`/${s.slug}`}>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/8 backdrop-blur-sm text-white/75 text-sm rounded-full border border-white/10 hover:bg-white/15 hover:text-white hover:border-white/25 transition-all cursor-pointer">
-                    {s.nombre}
-                    {/* Antes iba en text-white/35: sobre el azul oscuro no se leia.
-                        Y OJO con el numero: en es-ES las cifras de 4 digitos NO
-                        llevan punto por defecto (2233, no 2.233). Hay que pedir
-                        useGrouping "always". */}
-                    <span className="text-accent/90 text-xs font-semibold tabular-nums">
-                      {new Intl.NumberFormat("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions).format(s.total)}
-                    </span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-
-            {/*
-              Ciudades. Faltaba poder elegir ciudad sin depender del GPS:
-              "Cerca de mi" exige dar permiso y mucha gente no lo da.
-            */}
-            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 mb-5 max-w-2xl">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-white/30">
-                Ciudades
-              </span>
-              {/* OJO: no existe /ciudad/<slug>. Se enlaza al sector con mas
-                  negocios de esa ciudad, que es una pagina real y util. */}
-              {portada.ciudades.slice(0, 8).map((c: any) => (
-                <Link key={c.slug} href={`/${portada.sectores[0].slug}/${c.slug}`}>
-                  <span className="text-sm text-white/60 hover:text-accent transition-colors cursor-pointer">
-                    {c.nombre}
-                  </span>
-                </Link>
-              ))}
-            </div>
-
-            {/* Cifras que se pueden comprobar */}
-            <div className="grid grid-cols-3 gap-3 w-full max-w-2xl pt-4 border-t border-white/10">
-              {[
-                { n: new Intl.NumberFormat("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions).format(portada.cifras.opiniones), t: "opiniones de Google" },
-                { n: new Intl.NumberFormat("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions).format(portada.cifras.ciudades), t: "ciudades de España" },
-                { n: new Intl.NumberFormat("es-ES").format(portada.cifras.sectores), t: "sectores" },
-              ].map((c) => (
-                <div key={c.t}>
-                  <p className="text-xl md:text-2xl font-extrabold text-white tabular-nums">{c.n}</p>
-                  <p className="text-[11px] text-white/40 leading-tight">{c.t}</p>
-                </div>
-              ))}
-            </div>
+      <section className="vem-home-hero">
+        <svg className="vem-home-map" viewBox="0 0 500 260" aria-hidden="true">
+          <g fill="none" stroke="#34779d" strokeWidth="2.5">
+            <path d="M-20 35 75 20 145 70 245 45 300 92 390 20 520 45M-10 115 80 75 170 130 260 107 340 145 520 105M-10 210 95 165 195 210 270 175 370 220 520 155M40 -10 95 80 70 170 120 275M170 -10 145 70 170 130 195 210 210 275M290 -10 245 45 260 107 270 175 330 275M430 -10 390 20 340 145 370 220 390 275"/>
+            <path d="M-20 160 110 110 230 160 340 85 520 230M120 -10 220 80 310 120 410 200 500 260" strokeWidth="5"/>
+          </g>
+          <ellipse cx="360" cy="155" rx="38" ry="12" fill="#ff8a00" opacity=".18"/><ellipse cx="360" cy="155" rx="24" ry="8" fill="#ff8a00" opacity=".3"/>
+          <path d="M360 82c-17 0-30 13-30 29 0 20 30 48 30 48s30-28 30-48c0-16-13-29-30-29Z" fill="#ff920e"/><circle cx="360" cy="110" r="11" fill="#16415d"/>
+        </svg>
+        <div className="vem-home-wrap vem-hero-inner">
+          <div className="vem-home-intro">
+            <div className="vem-hero-logo"><EyeLogo size={86}/></div>
+            <div><h1>Encuentra al profesional <span>que necesitas hoy</span></h1>
+              <p>Reunimos negocios reales de toda España, con sus datos principales: valoración, teléfono y horario.</p></div>
           </div>
-        </div>
-
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg viewBox="0 0 1440 60" fill="none" className="w-full h-auto" preserveAspectRatio="none">
-            <path d="M0 60V20C240 45 480 0 720 20C960 40 1200 10 1440 30V60H0Z" fill="#fafaf7" />
-          </svg>
+          <SearchBar variant="landing" />
         </div>
       </section>
-
+      <div className="vem-home-wrap vem-home-main">
+        <section id="categorias-populares" className="vem-home-section">
+          <h2>Categorías populares</h2>
+          <div className="vem-category-grid">
+            {[
+              {slug:"reformas",name:"Reformas",icon:House},
+              {slug:"fontaneros",name:"Fontaneros",icon:Wrench},
+              {slug:"cerrajeros",name:"Cerrajeros",icon:KeyRound},
+              {slug:"inmobiliarias",name:"Inmobiliarias",icon:Building2},
+              {slug:"limpieza",name:"Limpieza",icon:Sparkles},
+              {slug:"pintores",name:"Pintores",icon:PaintRoller},
+              {slug:"restaurantes",name:"Restaurantes",icon:UtensilsCrossed},
+            ].map(c=><Link className="vem-category-tile" key={c.slug} href={"/"+c.slug}><c.icon aria-hidden="true"/><span>{c.name}</span></Link>)}
+          </div>
+        </section>
+        <section className="vem-home-stats" aria-label="El directorio en cifras">
+          {[
+            {icon:Store,n:portada.cifras.negocios.toLocaleString("es-ES",{useGrouping:"always"} as Intl.NumberFormatOptions),label:"negocios"},
+            {icon:MapPin,n:portada.cifras.ciudades.toLocaleString("es-ES",{useGrouping:"always"} as Intl.NumberFormatOptions),label:"ciudades"},
+            {icon:Layers,n:portada.cifras.sectores.toLocaleString("es-ES"),label:"sectores"},
+            {icon:Star,n:(portada.cifras.opiniones/1000000).toLocaleString("es-ES",{maximumFractionDigits:1})+" M",label:"opiniones"},
+          ].map(v=><div key={v.label}><v.icon aria-hidden="true"/><strong>{v.n}</strong><span>{v.label}</span></div>)}
+        </section>
+        <section className="vem-home-section">
+          <h2>Ciudades destacadas</h2>
+          <div className="vem-city-grid">
+            {["madrid","barcelona","valencia","malaga","sevilla","zaragoza","alicante","granada"].map((slug,i)=>{
+              const city=portada.ciudades.find(c=>c.slug===slug);
+              if(!city)return null;
+              return <Link key={slug} href={`/${portada.sectores[0].slug}/${slug}`} className="vem-city-tile" style={{backgroundImage:`url(${citySprite})`,backgroundPosition:`${(i%4)*100/3}% ${i<4?0:100}%`}}><span>{city.nombre}</span></Link>;
+            })}
+          </div>
+        </section>
+        <section className="vem-home-section">
+          <h2>¿Por qué usar Visto en Maps?</h2>
+          <div className="vem-trust-grid">
+            {[
+              {icon:Shield,title:"Fichas reales",desc:"Negocios con información procedente de Google Maps."},
+              {icon:Phone,title:"Contacto directo",desc:"Llama, escribe o visita su web sin complicaciones."},
+              {icon:Users,title:"Sin intermediarios",desc:"Conecta directamente con el profesional."}
+            ].map(v=><article key={v.title}><v.icon aria-hidden="true"/><h3>{v.title}</h3><p>{v.desc}</p></article>)}
+          </div>
+        </section>
+        <section className="vem-home-claim">
+          <Store aria-hidden="true"/><div><h2>¿Tienes un negocio?</h2><p>Gana visibilidad en Visto en Maps y llega a más clientes de tu zona.</p></div>
+          <Link href="/alta">Reclamar mi ficha <ArrowRight aria-hidden="true"/></Link>
+        </section>
+      </div>
+      <div className="border-t border-slate-100 mt-5" id="mas-directorio">
       {/*
         PRUEBA SOCIAL. Yelp y Habitissimo enseñan opiniones reales con nombre;
         nosotros teniamos 7,9 millones de opiniones y no mostrabamos ninguna.
@@ -419,107 +377,7 @@ export default function Home() {
         <AdSlot slot="home-before-trust" />
       </div>
 
-      {/* ===== TRUST / WHY US SECTION ===== */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#fafaf7] via-primary/[0.04] to-[#fafaf7]" />
-        <div className="relative container py-14 md:py-20">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
-            className="text-center mb-10"
-          >
-            <div className="inline-flex items-center gap-2 bg-primary/5 border border-primary/10 rounded-full px-4 py-1.5 mb-4">
-              <Shield className="w-4 h-4 text-primary" />
-              <span className="text-xs font-bold text-primary uppercase tracking-wider">
-                Sin trucos, sin letra pequeña
-              </span>
-            </div>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight">
-              ¿Por qué la gente confía en nosotros?
-            </h2>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                icon: CheckCircle2,
-                color: "text-emerald-500",
-                bg: "from-emerald-500/15 to-emerald-500/5",
-                title: "Solo negocios reales",
-                desc: "Nada de perfiles fantasma. Si aparece aquí, existe en Google Maps con reseñas y dirección verificada.",
-              },
-              {
-                icon: Clock,
-                color: "text-blue-500",
-                bg: "from-blue-500/15 to-blue-500/5",
-                title: "Contacto en 10 segundos",
-                desc: "Teléfono, web y ubicación a un clic. Sin registros, sin formularios interminables.",
-              },
-              {
-                icon: Star,
-                color: "text-amber-500",
-                bg: "from-amber-500/15 to-amber-500/5",
-                title: "Rankings que no se compran",
-                desc: "El orden lo deciden las estrellas y reseñas de Google, no quién paga más.",
-              },
-            ].map((item, i) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.1 }}
-                className="bg-white border border-border/50 rounded-2xl p-6 text-center shadow-sm hover:shadow-md transition-all duration-300"
-              >
-                <div className={`w-14 h-14 bg-gradient-to-br ${item.bg} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
-                  <item.icon className={`w-7 h-7 ${item.color}`} />
-                </div>
-                <h3 className="font-bold text-lg text-foreground mb-2">{item.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ===== CTA SECTION with EyeLogo ===== */}
-      <section className="container pb-12 md:pb-16">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="relative bg-gradient-to-br from-[#0a1628] via-[#0f2035] to-[#142d45] rounded-3xl p-8 md:p-12 overflow-hidden"
-        >
-          <div className="absolute inset-0 overflow-hidden">
-            <div className="absolute -top-20 -right-20 w-[300px] h-[300px] bg-accent/15 rounded-full blur-[80px]" />
-            <div className="absolute -bottom-20 -left-20 w-[200px] h-[200px] bg-cyan-500/10 rounded-full blur-[60px]" />
-          </div>
-          <div className="relative flex flex-col md:flex-row items-center gap-6 md:gap-10">
-            <div className="shrink-0 hidden md:block">
-              <EyeLogo size={80} glow />
-            </div>
-            <div className="flex-1 text-center md:text-left">
-              <h2 className="text-xl md:text-2xl font-extrabold text-white mb-2">
-                ¿Tienes un negocio y no apareces aquí?
-              </h2>
-              <p className="text-white/50 text-sm md:text-base">
-                Tus competidores ya están. Regístrate gratis y empieza a recibir clientes que buscan exactamente lo que tú ofreces.
-              </p>
-            </div>
-            <Link
-              href="/alta"
-              className="inline-flex items-center gap-2 bg-accent hover:bg-accent/90 text-white font-bold px-6 py-3 rounded-xl transition-all hover:scale-105 shadow-lg shadow-accent/25 shrink-0"
-            >
-              Añade o reclama tu negocio
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </motion.div>
-      </section>
-
+      </div>
       <Footer />
     </div>
   );

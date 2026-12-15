@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Search, MapPin, Tag, Building2, Store, LocateFixed, LoaderCircle } from "lucide-react";
+import { Search, MapPin, Tag, Building2, Store, LocateFixed, LoaderCircle, LayoutGrid, ChevronDown } from "lucide-react";
 import { Link } from "wouter";
 import { searchDirectory, type SearchResult } from "@/data";
 import { useSearchNegocios } from "@/hooks/useSupabaseNegocios";
@@ -13,7 +13,7 @@ const typeIcons: Record<SearchResult["type"], typeof Search> = {
 };
 
 interface SearchBarProps {
-  variant?: "hero" | "header";
+  variant?: "hero" | "header" | "landing";
 }
 
 function distanceLabel(km?: number): string {
@@ -46,6 +46,7 @@ export default function SearchBar({ variant = "header" }: SearchBarProps) {
   }, []);
 
   const isHero = variant === "hero";
+  const isLanding = variant === "landing";
   const locating = status === "requesting";
   const locationText = nearestCity?.nombre || (status === "denied" ? "Dar permiso" : "Cerca de mí");
   const placeholder = nearestCity
@@ -54,17 +55,18 @@ export default function SearchBar({ variant = "header" }: SearchBarProps) {
 
   return (
     <div ref={containerRef} className="relative w-full">
-      <div className="flex items-center gap-2">
+      <form onSubmit={e=>{e.preventDefault(); if(query.trim().length>=2){setIsOpen(true);}else{containerRef.current?.querySelector("input")?.focus();}}}>
+      <div className={isLanding ? "vem-landing-search" : "flex items-center gap-2"}>
         <div
           className={
-            isHero
+            isLanding ? "vem-landing-input" : isHero
               ? "flex flex-1 min-w-0 items-center gap-3 bg-white/12 backdrop-blur-md rounded-full px-5 h-14 border border-white/20 shadow-lg"
               : "flex flex-1 min-w-0 items-center gap-2 bg-secondary rounded-full px-4 py-2"
           }
         >
           <Search
             className={
-              isHero ? "w-5 h-5 text-white/60 shrink-0" : "w-4 h-4 text-muted-foreground shrink-0"
+              isLanding ? "w-5 h-5 text-[#103c56] shrink-0" : isHero ? "w-5 h-5 text-white/60 shrink-0" : "w-4 h-4 text-muted-foreground shrink-0"
             }
           />
           <input
@@ -72,10 +74,10 @@ export default function SearchBar({ variant = "header" }: SearchBarProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => query.length >= 2 && setIsOpen(true)}
-            placeholder={placeholder}
+            placeholder={isLanding ? "¿Qué servicio buscas?" : placeholder}
             aria-label="Buscar servicios, profesionales o ciudades"
             className={
-              isHero
+              isLanding ? "min-w-0 flex-1 bg-transparent text-[#102b42] placeholder:text-slate-500 text-sm sm:text-base outline-none" : isHero
                 ? "min-w-0 flex-1 bg-transparent text-white placeholder:text-white/50 text-base outline-none"
                 : "min-w-0 flex-1 bg-transparent text-foreground placeholder:text-muted-foreground text-sm outline-none"
             }
@@ -89,7 +91,7 @@ export default function SearchBar({ variant = "header" }: SearchBarProps) {
           aria-label={nearestCity ? `Ubicación detectada: ${nearestCity.nombre}` : "Usar mi ubicación"}
           title={nearestCity ? `Buscando primero cerca de ${nearestCity.nombre}` : "Usar mi ubicación"}
           className={
-            isHero
+            isLanding ? "vem-landing-location" : isHero
               ? "h-14 max-w-[148px] shrink-0 flex items-center gap-2 rounded-full border border-white/20 bg-white/12 px-4 text-sm font-semibold text-white/85 backdrop-blur-md transition hover:bg-white/20 disabled:opacity-60"
               : "h-9 max-w-[130px] shrink-0 flex items-center gap-1.5 rounded-full border border-border/70 bg-card px-3 text-xs font-semibold text-foreground shadow-sm transition hover:border-primary/40 hover:bg-secondary disabled:opacity-60"
           }
@@ -99,12 +101,14 @@ export default function SearchBar({ variant = "header" }: SearchBarProps) {
           ) : (
             <LocateFixed className={nearestCity ? "h-4 w-4 text-emerald-500 shrink-0" : "h-4 w-4 text-primary shrink-0"} />
           )}
-          <span className="truncate">{locating ? "Localizando" : locationText}</span>
+          <span className="truncate">{locating ? "Localizando" : locationText}</span>{isLanding && <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true"/>}
         </button>
       </div>
 
+      {isLanding && <div className="vem-landing-actions"><button type="submit"><Search aria-hidden="true"/> Buscar</button><a href="#categorias-populares"><LayoutGrid aria-hidden="true"/> Explorar categorías</a></div>}
+      </form>
       {status === "denied" && (
-        <p className={isHero ? "mt-2 px-4 text-xs text-amber-200/90" : "mt-1 px-3 text-[11px] text-amber-700"}>
+        <p className={isHero || isLanding ? "mt-2 px-4 text-xs text-amber-200/90" : "mt-1 px-3 text-[11px] text-amber-700"}>
           Activa la ubicación del navegador para ver primero lo que tienes cerca.
         </p>
       )}
