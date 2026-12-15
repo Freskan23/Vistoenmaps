@@ -18,7 +18,7 @@ import { textoHorario } from "@/lib/destacados";
 import Breadcrumb from "@/components/Breadcrumb";
 import NegocioCard from "@/components/NegocioCard";
 import AdSlot from "@/components/ads/AdSlot";
-import LimpitroPromo from "@/components/ads/LimpitroPromo";
+
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import NotFound from "./NotFound";
@@ -401,9 +401,7 @@ export default function BarrioPage() {
             </div>
 
             {/* Cards grid with ad slots */}
-            {categoria === "limpieza" && (
-              <LimpitroPromo ciudadSlug={ciudad} slot={`bar-${categoria}-${ciudad}-${barrio}`} className="lg:col-span-2 mb-1" />
-            )}
+            <AdSlot slot="barrio-principal" className="mb-5" />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               {paginated.map((negocio, index) => (
                 <React.Fragment key={negocio.slug}>

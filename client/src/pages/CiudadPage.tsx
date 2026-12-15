@@ -19,7 +19,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ParaAgencias from "@/components/ParaAgencias";
 import EventosCiudad from "@/components/EventosCiudad";
-import LimpitroPromo from "@/components/ads/LimpitroPromo";
+import AdSlot from "@/components/ads/AdSlot";
 import NotFound from "./NotFound";
 import { motion } from "framer-motion";
 import SEOHead from "@/components/SEOHead";
@@ -163,9 +163,7 @@ export default function CiudadPage() {
 
       {/* Barrios Grid */}
       <section className="container py-10 md:py-14">
-        {categoria === "limpieza" && (
-          <LimpitroPromo ciudadSlug={ciudad} slot={`ciu-${categoria}-${ciudad}`} className="mb-6" />
-        )}
+        <AdSlot slot="ciudad-principal" className="mb-6" />
         <h2 className="text-xl font-bold text-foreground mb-6">
           Barrios de {ciu.nombre}
         </h2>

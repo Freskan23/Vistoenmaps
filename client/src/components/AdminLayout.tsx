@@ -37,6 +37,7 @@ const menuItems = [
     badge: true,
   },
   {label: 'Reseñas', href: '/admin/opiniones', icon: Star},
+  {label: 'Publicidad', href: '/admin/patrocinios', icon: Store},
   {
     label: 'Usuarios',
     href: '/admin/usuarios',

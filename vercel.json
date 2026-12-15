@@ -84,6 +84,11 @@
     {"source": "/fontaneros/madrid/centro/alquiler-de-mobiliario-para-eventos-madrid", "destination": "/eventos-bodas/madrid/centro/alquiler-de-mobiliario-para-eventos-madrid", "permanent": true}
   ],
   "rewrites": [
+    {"source":"/publicidad","destination":"/index.html"},
+    {"source":"/comunidades","destination":"/index.html"},
+    {"source":"/comunidades/(.*)","destination":"/index.html"},
+    {"source":"/provincias","destination":"/index.html"},
+    {"source":"/provincias/(.*)","destination":"/index.html"},
     {
       "source": "/api/(.*)",
       "destination": "/api/$1"
