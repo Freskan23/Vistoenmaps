@@ -230,12 +230,14 @@ export default function NegocioPage() {
     "https://images.unsplash.com/photo-1763485956303-daf935882443",
     "https://images.unsplash.com/photo-1763485956292-7b9bed7b3c10",
   ].map(url => url + "?auto=format&fit=crop&w=1000&q=80");
-  const illustrative = !officialPhotos.length && bathSpecialist && !galeria.length;
+  const illustrative = false; // No sustituir fotos del negocio por imágenes de stock.
   const altDe = (url: string, i: number) => galeria.find((foto) => foto.url === url)?.alt || (illustrative ? "Imagen de inspiración" : `${neg.nombre}, foto ${i + 1}`);
   const photos = officialPhotos.length ? officialPhotos : illustrative ? inspirationPhotos : [];
   const heroPhoto = photos[0];
   const specialty = bathSpecialist ? "Reformas de baños" : cat.nombre;
-  const serviceCards: {nombre: string; descripcion?: string; precio?: string}[] = neg.servicios_detallados?.length ? neg.servicios_detallados : (neg.servicios_destacados || []).map(nombre => ({nombre}));
+  const serviceCards: {nombre: string; descripcion?: string; precio?: string; imagen?: string}[] = neg.servicios_detallados?.length ? neg.servicios_detallados : neg.servicios?.length ? neg.servicios : (neg.servicios_destacados || []).map(nombre => ({nombre}));
+  const conFotosServicios = serviceCards.some(s => Boolean(s.imagen?.trim()));
+  const claimHref = `/alta?reclamar=${encodeURIComponent(neg.slug)}&categoria=${encodeURIComponent(neg.categoria_slug)}`;
   const knownBenefits = neg.valor_anadido?.length ? neg.valor_anadido : serviceCards.filter(x => /3d|presupuesto|adaptad/i.test(x.nombre)).map(x=>x.nombre).slice(0,4);
   const phone = (neg.telefono || "").replace(/[^\d+]/g, "");
   const whatsappPhone = formatPhoneForWhatsApp(neg.whatsapp || neg.telefono).replace(/\D/g, "");
@@ -472,14 +474,14 @@ export default function NegocioPage() {
                 {illustrative && <span className="absolute left-3 top-3 z-10 rounded-md bg-black/75 text-white text-[11px] font-medium px-2.5 py-1.5 pointer-events-none">Imágenes de inspiración · no son trabajos de {neg.nombre}</span>}
               </div>
             ) : (
-              <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-indigo-50 px-6 py-10 sm:py-14 flex flex-col items-center gap-3 text-center">
-                <CategoryIcon iconName={cat.icono} className="w-12 h-12 text-[#1B4965]" />
-                <p className="text-sm text-slate-600">Este negocio aún no tiene fotografías publicadas.</p>
-              </div>
+              null
             )}
-            <div className="pt-4 pb-5">
+            <div className={heroPhoto ? "pt-4 pb-5" : "rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 mb-5 shadow-sm"}>
               <div className="flex items-center justify-between gap-3 flex-wrap">
-                <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950">{neg.nombre}</h1>
+                <div className="flex items-center gap-3 min-w-0">
+                  {!heroPhoto && <span className="shrink-0 rounded-xl bg-indigo-50 p-3"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-indigo-700" /></span>}
+                  <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 break-words">{neg.nombre}</h1>
+                </div>
                 <button onClick={shareListing} className="inline-flex items-center gap-2 border border-slate-200 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-800"><ExternalLink className="w-4 h-4" /> Compartir ficha</button>
               </div>
               <p className="mt-1 text-lg sm:text-2xl font-bold tracking-tight text-slate-950">{bathSpecialist ? "Especialistas en reformas de baños" : specialty} en {ciu.nombre}</p>
@@ -489,6 +491,10 @@ export default function NegocioPage() {
                 {Boolean(neg.anos_experiencia && neg.anos_experiencia > 0) && <span className="rounded-full bg-slate-100 px-3 py-1">{neg.anos_experiencia} años de experiencia</span>}
                 {neg.certificaciones?.map((cert,i) => <span key={i} className="rounded-full bg-emerald-50 text-emerald-800 px-3 py-1">{cert}</span>)}
               </div>
+            </div>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+              <div><p className="text-sm font-bold text-amber-950">¿Eres responsable de este negocio?</p><p className="text-xs text-amber-900 mt-1">Reclama tu ficha gratis y solicita la actualización de tus datos.</p></div>
+              <a href={claimHref} className="inline-flex items-center gap-2 rounded-lg bg-[#1B4965] px-4 py-2.5 text-sm font-bold text-white"><Shield className="w-4 h-4" /> Reclamar negocio</a>
             </div>
             {!!knownBenefits.length && <div className="mb-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 rounded-xl bg-[#edf1f7] px-4 py-4">
               {knownBenefits.map((item,i) => <div key={i} className="flex items-center gap-2 text-sm font-medium text-slate-800"><CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />{item}</div>)}
@@ -509,21 +515,21 @@ export default function NegocioPage() {
                     </p>
                   </motion.div>
                 )}
-                <FichaAmpliada negocio={neg} />
+                <FichaAmpliada negocio={neg} mostrarServicios={false} />
 
                 {serviceCards.length > 0 && (
                   <section>
                     <h2 className="text-xl font-bold tracking-tight text-slate-950 mb-3">Servicios de {specialty.toLowerCase()}</h2>
-                    <div className={`grid grid-cols-2 sm:grid-cols-3 gap-3 ${serviceCards.length >= 5 ? "xl:grid-cols-5" : ""}`}>
+                    <div className={conFotosServicios ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3" : "grid grid-cols-1 sm:grid-cols-2 gap-2.5"}>
                       {serviceCards.map((service,i) => (
                         <article key={i} className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow">
-                          {illustrative ? <div className="relative aspect-[4/3] bg-slate-100"><img src={inspirationPhotos[i % inspirationPhotos.length]} loading="lazy" alt="Imagen ilustrativa" width={640} height={480} className="w-full h-full object-cover" /><span className="absolute bottom-1 left-1 rounded bg-black/70 text-white text-[9px] px-1.5 py-0.5">Ilustrativa</span></div> : <div className="bg-gradient-to-br from-slate-100 to-indigo-50 h-20 flex items-center justify-center"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-indigo-700" /></div>}
+                          {service.imagen?.trim() && <img src={service.imagen} loading="lazy" alt={service.nombre} width={640} height={480} className="w-full aspect-[4/3] object-cover" onError={e => {e.currentTarget.style.display = "none";}} />}
                           <div className="p-3 flex flex-1 flex-col items-start">
-                            <h3 className="font-bold text-[13px] leading-snug text-slate-950">{service.nombre}</h3>
+                            <h3 className="font-bold text-sm leading-snug text-slate-950 flex items-center gap-2">{!service.imagen && <CategoryIcon iconName={cat.icono} className="w-4 h-4 shrink-0 text-indigo-700" />}{service.nombre}</h3>
                             {service.descripcion && <p className="text-slate-600 text-xs mt-1.5 leading-relaxed">{service.descripcion}</p>}
-                            <span className="mt-3 mb-2 inline-flex rounded-full px-2 py-1 text-[11px] font-bold bg-amber-100 text-amber-950">{service.precio || "Consultar"}</span>
-                            {canContact && <button type="button" onClick={() => {setFormData(prev => ({...prev, descripcion: service.nombre}));setShowPresupuesto(true);}} className="mt-auto text-left text-[11px] text-indigo-700 font-semibold hover:underline">Solicitar información →</button>}
-                            {!canContact && phone && <a className="mt-auto text-[11px] text-indigo-700 font-semibold" href={`tel:${phone}`}>Consultar por teléfono →</a>}
+                            {service.precio && <span className="mt-2 mb-1 inline-flex rounded-full px-2 py-1 text-[11px] font-bold bg-amber-100 text-amber-950">{service.precio}</span>}
+                            {(admiteLead || canContact) && <button type="button" onClick={() => {setFormData(prev => ({...prev, descripcion: service.nombre}));setShowPresupuesto(true);}} className="mt-2 text-left text-xs text-indigo-700 font-semibold hover:underline">Solicitar información →</button>}
+                            {!admiteLead && !canContact && phone && <a className="mt-auto text-[11px] text-indigo-700 font-semibold" href={`tel:${phone}`}>Consultar por teléfono →</a>}
                           </div>
                         </article>
                       ))}
@@ -901,20 +907,6 @@ export default function NegocioPage() {
               </TabsContent>
             </Tabs>
 
-            {/* Diagnostico honesto para el dueño del negocio */}
-            <p className="mt-6">
-              <a
-                href={`/alta?reclamar=${encodeURIComponent(neg.slug)}&categoria=${encodeURIComponent(neg.categoria_slug)}`}
-                className="text-sm font-semibold text-[#1B4965] underline"
-              >
-                ¿Es tu negocio? Reclama o corrige esta ficha
-              </a>
-            </p>
-            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
-              <p className="text-sm font-bold text-slate-900">¿Gestionas este negocio?</p>
-              <p className="mt-1 text-xs text-slate-700">Reclama tu ficha gratis o consulta los planes destacados para aumentar su visibilidad.</p>
-              <a href={`/alta?reclamar=${encodeURIComponent(neg.slug)}&categoria=${encodeURIComponent(neg.categoria_slug)}`} className="mt-3 inline-flex rounded-lg bg-[#1B4965] px-4 py-2 text-xs font-semibold text-white">Ver opciones para profesionales</a>
-            </div>
             <div className="mt-6">
               <EsTuNegocio
                 negocio={neg}

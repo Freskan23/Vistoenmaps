@@ -16,10 +16,10 @@ function digitos(valor: string): string {
 }
 
 /** Bloques de la ficha supercompleta. Cada uno solo se pinta si hay datos. */
-export default function FichaAmpliada({ negocio }: { negocio: Negocio }) {
+export default function FichaAmpliada({ negocio, mostrarServicios = true }: { negocio: Negocio; mostrarServicios?: boolean }) {
   const [foto, setFoto] = useState<number | null>(null);
   const galeria = (negocio.galeria || []).filter((item) => item?.url);
-  const servicios = negocio.servicios || [];
+  const servicios = mostrarServicios ? negocio.servicios || [] : [];
   const redes = REDES.filter((red) => negocio.redes?.[red.clave]);
   const horario = typeof negocio.horario === "object" ? textoHorario(negocio.horario) : "";
   const destacado = esDestacado(negocio);
