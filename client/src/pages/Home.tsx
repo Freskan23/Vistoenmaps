@@ -79,6 +79,7 @@ export default function Home() {
             ].map(c=><Link className="vem-category-tile" key={c.slug} href={"/"+c.slug}><c.icon aria-hidden="true"/><span>{c.name}</span></Link>)}
           </div>
         </section>
+        <div className="mb-5"><AdSlot slot="home-principal" /></div>
         <section className="vem-home-stats" aria-label="El directorio en cifras">
           {[
             {icon:Store,n:portada.cifras.negocios.toLocaleString("es-ES",{useGrouping:"always"} as Intl.NumberFormatOptions),label:"negocios"},

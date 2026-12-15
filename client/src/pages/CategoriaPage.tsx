@@ -146,6 +146,7 @@ export default function CategoriaPage() {
 
       {/* ===== CITIES GRID ===== */}
       <section className="container py-10 md:py-14">
+        <AdSlot slot="categoria-principal" className="mb-6" />
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}

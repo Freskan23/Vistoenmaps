@@ -48,6 +48,7 @@ import { Separator } from "@/components/ui/separator";
 import { getCategoria, ordenarNegocios } from "@/data";
 import { esDestacado, textoHorario } from "@/lib/destacados";
 import FichaAmpliada from "@/components/FichaAmpliada";
+import AdSlot from "@/components/ads/AdSlot";
 import OpinionesVem from "@/components/OpinionesVem";
 import { directorios } from "@/data/directorios";
 import {
@@ -590,6 +591,7 @@ export default function NegocioPage() {
                 {knownBenefits.map((benefit,i)=><div key={i} className="flex items-center gap-2 text-sm font-medium text-slate-800"><span className="rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold w-7 h-7 flex items-center justify-center shrink-0">{String(i+1).padStart(2,"0")}</span>{benefit}</div>)}
               </div>
             </section>}
+            <AdSlot slot="ficha-antes-opiniones" className="mt-6" />
             <OpinionesVem key={`/${categoria}/${ciudad}/${barrio}/${negocioSlug}`} ruta={`/${categoria}/${ciudad}/${barrio}/${negocioSlug}`} nombre={neg.nombre} />
             <Tabs defaultValue="resenas" className="w-full mt-6">
               <TabsList className="bg-white border border-border/60 shadow-sm rounded-xl h-auto p-1.5 w-full flex flex-wrap justify-start gap-1">

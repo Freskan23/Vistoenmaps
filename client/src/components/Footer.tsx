@@ -1,4 +1,5 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import AdSlot from "@/components/ads/AdSlot";
 import resumen from "@/data/resumen.json";
 import EyeLogo from "@/components/EyeLogo";
 import { ArrowRight } from "lucide-react";
@@ -32,7 +33,11 @@ const totalCiudades = resumen.totalCiudades;
 const formato = new Intl.NumberFormat("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions);
 
 export default function Footer() {
+  const [ruta]=useLocation();
+  const excluir=/^\/(publicidad|aviso-legal|privacidad|cookies|404|admin|dashboard|login|register)(\/|$)/.test(ruta);
   return (
+    <>
+    {!excluir&&<div className="container pt-6 pb-8"><AdSlot slot="footer" /></div>}
     <footer className="bg-primary text-primary-foreground mt-auto relative overflow-hidden">
       {/* Halo suave de fondo */}
       <div className="absolute -bottom-32 -right-32 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px]" />
@@ -138,6 +143,9 @@ export default function Footer() {
                 { href: "/blog", label: "Blog" },
                 { href: "/eventos", label: "Eventos" },
                 { href: "/directorios", label: "Directorios" },
+                { href: "/publicidad", label: "Contratar publicidad" },
+                { href: "/comunidades", label: "Comunidades autónomas" },
+                { href: "/provincias", label: "Provincias" },
                 { href: "/contacto", label: "Contacto" },
                 { href: "/aviso-legal", label: "Aviso legal" },
                 { href: "/privacidad", label: "Privacidad" },
@@ -166,5 +174,6 @@ export default function Footer() {
         </div>
       </div>
     </footer>
+    </>
   );
 }

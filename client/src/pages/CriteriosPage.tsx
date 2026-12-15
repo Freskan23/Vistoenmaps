@@ -120,12 +120,10 @@ export default function CriteriosPage() {
               categoría y las opiniones.
             </p>
             <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-              Destacado: 100&nbsp;€/año en tu comunidad autónoma (precio de lanzamiento
-              el primer año, en todas las categorías). Incluye ficha supercompleta con
-              galería de fotos, descripción, servicios, horario, WhatsApp y redes,
-              enlace a tu web y aparecer el primero y marcado en tu categoría. En toda
-              España son 1.100&nbsp;€/año. No cambia la nota de nadie y no saca a
-              ningún competidor del listado.
+              La publicidad regional cuesta 100&nbsp;€/año; la nacional, 1.100&nbsp;€/año.
+              Son precios de lanzamiento para las primeras diez plazas de cada modalidad.
+              Solo un anunciante por sector en cada territorio o modalidad nacional.
+              Los anuncios se identifican como publicidad y no modifican las notas ni el orden orgánico.
             </p>
           </section>
 

@@ -29,6 +29,9 @@ const MiNegocioPage = lazy(() => import("./pages/dashboard/MiNegocioPage"));
 const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage"));
 const AdminNegociosPage = lazy(() => import("./pages/admin/AdminNegociosPage"));
 const AdminOpinionesPage = lazy(() => import("./pages/admin/AdminOpinionesPage"));
+const AdminPatrociniosPage = lazy(() => import("./pages/admin/AdminPatrociniosPage"));
+const PublicidadPage = lazy(() => import("./pages/PublicidadPage"));
+const TerritorioPage = lazy(() => import("./pages/TerritorioPage"));
 const AdminUsuariosPage = lazy(() => import("./pages/admin/AdminUsuariosPage"));
 const AdminNotificacionesPage = lazy(() => import("./pages/admin/AdminNotificacionesPage"));
 const AdminConfiguracionPage = lazy(() => import("./pages/admin/AdminConfiguracionPage"));
@@ -60,10 +63,18 @@ function Router() {
       <Route path="/admin" component={AdminDashboardPage} />
       <Route path="/admin/negocios" component={AdminNegociosPage} />
       <Route path="/admin/opiniones" component={AdminOpinionesPage} />
+      <Route path="/admin/patrocinios" component={AdminPatrociniosPage} />
       <Route path="/admin/usuarios" component={AdminUsuariosPage} />
       <Route path="/admin/notificaciones" component={AdminNotificacionesPage} />
       <Route path="/admin/configuracion" component={AdminConfiguracionPage} />
       <Route path="/contacto" component={ContactoPage} />
+      <Route path="/publicidad" component={PublicidadPage} />
+      <Route path="/comunidades/:territorio/:sector" component={TerritorioPage} />
+      <Route path="/provincias/:territorio/:sector" component={TerritorioPage} />
+      <Route path="/comunidades/:territorio" component={TerritorioPage} />
+      <Route path="/provincias/:territorio" component={TerritorioPage} />
+      <Route path="/comunidades" component={TerritorioPage} />
+      <Route path="/provincias" component={TerritorioPage} />
       <Route path="/alta" component={AltaPage} />
       <Route path="/directorios" component={DirectoriosPage} />
       <Route path="/directorios/:slug" component={DirectorioDetallePage} />

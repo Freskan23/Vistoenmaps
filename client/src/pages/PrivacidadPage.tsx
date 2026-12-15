@@ -19,6 +19,7 @@ export default function PrivacidadPage() {
           titulo: "Qué datos y para qué",
           parrafos: [
             "Formulario de contacto: nombre, correo electrónico, teléfono si lo indicas y el mensaje. Se usan únicamente para responderte.",
+            "Solicitudes de publicidad: nombre del negocio, email, web, sector y ámbito solicitado; se usan para gestionar disponibilidad y contratación. El anuncio solo incluye los datos comerciales aprobados.",
             "Solicitud de presupuesto: nombre, teléfono, correo, servicio, negocio de interés, zona y horario preferido. Los utilizamos para gestionar la petición y contactar contigo. No incluyas información médica ni otros datos sensibles.",
             "Reseñas propias: correo electrónico de acceso (no se publica), identificador de cuenta, alias público, puntuación, comentario y fecha. Los utilizamos para autenticar al autor, moderar y publicar su opinión si se aprueba. Evita incluir datos personales de terceros, información médica u otros datos sensibles. Puedes solicitar la retirada de tu reseña a través de contacto.",
             "Cuenta de negocio: correo electrónico y los datos de la ficha que tú mismo introduces. Se usan para que puedas gestionar tu presencia en el directorio.",

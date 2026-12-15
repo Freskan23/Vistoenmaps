@@ -125,6 +125,7 @@ export default function Header({ variant = "solid" }: HeaderProps) {
                 { href: "/blog", label: "Blog" },
                 { href: "/precios", label: "Antes de contratar" },
                 { href: "/alta", label: "Añade tu negocio" },
+                { href: "/publicidad", label: "Publicidad" },
               ].map((item) => (
                 <Link
                   key={item.href}
@@ -382,6 +383,7 @@ export default function Header({ variant = "solid" }: HeaderProps) {
                 { href: "/blog", icon: Newspaper, label: "Blog", iconColor: "text-amber-400/70" },
                 { href: "/directorios", icon: BookOpen, label: "Directorios", iconColor: "text-white/50" },
                 { href: "/alta", icon: Store, label: "Añade tu negocio", iconColor: "text-amber-300/80" },
+                { href: "/publicidad", icon: Store, label: "Publicidad", iconColor: "text-amber-300/80" },
                 { href: "/contacto", icon: Mail, label: "Contacto", iconColor: "text-white/50" },
               ].map((item, i) => (
                 <Link

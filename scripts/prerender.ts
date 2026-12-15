@@ -552,14 +552,8 @@ generatePage({
 });
 count++;
 
-const STRIPE_DESTACADO_COMUNIDAD = "https://buy.stripe.com/9B63cucpv9UjbgLgPS6g80t";
-const STRIPE_DESTACADO_ESPANA = "https://buy.stripe.com/5kQ28qdtz7MbdoTgPS6g80u";
-const TEXTO_DESTACADO =
-  "Destacado: 100 €/año en tu comunidad autónoma (precio de lanzamiento el primer año, en todas las categorías). Incluye ficha supercompleta con galería de fotos, descripción, servicios, horario, WhatsApp y redes, enlace a tu web y aparecer el primero y marcado en tu categoría.";
-
-/** Misma caja en /alta, /contacto y /criterios. El alta básica sigue siendo gratis. */
 function cajaDestacado(): string {
-  return `<aside><p><strong>Recomendado.</strong> ${TEXTO_DESTACADO} Es opcional. El alta básica es gratis.</p><p><a href="${STRIPE_DESTACADO_COMUNIDAD}" target="_blank" rel="noopener noreferrer">Destacado en mi comunidad · 100 €/año</a></p><p><a href="${STRIPE_DESTACADO_ESPANA}" target="_blank" rel="noopener noreferrer">Destacado en toda España · 1.100 €/año</a></p></aside>`;
+  return '<aside><p><strong>Publicidad exclusiva por sector.</strong> 100 €/año en tu comunidad autónoma o 1.100 €/año en España. Primeras diez plazas de lanzamiento por modalidad.</p><p><a href="/publicidad">Consultar disponibilidad y espacios</a></p></aside>';
 }
 
 // Criterios: como se selecciona y ordena. Da credibilidad y responde a la duda
@@ -1064,7 +1058,7 @@ for (const cat of categorias) {
         <header><h1>${esc(cat.nombre)} en ${esc(ciu.nombre)}</h1>
         <p>${cityNegocios.length} profesionales verificados</p></header>
         <main>
-        ${cat.slug === "limpieza" && limpitriza(ciu.slug) ? anuncioLimpitro(ciu.slug, ciu.slug) : ""}
+        
         <h2>Barrios</h2>
         <ul>${barriosWithNegocios.map((b: any) => {
           const bCount = (_gruposBarrio.get(cat.slug + "|" + ciu.slug + "|" + b.slug) || []).length;
@@ -1124,7 +1118,7 @@ for (const cat of categorias) {
           ])}
           <header><h1>${esc(cat.nombre)} en ${esc(bar.nombre)}, ${esc(ciu.nombre)}</h1>
           <p>${barNegocios.length} profesionales verificados en este barrio</p></header>
-          <main>${cat.slug === "limpieza" && limpitriza(ciu.slug) ? anuncioLimpitro(ciu.slug, `bar-${ciu.slug}-${bar.slug}`) : ""}${barNegocios.slice(0, 30).map(renderNegocioCard).join("")}
+          <main>${barNegocios.slice(0, 30).map(renderNegocioCard).join("")}
           ${barNegocios.length > 30 ? `<section><h2>Todos los ${esc(cat.nombre.toLowerCase())} de ${esc(bar.nombre)}</h2><ul class="lista-enlaces">${barNegocios.slice(30).map((n: any) => `<li><a href="/${cat.slug}/${ciu.slug}/${bar.slug}/${n.slug}">${esc(n.nombre)}</a></li>`).join("")}</ul></section>` : ""}</main>`,
       });
       count++;
