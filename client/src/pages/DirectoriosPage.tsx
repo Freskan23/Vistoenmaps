@@ -199,47 +199,8 @@ export default function DirectoriosPage() {
       <Header />
 
       {/* Schema.org JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                name: "Inicio",
-                item: "https://vistoenmaps.com",
-              },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: "Directorios",
-                item: "https://vistoenmaps.com/directorios",
-              },
-            ],
-          }),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "ItemList",
-            name: "Directorios de negocios en Espana",
-            description: `${directorios.length} directorios verificados para dar de alta tu negocio`,
-            numberOfItems: directorios.length,
-            itemListElement: directorios.map((d, i) => ({
-              "@type": "ListItem",
-              position: i + 1,
-              name: d.nombre,
-              url: d.url,
-            })),
-          }),
-        }}
-      />
+      
+      
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#0a1628] via-[#0f2035] to-[#142d45]">

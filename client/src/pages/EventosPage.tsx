@@ -61,73 +61,8 @@ export default function EventosPage() {
       <Header />
 
       {/* Schema.org JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                name: "Inicio",
-                item: "https://vistoenmaps.com",
-              },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: "Eventos",
-                item: "https://vistoenmaps.com/eventos",
-              },
-            ],
-          }),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "ItemList",
-            name: "Eventos en Espana",
-            description:
-              "Proximos eventos en las principales ciudades de Espana",
-            numberOfItems: eventos.length,
-            itemListElement: eventos.map((e, i) => ({
-              "@type": "ListItem",
-              position: i + 1,
-              item: {
-                "@type": "Event",
-                name: e.nombre,
-                startDate: e.fecha,
-                url: e.url_compra,
-                location: {
-                  "@type": "Place",
-                  name: e.lugar,
-                  address: {
-                    "@type": "PostalAddress",
-                    addressLocality: e.ciudad,
-                    addressCountry: "ES",
-                  },
-                },
-                ...(e.imagen ? { image: e.imagen } : {}),
-                ...(e.precio_min != null
-                  ? {
-                      offers: {
-                        "@type": "Offer",
-                        price: e.precio_min,
-                        priceCurrency: "EUR",
-                        availability: "https://schema.org/InStock",
-                        url: e.url_compra,
-                      },
-                    }
-                  : {}),
-              },
-            })),
-          }),
-        }}
-      />
+      
+      
 
       {/*
         CABECERA COMPACTA.

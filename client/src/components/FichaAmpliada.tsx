@@ -42,7 +42,7 @@ export default function FichaAmpliada({ negocio }: { negocio: Negocio }) {
   return (
     <div className="space-y-6">
       {negocio.logo && (
-        <img src={negocio.logo} alt={`Logo de ${negocio.nombre}`} className="h-16 w-auto object-contain" />
+        <img src={negocio.logo} alt={`Logo de ${negocio.nombre}`} width={64} height={64} className="h-16 w-auto object-contain" />
       )}
 
       {galeria.length > 0 && (
@@ -56,14 +56,14 @@ export default function FichaAmpliada({ negocio }: { negocio: Negocio }) {
                 onClick={() => setFoto(i)}
                 className="relative aspect-square overflow-hidden rounded-xl border border-slate-200"
               >
-                <img src={item.url} alt={item.alt || negocio.nombre} className="h-full w-full object-cover" />
+                <img src={item.url} alt={item.alt || negocio.nombre} width={400} height={400} className="h-full w-full object-cover" />
               </button>
             ))}
           </div>
           {foto !== null && (
             <div className="fixed inset-0 z-[80] bg-black/80 flex items-center justify-center p-4" onClick={() => setFoto(null)}>
               <figure className="max-w-4xl" onClick={(e) => e.stopPropagation()}>
-                <img src={galeria[foto].url} alt={galeria[foto].alt || negocio.nombre} className="max-h-[80vh] w-auto rounded-lg" />
+                <img src={galeria[foto].url} alt={galeria[foto].alt || negocio.nombre} width={1200} height={800} className="max-h-[80vh] w-auto rounded-lg" />
                 <figcaption className="mt-2 text-center text-sm text-white">{galeria[foto].alt}</figcaption>
               </figure>
             </div>

@@ -85,6 +85,8 @@ export default function EventoCard({ evento }: EventoCardProps) {
               <img
                 src={evento.imagen}
                 alt={evento.nombre}
+                width={640}
+                height={400}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 loading="lazy"
               />

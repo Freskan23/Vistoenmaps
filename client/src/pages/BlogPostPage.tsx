@@ -8,6 +8,7 @@
 */
 
 import { useMemo } from "react";
+import { valoracionVisible } from "@/lib/seo";
 import { useParams, Link } from "wouter";
 import {
   Newspaper,
@@ -193,53 +194,10 @@ export default function BlogPostPage() {
       <Header />
 
       {/* Schema.org Article JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Article",
-            headline: post.titulo,
-            description: post.extracto,
-            datePublished: post.fecha_generado,
-            dateModified: post.fecha_generado,
-            author: {
-              "@type": "Organization",
-              name: "Visto en Maps",
-              url: "https://vistoenmaps.com",
-            },
-            publisher: {
-              "@type": "Organization",
-              name: "Visto en Maps",
-              url: "https://vistoenmaps.com",
-            },
-            mainEntityOfPage: {
-              "@type": "WebPage",
-              "@id": `https://vistoenmaps.com/blog/${post.slug}`,
-            },
-          }),
-        }}
-      />
+      
 
       {/* Schema.org ItemList JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "ItemList",
-            name: post.titulo,
-            description: post.extracto,
-            numberOfItems: (post.negocios || []).length,
-            itemListElement: (post.negocios || []).map((neg, i) => ({
-              "@type": "ListItem",
-              position: i + 1,
-              name: neg.nombre,
-              url: `https://vistoenmaps.com/${neg.categoria_slug}/${neg.ciudad_slug}/${neg.barrio_slug}/${neg.slug}`,
-            })),
-          }),
-        }}
-      />
+      
 
       {/* ===== HERO (light accent) ===== */}
       <section
@@ -349,15 +307,17 @@ export default function BlogPostPage() {
                     </Link>
 
                     {/* Rating + reviews */}
+                    {valoracionVisible(neg.valoracion_media, neg.num_resenas) && (
                     <div className="flex items-center gap-2 mt-1.5">
                       <StarRating rating={neg.valoracion_media} />
                       <span className="text-sm font-semibold text-foreground">
                         {neg.valoracion_media.toFixed(1)}
                       </span>
                       <span className="text-xs text-muted-foreground">
-                        ({neg.num_resenas} resenas)
+                        ({neg.num_resenas} opiniones en Google Maps)
                       </span>
                     </div>
+                    )}
 
                     {/* Address */}
                     {neg.direccion && (

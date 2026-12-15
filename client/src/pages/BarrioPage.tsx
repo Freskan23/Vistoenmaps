@@ -1,4 +1,3 @@
-import { aggregateRating } from "@/lib/aggregateRating";
 /*
   DESIGN: Cartografia Urbana — Barrio Page
   - Lists businesses in a specific neighborhood
@@ -189,62 +188,6 @@ export default function BarrioPage() {
 
   // OpenStreetMap no necesita clave de API: el mapa se muestra siempre.
 
-  // Schema.org JSON-LD
-  const schemaData = negociosData.map((n) => ({
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: n.nombre,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: n.direccion,
-      addressLocality: ciu.nombre,
-      addressRegion: ciu.comunidad_autonoma,
-      addressCountry: "ES",
-    },
-    telephone: n.telefono || undefined,
-    geo: n.coordenadas
-      ? {
-          "@type": "GeoCoordinates",
-          latitude: n.coordenadas.lat,
-          longitude: n.coordenadas.lng,
-        }
-      : undefined,
-    aggregateRating: aggregateRating(n.valoracion_media, n.num_resenas),
-    openingHours: textoHorario(n.horario) || undefined,
-    url: n.url_google_maps,
-  }));
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Inicio",
-        item: "https://vistoenmaps.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: cat.nombre,
-        item: `https://vistoenmaps.com/${cat.slug}`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: ciu.nombre,
-        item: `https://vistoenmaps.com/${cat.slug}/${ciu.slug}`,
-      },
-      {
-        "@type": "ListItem",
-        position: 4,
-        name: bar.nombre,
-        item: `https://vistoenmaps.com/${cat.slug}/${ciu.slug}/${bar.slug}`,
-      },
-    ],
-  };
-
   return (
     <div className="min-h-screen flex flex-col bg-[#fafaf7]">
       <SEOHead
@@ -254,14 +197,8 @@ export default function BarrioPage() {
       />
       <Header />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
+      
+      
 
       {/* Barrio Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#0a1628] via-[#0f2035] to-[#142d45]">

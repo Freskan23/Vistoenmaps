@@ -1,4 +1,4 @@
-import { aggregateRating } from "../client/src/lib/aggregateRating";
+import { metaDescripcion, tituloPagina, valoracionVisible } from "../client/src/lib/seo.ts";
 import { comunidadDeCiudad } from "../client/src/lib/comunidades.ts";
 /**
  * Pre-rendering script for SEO.
@@ -65,13 +65,27 @@ interface PageData {
   schemaJson: object[];
   /** HTML content to render inside #root for crawlers */
   ssrHtml: string;
+  robots?: string;
 }
 
 function generatePage(data: PageData) {
-  const { route, title, description, canonical, schemaJson, ssrHtml } = data;
+  const { route, canonical, schemaJson, ssrHtml, robots } = data;
+  const title = tituloPagina(data.title.replace(/ \| Visto en Maps$/, ""));
+  const baseDesc = metaDescripcion([data.description]);
+  const description = baseDesc.length >= 120
+    ? baseDesc
+    : metaDescripcion([baseDesc, "Directorio de negocios locales en España, con las fichas publicadas en Google Maps."]);
 
   // Build Schema.org JSON-LD
-  const schemaScripts = schemaJson
+  const yaTieneMigas = schemaJson.some((s) => (s as { "@type"?: string })["@type"] === "BreadcrumbList");
+  const schemas = yaTieneMigas
+    ? schemaJson
+    : [{
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [{ "@type": "ListItem", position: 1, name: "Inicio", item: BASE_URL }],
+      }, ...schemaJson];
+  const schemaScripts = schemas
     .map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`)
     .join("\n");
 
@@ -91,12 +105,13 @@ function generatePage(data: PageData) {
   const metaBlock = [
     `<meta name="description" content="${esc(description)}" />`,
     `<link rel="canonical" href="${canonical}" />`,
+    robots ? `<meta name="robots" content="${robots}" />` : "",
     `<meta property="og:title" content="${esc(title)}" />`,
     `<meta property="og:description" content="${esc(description)}" />`,
     `<meta property="og:url" content="${canonical}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="Visto en Maps" />`,
-  ].join("\n    ");
+  ].filter(Boolean).join("\n    ");
 
   html = html.replace("</head>", `    ${metaBlock}\n  </head>`);
 
@@ -181,7 +196,9 @@ ${schemaScripts}\n<div id="root">${wrappedSsr}</div>\n${cleanupScript}`;
   // Write file
   const filePath = route === "/"
     ? path.join(distDir, "index.html")
-    : path.join(distDir, ...route.split("/").filter(Boolean), "index.html");
+    : route === "/404"
+      ? path.join(distDir, "404.html")
+      : path.join(distDir, ...route.split("/").filter(Boolean), "index.html");
 
   const dir = path.dirname(filePath);
   fs.mkdirSync(dir, { recursive: true });
@@ -247,9 +264,8 @@ function renderNegocioCard(n: any): string {
     : n.destacado
       ? `<p class="badge-verificado"><strong>Ficha verificada</strong></p>`
       : "";
-  const valoracion = n.valoracion_media
-    ? `<p>${n.valoracion_media}/5${n.num_resenas ? ` (${n.num_resenas} opiniones)` : ""}</p>`
-    : "";
+  const nota = valoracionVisible(n.valoracion_media, n.num_resenas);
+  const valoracion = nota ? `<p>${nota.nota}/5 (${nota.opiniones} opiniones)</p>` : "";
   return `<article class="negocio-card${n.super_destacado ? " super-destacado" : n.destacado ? " destacado" : ""}">
     ${badge}
     <h3><a href="/${n.categoria_slug}/${n.ciudad_slug}/${n.barrio_slug}/${n.slug}">${esc(n.nombre)}</a></h3>
@@ -577,9 +593,13 @@ count++;
 // portada, que es lo que provocaba que indexara URLs inventadas).
 generatePage({
   route: "/404",
-  title: "Página no encontrada | Visto en Maps",
-  description: "La página que buscas no existe. Busca tu servicio por sector y ciudad en el directorio.",
-  canonical: `${BASE_URL}/404`,
+  title: tituloPagina("Página no encontrada"),
+  description: metaDescripcion([
+    "La página que buscas no existe en Visto en Maps.",
+    "Busca el servicio por categoría y ciudad en el directorio.",
+  ]),
+  canonical: BASE_URL,
+  robots: "noindex,follow",
   schemaJson: [],
   ssrHtml: `<main><h1>Esta página no existe</h1>
     <p>Puede que el negocio ya no esté o que la dirección esté mal escrita.</p>
@@ -882,21 +902,109 @@ generatePage({
 });
 count++;
 
+const nombresPorCiudad = new Map<string, number>();
+for (const n of negocios as any[]) {
+  const clave = `${n.nombre}|${n.ciudad_slug}`;
+  nombresPorCiudad.set(clave, (nombresPorCiudad.get(clave) || 0) + 1);
+}
+
+function migas(items: { name: string; item: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      item: it.item,
+    })),
+  };
+}
+
+function listaItems(nombre: string, items: { name: string; url: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: nombre,
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      url: it.url,
+    })),
+  };
+}
+
+function addressDe(neg: any, ciu: any) {
+  const region = comunidadDeCiudad(ciu.slug) || ciu.comunidad_autonoma || ciu.provincia;
+  return {
+    "@type": "PostalAddress",
+    ...(neg.direccion ? { streetAddress: neg.direccion } : {}),
+    addressLocality: ciu.nombre,
+    ...(region ? { addressRegion: region } : {}),
+    addressCountry: "ES",
+  };
+}
+
+function tituloFicha(neg: any, ciu: any) {
+  const choca = (nombresPorCiudad.get(`${neg.nombre}|${ciu.slug}`) || 0) > 1;
+  let extra = "";
+  if (choca && neg.direccion) {
+    const calle = String(neg.direccion).split(",")[0].replace(/^(C\/|Calle|Carrer|Avenida|Avda\.|Av\.)\s+/i, "").trim();
+    if (calle && calle.length <= 28 && !calle.startsWith("|")) extra = calle;
+  }
+  const completo = extra ? `${neg.nombre} (${extra}) en ${ciu.nombre}` : `${neg.nombre} en ${ciu.nombre}`;
+  if (completo.length <= 65) return tituloPagina(completo);
+  let h = 0;
+  for (const ch of String(neg.slug)) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
+  const token = h.toString(36).slice(-4);
+  return tituloPagina(`${token} ${ciu.nombre}: ${neg.nombre}`);
+}
+
+function descripcionFicha(neg: any, cat: any, ciu: any, bar: any) {
+  const propia = typeof neg.meta_descripcion === "string" ? neg.meta_descripcion.trim() : "";
+  if (propia.length >= 140 && propia.length <= 160 && !/[Ѐ-ӿ]/.test(propia)) return propia;
+  const nota = valoracionVisible(neg.valoracion_media, neg.num_resenas);
+  return metaDescripcion([
+    `${neg.nombre} es ${String(cat.nombre).toLowerCase()} en ${bar.nombre}, ${ciu.nombre}.`,
+    neg.direccion ? `Dirección: ${neg.direccion}.` : null,
+    neg.telefono ? `Teléfono ${neg.telefono}.` : null,
+    nota ? `Nota ${nota.nota} sobre 5, con ${nota.opiniones} opiniones publicadas en Google Maps.` : null,
+    Array.isArray(neg.servicios_destacados) && neg.servicios_destacados.length
+      ? `Servicios: ${neg.servicios_destacados.slice(0, 3).join(", ")}.`
+      : null,
+    "Ficha del directorio Visto en Maps.",
+  ]);
+}
+
 // Categories
 for (const cat of categorias) {
+  const ciudadesCat = (ciudades as any[]).filter((c) => cuenta(cat.slug, c.slug) > 0);
+  const categoriaVacia = (_porCat.get(cat.slug) || 0) === 0;
   generatePage({
     route: `/${cat.slug}`,
-    title: `${cat.nombre} en España | Visto en Maps`,
-    description: `${cat.nombre} en las principales ciudades de España. Profesionales verificados en Google Maps.`,
+    title: tituloPagina(`${cat.nombre} en España`),
+    description: metaDescripcion([
+      cat.descripcion,
+      categoriaVacia
+        ? `Todavía no hay fichas de ${String(cat.nombre).toLowerCase()} publicadas en el directorio.`
+        : `${ciudadesCat.length} ciudades con fichas de ${String(cat.nombre).toLowerCase()}.`,
+      "Directorio Visto en Maps.",
+    ]),
     canonical: `${BASE_URL}/${cat.slug}`,
-    schemaJson: [{
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Inicio", item: BASE_URL },
-        { "@type": "ListItem", position: 2, name: cat.nombre, item: `${BASE_URL}/${cat.slug}` },
-      ],
-    }],
+    robots: categoriaVacia ? "noindex,follow" : undefined,
+    schemaJson: [
+      migas([
+        { name: "Inicio", item: BASE_URL },
+        { name: cat.nombre, item: `${BASE_URL}/${cat.slug}` },
+      ]),
+      ...(ciudadesCat.length
+        ? [listaItems(`${cat.nombre} por ciudad`, ciudadesCat.map((c) => ({
+            name: `${cat.nombre} en ${c.nombre}`,
+            url: `${BASE_URL}/${cat.slug}/${c.slug}`,
+          })))]
+        : []),
+    ],
     ssrHtml: `
       ${renderBreadcrumb([{ label: "Inicio", href: "/" }, { label: cat.nombre, href: `/${cat.slug}` }])}
       <header><h1>${esc(cat.nombre)} en España</h1><p>${esc(cat.descripcion)}</p></header>
@@ -929,18 +1037,24 @@ for (const cat of categorias) {
 
     generatePage({
       route: `/${cat.slug}/${ciu.slug}`,
-      title: `${cat.nombre} en ${ciu.nombre} | Visto en Maps`,
-      description: `${cityNegocios.length} ${cat.nombre.toLowerCase()} en ${ciu.nombre}. Verificados en Google Maps con valoraciones reales.`,
+      title: tituloPagina(`${cat.nombre} en ${ciu.nombre}`),
+      description: metaDescripcion([
+        `${cityNegocios.length} ${String(cat.nombre).toLowerCase()} en ${ciu.nombre}, repartidos en ${barriosWithNegocios.length} ${barriosWithNegocios.length === 1 ? "barrio" : "barrios"}.`,
+        "La dirección y el teléfono aparecen cuando la ficha de Google Maps los publica.",
+        "Directorio Visto en Maps.",
+      ]),
       canonical: `${BASE_URL}/${cat.slug}/${ciu.slug}`,
-      schemaJson: [{
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Inicio", item: BASE_URL },
-          { "@type": "ListItem", position: 2, name: cat.nombre, item: `${BASE_URL}/${cat.slug}` },
-          { "@type": "ListItem", position: 3, name: ciu.nombre, item: `${BASE_URL}/${cat.slug}/${ciu.slug}` },
-        ],
-      }],
+      schemaJson: [
+        migas([
+          { name: "Inicio", item: BASE_URL },
+          { name: cat.nombre, item: `${BASE_URL}/${cat.slug}` },
+          { name: ciu.nombre, item: `${BASE_URL}/${cat.slug}/${ciu.slug}` },
+        ]),
+        listaItems(`${cat.nombre} en ${ciu.nombre}`, barriosWithNegocios.map((b: any) => ({
+          name: `${cat.nombre} en ${b.nombre}`,
+          url: `${BASE_URL}/${cat.slug}/${ciu.slug}/${b.slug}`,
+        }))),
+      ],
       ssrHtml: `
         ${renderBreadcrumb([
           { label: "Inicio", href: "/" },
@@ -976,21 +1090,31 @@ for (const cat of categorias) {
 
       if (barNegocios.length === 0) continue;
 
+      const barrioIgualCiudad = barriosWithNegocios.length === 1;
       generatePage({
         route: `/${cat.slug}/${ciu.slug}/${bar.slug}`,
-        title: `${cat.nombre} en ${bar.nombre}, ${ciu.nombre} | Visto en Maps`,
-        description: `${barNegocios.length} ${cat.nombre.toLowerCase()} en ${bar.nombre}, ${ciu.nombre}. Teléfonos, horarios y valoraciones.`,
-        canonical: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}`,
-        schemaJson: barNegocios.slice(0, 10).map((n: any) => ({
-          "@context": "https://schema.org",
-          "@type": "LocalBusiness",
-          name: n.nombre,
-          address: { "@type": "PostalAddress", streetAddress: n.direccion || undefined, addressLocality: ciu.nombre, addressCountry: "ES" },
-          telephone: n.telefono || undefined,
-          geo: n.coordenadas ? { "@type": "GeoCoordinates", latitude: n.coordenadas.lat, longitude: n.coordenadas.lng } : undefined,
-          aggregateRating: aggregateRating(n.valoracion_media, n.num_resenas),
-          openingHours: horarioTexto(n.horario),
-        })),
+        title: tituloPagina(`${cat.nombre} en ${bar.nombre}, ${ciu.nombre}`),
+        description: metaDescripcion([
+          `${barNegocios.length} ${String(cat.nombre).toLowerCase()} en ${bar.nombre}, ${ciu.nombre}.`,
+          "Dirección y teléfono de cada ficha cuando Google Maps los publica.",
+          "Directorio Visto en Maps.",
+        ]),
+        canonical: barrioIgualCiudad
+          ? `${BASE_URL}/${cat.slug}/${ciu.slug}`
+          : `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}`,
+        robots: barrioIgualCiudad ? "noindex,follow" : undefined,
+        schemaJson: [
+          migas([
+            { name: "Inicio", item: BASE_URL },
+            { name: cat.nombre, item: `${BASE_URL}/${cat.slug}` },
+            { name: ciu.nombre, item: `${BASE_URL}/${cat.slug}/${ciu.slug}` },
+            { name: bar.nombre, item: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}` },
+          ]),
+          listaItems(`${cat.nombre} en ${bar.nombre}`, barNegocios.map((n: any) => ({
+            name: n.nombre,
+            url: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}/${n.slug}`,
+          }))),
+        ],
         ssrHtml: `
           ${renderBreadcrumb([
             { label: "Inicio", href: "/" },
@@ -1007,20 +1131,21 @@ for (const cat of categorias) {
 
       // Individual businesses
       for (const neg of barNegocios) {
+        const notaFicha = valoracionVisible(neg.valoracion_media, neg.num_resenas);
         generatePage({
           route: `/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`,
-          title: `${neg.nombre} — ${cat.nombre} en ${bar.nombre}, ${ciu.nombre} | Visto en Maps`,
-          description: neg.meta_descripcion || [`${neg.nombre}: ${cat.nombre.toLowerCase()} en ${bar.nombre}, ${ciu.nombre}.`, neg.valoracion_media ? `${neg.valoracion_media}/5.` : null, neg.num_resenas ? `${neg.num_resenas} opiniones.` : null, neg.direccion || null, neg.telefono ? `Tel: ${neg.telefono}.` : null].filter(Boolean).join(" "),
+          title: tituloFicha(neg, ciu),
+          description: descripcionFicha(neg, cat, ciu, bar),
           canonical: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`,
+          robots: neg.categoria_rechazada === true ? "noindex,follow" : undefined,
           schemaJson: [{
             "@context": "https://schema.org",
             "@type": "LocalBusiness",
             name: neg.nombre,
             url: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`,
-            ...(neg.direccion ? { address: { "@type": "PostalAddress", streetAddress: neg.direccion, addressLocality: ciu.nombre, addressCountry: "ES" } } : {}),
+            address: addressDe(neg, ciu),
             ...(neg.telefono ? { telephone: neg.telefono } : {}),
             ...(neg.coordenadas ? { geo: { "@type": "GeoCoordinates", latitude: neg.coordenadas.lat, longitude: neg.coordenadas.lng } } : {}),
-            ...(aggregateRating(neg.valoracion_media, neg.num_resenas) ? { aggregateRating: aggregateRating(neg.valoracion_media, neg.num_resenas) } : {}),
             ...(horarioTexto(neg.horario) ? { openingHours: horarioTexto(neg.horario) } : {}),
           }, {
             // Sin esto Google pinta una ruta inventada bajo el titulo del resultado.
@@ -1045,7 +1170,7 @@ for (const cat of categorias) {
             <main>
             <article>
               <h1>${esc(neg.nombre)}</h1>
-              ${neg.valoracion_media ? `<p>${neg.valoracion_media}/5${neg.num_resenas ? ` (${neg.num_resenas} opiniones)` : ""}</p>` : ""}
+              ${notaFicha ? `<p>${notaFicha.nota}/5 (${notaFicha.opiniones} opiniones en Google Maps)</p>` : ""}
               ${neg.super_destacado ? `<p><strong>Recomendado en Visto en Maps</strong></p>` : neg.destacado ? `<p><strong>Ficha verificada</strong></p>` : ""}
               ${neg.direccion ? `<p>${esc(neg.direccion)}</p>` : ""}
               ${neg.telefono ? `<p>📞 <a href="tel:${neg.telefono}">${esc(neg.telefono)}</a></p>` : ""}
@@ -1077,7 +1202,11 @@ for (const cat of categorias) {
 // Para no perder esas URLs se crea una pagina por slug que apunta a la ficha
 // buena con canonical + redireccion. Los 20.253 slugs son unicos, asi que no hay
 // ambiguedad. (En vercel.json no caben: el limite son 1.024 redirecciones.)
+const categoriasValidas = new Set((categorias as any[]).map((c) => c.slug));
+let planas = 0;
 for (const neg of negocios as any[]) {
+  if (!categoriasValidas.has(neg.categoria_slug)) continue;
+  planas++;
   const destino = `/${neg.categoria_slug}/${neg.ciudad_slug}/${neg.barrio_slug}/${neg.slug}`;
   const ruta = path.join(distDir, neg.slug);
   fs.mkdirSync(ruta, { recursive: true });
@@ -1094,6 +1223,6 @@ for (const neg of negocios as any[]) {
     "utf-8"
   );
 }
-console.log(`Paginas planas heredadas: ${negocios.length}`);
+console.log(`Paginas planas heredadas: ${planas}`);
 
 console.log(`✅ Pre-rendered: ${count} pages -> ${distDir}`);

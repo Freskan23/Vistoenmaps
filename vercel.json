@@ -117,15 +117,15 @@
       "destination": "/index.html"
     },
     {
-      "source": "/:categoria/:ciudad",
+      "source": "/eventos/:ciudad",
       "destination": "/index.html"
     },
     {
-      "source": "/:categoria/:ciudad/:barrio",
+      "source": "/directorios/:slug",
       "destination": "/index.html"
     },
     {
-      "source": "/:categoria/:ciudad/:barrio/:negocio",
+      "source": "/directorio/:superCategoria",
       "destination": "/index.html"
     }
   ],

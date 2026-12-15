@@ -2,6 +2,7 @@ import { Star, Phone, Clock, MapPin, ExternalLink, BadgeCheck } from "lucide-rea
 import { Link } from "wouter";
 import type { Negocio } from "@/data/types";
 import { textoHorario } from "@/lib/destacados";
+import { valoracionVisible } from "@/lib/seo";
 
 interface NegocioCardProps {
   negocio: Negocio;
@@ -57,7 +58,7 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
             {negocio.nombre}
           </h3>
         </Link>
-        {negocio.valoracion_media ? (
+        {valoracionVisible(negocio.valoracion_media, negocio.num_resenas) ? (
           <div className="flex items-center gap-1 bg-gradient-to-r from-amber-400 to-amber-500 text-white px-2.5 py-1 rounded-full shrink-0 shadow-sm">
             <Star className="w-3.5 h-3.5 fill-white" />
             <span className="text-sm font-bold">{negocio.valoracion_media}</span>
@@ -66,7 +67,7 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
       </div>
 
       {/* Rating details */}
-      {negocio.num_resenas ? (
+      {valoracionVisible(negocio.valoracion_media, negocio.num_resenas) ? (
         <p className="text-xs text-muted-foreground mb-3">
           {negocio.num_resenas} opiniones en Google
         </p>

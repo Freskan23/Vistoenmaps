@@ -75,52 +75,8 @@ export default function CiudadPage() {
       <Header />
 
       {/* Schema.org JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                name: "Inicio",
-                item: "https://vistoenmaps.com",
-              },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: cat.nombre,
-                item: `https://vistoenmaps.com/${cat.slug}`,
-              },
-              {
-                "@type": "ListItem",
-                position: 3,
-                name: ciu.nombre,
-                item: `https://vistoenmaps.com/${cat.slug}/${ciu.slug}`,
-              },
-            ],
-          }),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "ItemList",
-            name: `${cat.nombre} en ${ciu.nombre}`,
-            description: `${totalNegocios} profesionales en ${barriosData.length} barrios de ${ciu.nombre}`,
-            itemListElement: barriosData.map((barrio, i) => ({
-              "@type": "ListItem",
-              position: i + 1,
-              name: `${cat.nombre} en ${barrio.nombre}`,
-              url: `https://vistoenmaps.com/${cat.slug}/${ciu.slug}/${barrio.slug}`,
-            })),
-          }),
-        }}
-      />
+      
+      
 
       {/* City Hero -- dramatic gradient with ambient orbs + dot grid */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#0a1628] via-[#0f2035] to-[#142d45]">

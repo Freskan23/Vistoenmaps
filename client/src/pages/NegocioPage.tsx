@@ -1,4 +1,4 @@
-import { aggregateRating } from "@/lib/aggregateRating";
+import { valoracionVisible, tituloPagina, metaDescripcion } from "@/lib/seo";
 import { useState, useCallback, useRef, useMemo } from "react";
 import { useParams, Link } from "wouter";
 import {
@@ -363,148 +363,30 @@ export default function NegocioPage() {
     },
   };
 
-  /* ---- Schema.org ---- */
-  const sameAsUrls = socialLinks.map(([, url]) => url).filter(Boolean) as string[];
-  if (neg.web) sameAsUrls.push(neg.web);
-
-  const schemaData: Record<string, unknown> = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: neg.nombre,
-    description: neg.descripcion || `${cat.nombre} en ${bar.nombre}, ${ciu.nombre}`,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: neg.direccion,
-      addressLocality: ciu.nombre,
-      addressRegion: ciu.comunidad_autonoma,
-      addressCountry: "ES",
-    },
-    telephone: neg.telefono || undefined,
-    geo: neg.coordenadas
-      ? {
-          "@type": "GeoCoordinates",
-          latitude: neg.coordenadas.lat,
-          longitude: neg.coordenadas.lng,
-        }
-      : undefined,
-    aggregateRating: aggregateRating(neg.valoracion_media, neg.num_resenas),
-    openingHours: textoHorario(neg.horario) || undefined,
-    url: `https://vistoenmaps.com/${neg.categoria_slug}/${neg.ciudad_slug}/${neg.barrio_slug}/${neg.slug}`,
-    sameAs: sameAsUrls.length > 0 ? sameAsUrls : undefined,
-    image: neg.fotos && neg.fotos.length > 0 ? neg.fotos[0] : undefined,
-    email: neg.email || undefined,
-  };
-
-  if (neg.resenas_clientes && neg.resenas_clientes.length > 0) {
-    schemaData.review = neg.resenas_clientes.map((r) => ({
-      "@type": "Review",
-      author: { "@type": "Person", name: r.nombre },
-      reviewRating: {
-        "@type": "Rating",
-        ratingValue: r.valoracion,
-        bestRating: 5,
-      },
-      reviewBody: r.texto,
-      datePublished: r.fecha || undefined,
-    }));
-  }
-
-  if (neg.productos && neg.productos.length > 0) {
-    schemaData.makesOffer = neg.productos.map((p) => ({
-      "@type": "Offer",
-      itemOffered: {
-        "@type": "Product",
-        name: p.nombre,
-        description: p.descripcion || undefined,
-        image: p.imagen || undefined,
-      },
-      price: p.precio || undefined,
-      priceCurrency: "EUR",
-    }));
-  }
-
-  if (neg.servicios_detallados && neg.servicios_detallados.length > 0) {
-    schemaData.hasOfferCatalog = {
-      "@type": "OfferCatalog",
-      name: "Servicios",
-      itemListElement: neg.servicios_detallados.map((s) => ({
-        "@type": "OfferCatalog",
-        name: s.nombre,
-        description: s.descripcion || undefined,
-      })),
-    };
-  }
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Inicio",
-        item: "https://vistoenmaps.com",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: cat.nombre,
-        item: `https://vistoenmaps.com/${cat.slug}`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: ciu.nombre,
-        item: `https://vistoenmaps.com/${cat.slug}/${ciu.slug}`,
-      },
-      {
-        "@type": "ListItem",
-        position: 4,
-        name: bar.nombre,
-        item: `https://vistoenmaps.com/${cat.slug}/${ciu.slug}/${bar.slug}`,
-      },
-      {
-        "@type": "ListItem",
-        position: 5,
-        name: neg.nombre,
-        item: `https://vistoenmaps.com/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`,
-      },
-    ],
-  };
-
-  /* ================================================================ */
+/* ================================================================ */
   /*  RENDER                                                          */
   /* ================================================================ */
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] pb-20 lg:pb-0">
       <SEOHead
-        title={`${neg.nombre} — ${cat.nombre} en ${bar.nombre}, ${ciu.nombre} | Visto en Maps`}
-        description={
-          neg.meta_descripcion ||
-          [
-            `${neg.nombre}: ${cat.nombre.toLowerCase()} en ${bar.nombre}, ${ciu.nombre}.`,
-            neg.valoracion_media ? `${neg.valoracion_media} estrellas.` : null,
-            neg.num_resenas ? `${neg.num_resenas} opiniones.` : null,
-            neg.direccion || null,
-            neg.telefono ? `Tel: ${neg.telefono}.` : null,
-          ]
-            .filter(Boolean)
-            .join(" ")
-        }
+        title={tituloPagina(`${neg.nombre} en ${ciu.nombre}`)}
+        description={metaDescripcion([
+          `${neg.nombre} es ${cat.nombre.toLowerCase()} en ${bar.nombre}, ${ciu.nombre}.`,
+          neg.direccion ? `Dirección: ${neg.direccion}.` : null,
+          neg.telefono ? `Teléfono ${neg.telefono}.` : null,
+          valoracionVisible(neg.valoracion_media, neg.num_resenas)
+            ? `Nota ${neg.valoracion_media} sobre 5, con ${neg.num_resenas} opiniones publicadas en Google Maps.`
+            : null,
+          "Ficha del directorio Visto en Maps.",
+        ])}
         canonical={`https://vistoenmaps.com/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`}
         ogImage={neg.fotos && neg.fotos.length > 0 ? neg.fotos[0] : undefined}
         ogType="business.business"
       />
       <Header />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
+      
+      
 
       <section className="w-full max-w-[1440px] mx-auto px-4 sm:px-7 lg:px-8 pt-4 pb-12 md:pb-16">
         <Breadcrumb items={[
@@ -518,12 +400,12 @@ export default function NegocioPage() {
             {heroPhoto ? (
               <div className={`relative grid gap-1.5 overflow-hidden rounded-xl ${photos.length > 1 ? "grid-cols-1 sm:grid-cols-[1.25fr_1fr]" : "grid-cols-1"}`}>
                 <button type="button" onClick={() => showPhoto(0)} className="relative block w-full h-[230px] sm:h-[300px] xl:h-[340px] overflow-hidden bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label="Ampliar foto principal">
-                  <img src={heroPhoto} alt={altDe(heroPhoto, 0)} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" fetchPriority="high" />
+                  <img src={heroPhoto} alt={altDe(heroPhoto, 0)} width={1000} height={340} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" fetchPriority="high" />
                   {photos.length > 1 && <span className="absolute bottom-3 right-3 sm:hidden rounded-lg bg-white/95 px-3 py-2 text-sm font-semibold shadow">{photos.length} fotos</span>}
                 </button>
                 {photos.length > 1 && <div className={`hidden sm:grid h-[300px] xl:h-[340px] gap-2 ${photos.length === 2 ? "grid-cols-1" : photos.length === 3 ? "grid-cols-1 grid-rows-2" : "grid-cols-2 grid-rows-2"}`}>
                   {photos.slice(1,5).map((photo,i) => <button key={i} type="button" onClick={() => showPhoto(i+1)} className={`relative overflow-hidden bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600 ${photos.length === 4 && i === 2 ? "col-span-2" : ""}`} aria-label={`Ampliar foto ${i+2}`}>
-                    <img src={photo} alt={altDe(photo, i + 1)} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" loading="lazy" />
+                    <img src={photo} alt={altDe(photo, i + 1)} width={500} height={170} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" loading="lazy" />
                     {i === Math.min(photos.length-2,3) && <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 text-white font-semibold text-sm gap-2"><Image className="w-6 h-6" />{illustrative ? "Ver inspiración" : "Ver todas las fotos"} ({photos.length})</span>}
                   </button>)}
                 </div>}
@@ -543,7 +425,7 @@ export default function NegocioPage() {
               <p className="mt-1 text-lg sm:text-2xl font-bold tracking-tight text-slate-950">{bathSpecialist ? "Especialistas en reformas de baños" : specialty} en {ciu.nombre}</p>
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600">
                 <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-indigo-600" />{ciu.nombre}, {ciu.provincia}</span><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium">{specialty}</span>
-                {neg.valoracion_media > 0 && <span className="flex items-center gap-1.5"><Star className="w-4 h-4 fill-amber-400 text-amber-400" /><strong className="text-slate-900">{neg.valoracion_media}</strong>{neg.num_resenas > 0 && <span>({neg.num_resenas} opiniones)</span>}</span>}
+                {valoracionVisible(neg.valoracion_media, neg.num_resenas) && <span className="flex items-center gap-1.5"><Star className="w-4 h-4 fill-amber-400 text-amber-400" /><strong className="text-slate-900">{neg.valoracion_media}</strong><span>({neg.num_resenas} opiniones en Google Maps)</span></span>}
                 {Boolean(neg.anos_experiencia && neg.anos_experiencia > 0) && <span className="rounded-full bg-slate-100 px-3 py-1">{neg.anos_experiencia} años de experiencia</span>}
                 {neg.certificaciones?.map((cert,i) => <span key={i} className="rounded-full bg-emerald-50 text-emerald-800 px-3 py-1">{cert}</span>)}
               </div>
@@ -575,7 +457,7 @@ export default function NegocioPage() {
                     <div className={`grid grid-cols-2 sm:grid-cols-3 gap-3 ${serviceCards.length >= 5 ? "xl:grid-cols-5" : ""}`}>
                       {serviceCards.map((service,i) => (
                         <article key={i} className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow">
-                          {illustrative ? <div className="relative aspect-[4/3] bg-slate-100"><img src={inspirationPhotos[i % inspirationPhotos.length]} loading="lazy" alt="Imagen ilustrativa" className="w-full h-full object-cover" /><span className="absolute bottom-1 left-1 rounded bg-black/70 text-white text-[9px] px-1.5 py-0.5">Ilustrativa</span></div> : <div className="bg-gradient-to-br from-slate-100 to-indigo-50 h-20 flex items-center justify-center"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-indigo-700" /></div>}
+                          {illustrative ? <div className="relative aspect-[4/3] bg-slate-100"><img src={inspirationPhotos[i % inspirationPhotos.length]} loading="lazy" alt="Imagen ilustrativa" width={640} height={480} className="w-full h-full object-cover" /><span className="absolute bottom-1 left-1 rounded bg-black/70 text-white text-[9px] px-1.5 py-0.5">Ilustrativa</span></div> : <div className="bg-gradient-to-br from-slate-100 to-indigo-50 h-20 flex items-center justify-center"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-indigo-700" /></div>}
                           <div className="p-3 flex flex-1 flex-col items-start">
                             <h3 className="font-bold text-[13px] leading-snug text-slate-950">{service.nombre}</h3>
                             {service.descripcion && <p className="text-slate-600 text-xs mt-1.5 leading-relaxed">{service.descripcion}</p>}
@@ -607,6 +489,8 @@ export default function NegocioPage() {
                               <img
                                 src={p.imagen}
                                 alt={p.nombre}
+                                width={400}
+                                height={300}
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                               />
                             </div>
@@ -811,6 +695,8 @@ export default function NegocioPage() {
                           <img
                             src={foto}
                             alt={`${neg.nombre} foto ${i + 1}`}
+                            width={400}
+                            height={400}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-center justify-center">
@@ -874,6 +760,8 @@ export default function NegocioPage() {
                           <img
                             src={`https://www.google.com/s2/favicons?domain=${dir.dominio}&sz=32`}
                             alt={dir.nombre}
+                            width={32}
+                            height={32}
                             className="w-8 h-8 rounded-lg shrink-0"
                           />
                           <div className="min-w-0 flex-1">
@@ -1087,7 +975,7 @@ export default function NegocioPage() {
           </DialogHeader>
           {lightboxPhoto && (
             <div>
-              <img src={lightboxPhoto} alt={altDe(lightboxPhoto, photos.indexOf(lightboxPhoto))} className="w-full h-auto max-h-[72vh] object-contain rounded-lg" />
+              <img src={lightboxPhoto} alt={altDe(lightboxPhoto, photos.indexOf(lightboxPhoto))} width={1200} height={800} className="w-full h-auto max-h-[72vh] object-contain rounded-lg" />
               {photos.length > 1 && <div className="flex items-center justify-between p-2 text-white">
                 <button type="button" aria-label="Foto anterior" onClick={() => showPhoto((photos.indexOf(lightboxPhoto) - 1 + photos.length) % photos.length)} className="p-3"><ChevronLeft /></button>
                 <span>{photos.indexOf(lightboxPhoto)+1} / {photos.length}{illustrative ? " · Imágenes de inspiración" : ""}</span>
