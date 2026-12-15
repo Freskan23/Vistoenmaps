@@ -15,6 +15,7 @@ import {
   getCategoria,
 } from "@/data";
 import { useNegociosCategoria, useAllBarrios, useAllCiudades, filterByBarrio } from "@/hooks/useSupabaseNegocios";
+import { textoHorario } from "@/lib/destacados";
 import Breadcrumb from "@/components/Breadcrumb";
 import NegocioCard from "@/components/NegocioCard";
 import AdSlot from "@/components/ads/AdSlot";
@@ -83,7 +84,7 @@ export default function BarrioPage() {
       list = list.filter((n) => n.valoracion_media >= minRating);
     }
     if (is24h) {
-      list = list.filter((n) => (n.horario || "").toLowerCase().includes("24 horas"));
+      list = list.filter((n) => textoHorario(n.horario).toLowerCase().includes("24 horas"));
     }
     if (isUrgente) {
       list = list.filter((n) =>
@@ -209,7 +210,7 @@ export default function BarrioPage() {
         }
       : undefined,
     aggregateRating: aggregateRating(n.valoracion_media, n.num_resenas),
-    openingHours: n.horario,
+    openingHours: textoHorario(n.horario) || undefined,
     url: n.url_google_maps,
   }));
 

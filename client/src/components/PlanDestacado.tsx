@@ -1,8 +1,12 @@
 import { BadgeCheck } from "lucide-react";
 
-const STRIPE_DESTACADO = "https://buy.stripe.com/9B63cucpv9UjbgLgPS6g80t";
+const STRIPE_COMUNIDAD = "https://buy.stripe.com/9B63cucpv9UjbgLgPS6g80t";
+const STRIPE_ESPANA = "https://buy.stripe.com/5kQ28qdtz7MbdoTgPS6g80u";
 
-/** Oferta opcional del plan Destacado. El alta básica sigue siendo gratis. */
+const TEXTO =
+  "Destacado: 100 €/año en tu comunidad autónoma (precio de lanzamiento el primer año, en todas las categorías). Incluye ficha supercompleta con galería de fotos, descripción, servicios, horario, WhatsApp y redes, enlace a tu web y aparecer el primero y marcado en tu categoría.";
+
+/** Oferta opcional. El alta básica sigue siendo gratis. */
 export default function PlanDestacado() {
   return (
     <aside className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0a1628] via-[#123044] to-[#1B4965] p-6 text-white shadow-lg ring-2 ring-amber-400/80">
@@ -12,20 +16,26 @@ export default function PlanDestacado() {
         Recomendado
       </span>
       <h2 className="mt-3 text-xl font-extrabold tracking-tight">Plan Destacado</h2>
-      <p className="mt-2 text-sm leading-relaxed text-white/80">
-        100&nbsp;€ al año. Tu negocio aparece el primero en su categoría y ciudad, con la marca de recomendado.
-      </p>
-      <a
-        href={STRIPE_DESTACADO}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-4 inline-flex items-center justify-center rounded-full bg-[#FCC44E] px-5 py-2.5 text-sm font-bold text-[#0a1628] shadow-md transition hover:bg-amber-300"
-      >
-        Quiero ser destacado
-      </a>
-      <p className="mt-3 text-xs text-white/60">
-        Es opcional. El alta básica es gratis.
-      </p>
+      <p className="mt-2 text-sm leading-relaxed text-white/80">{TEXTO}</p>
+      <div className="mt-4 flex flex-col sm:flex-row gap-2">
+        <a
+          href={STRIPE_COMUNIDAD}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center rounded-full bg-[#FCC44E] px-5 py-2.5 text-sm font-bold text-[#0a1628] shadow-md transition hover:bg-amber-300"
+        >
+          Destacado en mi comunidad · 100 €/año
+        </a>
+        <a
+          href={STRIPE_ESPANA}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#0a1628] shadow-md transition hover:bg-slate-100"
+        >
+          Destacado en toda España · 1.100 €/año
+        </a>
+      </div>
+      <p className="mt-3 text-xs text-white/60">Es opcional. El alta básica es gratis.</p>
     </aside>
   );
 }

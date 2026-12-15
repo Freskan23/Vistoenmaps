@@ -120,10 +120,12 @@ export default function CriteriosPage() {
               categoría y las opiniones.
             </p>
             <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-              Hay una opción de pago, el plan Destacado: 100&nbsp;€ al año. Quien lo
-              contrata aparece el primero en su categoría y ciudad, con la marca
-              «Recomendado». No cambia la nota de nadie y no saca a ningún competidor
-              del listado.
+              Destacado: 100&nbsp;€/año en tu comunidad autónoma (precio de lanzamiento
+              el primer año, en todas las categorías). Incluye ficha supercompleta con
+              galería de fotos, descripción, servicios, horario, WhatsApp y redes,
+              enlace a tu web y aparecer el primero y marcado en tu categoría. En toda
+              España son 1.100&nbsp;€/año. No cambia la nota de nadie y no saca a
+              ningún competidor del listado.
             </p>
           </section>
 

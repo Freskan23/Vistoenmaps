@@ -4,6 +4,7 @@ import { Phone, Clock, Star, AlertTriangle, CheckCircle2, MapPin, ChevronRight }
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
+import { textoHorario } from "@/lib/destacados";
 
 /**
  * Guia "lo que debes saber antes de llamar", por sector y ciudad.
@@ -215,7 +216,7 @@ export default function CostesPage() {
                   <p className="text-xs text-muted-foreground">
                     {n.valoracion_media ? `${coma(n.valoracion_media)} sobre 5` : "Sin valoraciones"}
                     {n.num_resenas ? ` · ${fmt.format(n.num_resenas)} opiniones` : ""}
-                    {n.horario ? ` · ${n.horario}` : ""}
+                    {textoHorario(n.horario) ? ` · ${textoHorario(n.horario).replace(/\n/g, ", ")}` : ""}
                   </p>
                 </div>
                 <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />

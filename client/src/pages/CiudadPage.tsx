@@ -11,6 +11,8 @@ import {
   getCategoria,
 } from "@/data";
 import { useNegociosCategoria, useAllBarrios, useAllCiudades } from "@/hooks/useSupabaseNegocios";
+import { esDestacado, listadoEnCiudad } from "@/lib/destacados";
+import NegocioCard from "@/components/NegocioCard";
 import CategoryIcon from "@/components/CategoryIcon";
 import Breadcrumb from "@/components/Breadcrumb";
 import Header from "@/components/Header";
@@ -42,6 +44,11 @@ export default function CiudadPage() {
   const ciu = allCiudades.find((c) => c.slug === ciudad);
 
   if (!cat || !ciu) return <NotFound />;
+
+  const destacadosCiudad = listadoEnCiudad(
+    allNegocios.filter((n) => n.categoria_slug === cat.slug),
+    ciu.slug,
+  ).filter(esDestacado);
 
   // Solo barrios con negocios de esta categoria: nada de tarjetas con
   // "0 profesionales", que quedan rarisimas.
@@ -186,6 +193,17 @@ export default function CiudadPage() {
           />
         </svg>
       </section>
+
+      {destacadosCiudad.length > 0 && (
+        <section className="container pt-8">
+          <h2 className="text-xl font-extrabold text-foreground mb-4">Recomendados</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {destacadosCiudad.map((negocio) => (
+              <NegocioCard key={negocio.slug} negocio={negocio} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Barrios Grid */}
       <section className="container py-10 md:py-14">
