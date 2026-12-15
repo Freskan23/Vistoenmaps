@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { useEffect } from 'react';
 import {
   LayoutDashboard,
+  Star,
   Store,
   Users,
   Bell,
@@ -35,6 +36,7 @@ const menuItems = [
     icon: Store,
     badge: true,
   },
+  {label: 'Reseñas', href: '/admin/opiniones', icon: Star},
   {
     label: 'Usuarios',
     href: '/admin/usuarios',

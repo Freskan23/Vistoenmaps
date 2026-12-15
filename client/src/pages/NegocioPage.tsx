@@ -48,6 +48,7 @@ import { Separator } from "@/components/ui/separator";
 import { getCategoria, ordenarNegocios } from "@/data";
 import { esDestacado, textoHorario } from "@/lib/destacados";
 import FichaAmpliada from "@/components/FichaAmpliada";
+import OpinionesVem from "@/components/OpinionesVem";
 import { directorios } from "@/data/directorios";
 import {
   useFindNegocio,
@@ -156,7 +157,7 @@ export default function NegocioPage() {
     {
       tabs.push({
         id: "resenas",
-        label: "Opiniones",
+        label: "Opiniones externas",
         icon: <Quote className="w-4 h-4" />,
       });
     }
@@ -482,6 +483,7 @@ export default function NegocioPage() {
                   {!heroPhoto && <span className="shrink-0 rounded-xl bg-indigo-50 p-3"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-indigo-700" /></span>}
                   <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 break-words">{neg.nombre}</h1>
                 </div>
+                <a href="#opiniones-vem" className="inline-flex items-center gap-2 rounded-lg bg-[#1B4965] px-3 py-2 text-sm font-bold text-white"><Star className="w-4 h-4"/> Escribir una reseña</a>
                 <button onClick={shareListing} className="inline-flex items-center gap-2 border border-slate-200 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-800"><ExternalLink className="w-4 h-4" /> Compartir ficha</button>
               </div>
               <p className="mt-1 text-lg sm:text-2xl font-bold tracking-tight text-slate-950">{bathSpecialist ? "Especialistas en reformas de baños" : specialty} en {ciu.nombre}</p>
@@ -588,6 +590,7 @@ export default function NegocioPage() {
                 {knownBenefits.map((benefit,i)=><div key={i} className="flex items-center gap-2 text-sm font-medium text-slate-800"><span className="rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold w-7 h-7 flex items-center justify-center shrink-0">{String(i+1).padStart(2,"0")}</span>{benefit}</div>)}
               </div>
             </section>}
+            <OpinionesVem key={`/${categoria}/${ciudad}/${barrio}/${negocioSlug}`} ruta={`/${categoria}/${ciudad}/${barrio}/${negocioSlug}`} nombre={neg.nombre} />
             <Tabs defaultValue="resenas" className="w-full mt-6">
               <TabsList className="bg-white border border-border/60 shadow-sm rounded-xl h-auto p-1.5 w-full flex flex-wrap justify-start gap-1">
                 {visibleTabs.map((tab) => (
@@ -603,7 +606,7 @@ export default function NegocioPage() {
               </TabsList>
               {/* ---- TAB: Resenas ---- */}
               <TabsContent value="resenas" className="mt-4 space-y-6">
-                {!neg.resenas_clientes?.length && !neg.resenas_empleados?.length && <div className="rounded-xl bg-indigo-50 border border-indigo-100 px-4 py-4 text-sm text-indigo-950"><strong>No hay opiniones detalladas publicadas en Visto en Maps.</strong>{neg.url_google_maps && <a href={neg.url_google_maps} target="_blank" rel="noopener noreferrer" className="block text-indigo-700 font-semibold mt-1">Consultar ficha en Google Maps →</a>}</div>}
+                {!neg.resenas_clientes?.length && !neg.resenas_empleados?.length && <div className="rounded-xl bg-indigo-50 border border-indigo-100 px-4 py-4 text-sm text-indigo-950"><strong>No hay opiniones externas detalladas en esta ficha.</strong>{neg.url_google_maps && <a href={neg.url_google_maps} target="_blank" rel="noopener noreferrer" className="block text-indigo-700 font-semibold mt-1">Consultar ficha en Google Maps →</a>}</div>}
                 {/* Client reviews */}
                 {neg.resenas_clientes && neg.resenas_clientes.length > 0 && (
                   <motion.div {...fadeIn}>
