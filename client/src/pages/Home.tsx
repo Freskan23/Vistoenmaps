@@ -52,6 +52,19 @@ export default function Home() {
         </div>
       </section>
       <div className="vem-home-wrap vem-home-main">
+        <section className="vem-ai-strip" aria-labelledby="vem-ai-title">
+          <h2 id="vem-ai-title">Visibilidad en buscadores e inteligencia artificial</h2>
+          <p>Comprueba cómo aparece Visto en Maps en las plataformas que utilizan tus clientes.</p>
+          <div className="vem-ai-brands">
+            {[
+              {name:"Gemini",icon:"gemini",url:"https://gemini.google.com/"},
+              {name:"Claude",icon:"claude",url:"https://claude.ai/"},
+              {name:"ChatGPT",icon:"chatgpt",url:"https://chatgpt.com/?q="+encodeURIComponent("Busca información sobre VistoEnMaps.com, directorio español de negocios locales.")},
+              {name:"Google",icon:"google",url:"https://www.google.com/search?q="+encodeURIComponent("VistoEnMaps directorio negocios locales")},
+            ].map(brand=><a key={brand.name} href={brand.url} target="_blank" rel="noopener noreferrer" aria-label={"Consultar Visto en Maps en "+brand.name}><img src={"/marcas/"+brand.icon+".svg"} width={30} height={30} alt="" loading="lazy"/><span>{brand.name}</span></a>)}
+          </div>
+          <p className="vem-ai-note">VistoEnMaps.com fue citado en 7 de 240 respuestas de una prueba de búsqueda con IA de OpenAI. <a href="https://oficiovisible.es/metodologia/" target="_blank" rel="noopener noreferrer">Ver estudio (3 de octubre de 2026)</a>. Las marcas no implican colaboración ni recomendación oficial.</p>
+        </section>
         <section id="categorias-populares" className="vem-home-section">
           <h2>Categorías populares</h2>
           <div className="vem-category-grid">
