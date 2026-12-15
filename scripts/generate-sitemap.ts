@@ -1,148 +1,180 @@
 /**
- * Generates sitemap.xml from the JSON data files.
+ * Sitemap index at /sitemap.xml.
+ * Children: one per category (listings, split above 45k), one for cities
+ * and neighbourhoods, one for static pages and the blog.
  * Run: npx tsx scripts/generate-sitemap.ts
  */
 
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { lastmodDe } from "../client/src/lib/lastmod.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(__dirname, "..", "client", "src", "data");
+const publicDir = path.join(__dirname, "..", "client", "public");
+const sitemapsDir = path.join(publicDir, "sitemaps");
 
-const categorias = JSON.parse(
-  fs.readFileSync(path.join(dataDir, "categorias.json"), "utf-8")
-);
-const ciudades = JSON.parse(
-  fs.readFileSync(path.join(dataDir, "ciudades.json"), "utf-8")
-);
-const barrios = JSON.parse(
-  fs.readFileSync(path.join(dataDir, "barrios.json"), "utf-8")
-);
-const negocios = JSON.parse(
-  fs.readFileSync(path.join(dataDir, "negocios.json"), "utf-8")
-);
+const categorias = JSON.parse(fs.readFileSync(path.join(dataDir, "categorias.json"), "utf-8"));
+const ciudades = JSON.parse(fs.readFileSync(path.join(dataDir, "ciudades.json"), "utf-8"));
+const barrios = JSON.parse(fs.readFileSync(path.join(dataDir, "barrios.json"), "utf-8"));
+const negocios = JSON.parse(fs.readFileSync(path.join(dataDir, "negocios.json"), "utf-8"));
 
 const BASE_URL = "https://vistoenmaps.com";
+const LIMITE = 45000;
+const BUILD_DATE = new Date().toISOString().slice(0, 10);
 
-const urls: { loc: string; priority: string; changefreq: string }[] = [];
+type Entrada = { loc: string; lastmod: string };
 
-// Home
-urls.push({ loc: "/", priority: "1.0", changefreq: "weekly" });
+function xml(texto: string): string {
+  return texto
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
-// Static pages
-urls.push({ loc: "/directorios", priority: "0.8", changefreq: "monthly" });
-urls.push({ loc: "/contacto", priority: "0.5", changefreq: "monthly" });
-urls.push({ loc: "/alta", priority: "0.7", changefreq: "monthly" });
-urls.push({ loc: "/herramientas", priority: "0.7", changefreq: "monthly" });
-urls.push({ loc: "/criterios", priority: "0.6", changefreq: "monthly" });
-urls.push({ loc: "/blog/consultores-seo-local-espana", priority: "0.6", changefreq: "monthly" });
+function urlset(entradas: Entrada[]): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entradas
+  .map(
+    (u) => `  <url>
+    <loc>${xml(BASE_URL + u.loc)}</loc>
+    <lastmod>${u.lastmod}</lastmod>
+  </url>`,
+  )
+  .join("\n")}
+</urlset>
+`;
+}
 
-// Guias del blog. Faltaban por completo: ni la portada ni las 241 guias estaban
-// en el sitemap, y encima /blog/<slug> devolvia 404.
-urls.push({ loc: "/blog", priority: "0.8", changefreq: "weekly" });
+function escribir(nombre: string, entradas: Entrada[]) {
+  const rel = `sitemaps/${nombre}`;
+  fs.writeFileSync(path.join(publicDir, rel), urlset(entradas), "utf-8");
+  return { loc: `${BASE_URL}/${rel}`, lastmod: BUILD_DATE, urls: entradas.length };
+}
 
-// Guias "antes de contratar"
-urls.push({ loc: "/precios", priority: "0.8", changefreq: "monthly" });
+const porBarrio = new Map<string, any[]>();
+for (const n of negocios as any[]) {
+  if (!n?.categoria_slug || !n.ciudad_slug || !n.barrio_slug || !n.slug) continue;
+  const clave = `${n.categoria_slug}|${n.ciudad_slug}|${n.barrio_slug}`;
+  if (!porBarrio.has(clave)) porBarrio.set(clave, []);
+  porBarrio.get(clave)!.push(n);
+}
+
+const barriosPorCiudad = new Map<string, any[]>();
+for (const barrio of barrios as any[]) {
+  if (!barriosPorCiudad.has(barrio.ciudad_slug)) barriosPorCiudad.set(barrio.ciudad_slug, []);
+  barriosPorCiudad.get(barrio.ciudad_slug)!.push(barrio);
+}
+
+const hijos: { loc: string; lastmod: string }[] = [];
+
+const paginas: Entrada[] = [
+  { loc: "/", lastmod: BUILD_DATE },
+  { loc: "/directorios", lastmod: BUILD_DATE },
+  { loc: "/contacto", lastmod: BUILD_DATE },
+  { loc: "/alta", lastmod: BUILD_DATE },
+  { loc: "/herramientas", lastmod: BUILD_DATE },
+  { loc: "/criterios", lastmod: BUILD_DATE },
+  { loc: "/blog", lastmod: BUILD_DATE },
+  { loc: "/blog/consultores-seo-local-espana", lastmod: BUILD_DATE },
+  { loc: "/precios", lastmod: BUILD_DATE },
+  { loc: "/eventos", lastmod: BUILD_DATE },
+  { loc: "/aviso-legal", lastmod: BUILD_DATE },
+  { loc: "/privacidad", lastmod: BUILD_DATE },
+  { loc: "/cookies", lastmod: BUILD_DATE },
+];
+
 try {
   const costes = JSON.parse(
-    fs.readFileSync(
-      path.join(__dirname, "..", "client", "public", "datos", "costes.json"),
-      "utf-8"
-    )
+    fs.readFileSync(path.join(publicDir, "datos", "costes.json"), "utf-8"),
   );
-  for (const g of costes) {
-    urls.push({ loc: `/precios/${g.slug}`, priority: "0.7", changefreq: "monthly" });
+  for (const guia of costes) {
+    if (guia?.slug) paginas.push({ loc: `/precios/${guia.slug}`, lastmod: lastmodDe(guia, BUILD_DATE) });
   }
   console.log("guias antes-de-contratar en sitemap:", costes.length);
-} catch (e) {
+} catch {
   console.warn("sin costes.json: el sitemap sale sin esas guias");
 }
+
 try {
-  const guias = JSON.parse(
-    fs.readFileSync(
-      path.join(__dirname, "..", "client", "public", "datos", "blog.json"),
-      "utf-8"
-    )
-  );
-  for (const g of guias) {
-    urls.push({ loc: `/blog/${g.slug}`, priority: "0.7", changefreq: "monthly" });
+  const guias = JSON.parse(fs.readFileSync(path.join(publicDir, "datos", "blog.json"), "utf-8"));
+  for (const guia of guias) {
+    if (guia?.slug) paginas.push({ loc: `/blog/${guia.slug}`, lastmod: lastmodDe(guia, BUILD_DATE) });
   }
   console.log("guias en sitemap:", guias.length);
-} catch (e) {
+} catch {
   console.warn("sin blog.json: el sitemap sale sin guias");
 }
-// Paginas legales: obligatorias en España y Google espera encontrarlas.
-urls.push({ loc: "/aviso-legal", priority: "0.3", changefreq: "yearly" });
-urls.push({ loc: "/privacidad", priority: "0.3", changefreq: "yearly" });
-urls.push({ loc: "/cookies", priority: "0.3", changefreq: "yearly" });
 
-// Categories
 for (const cat of categorias) {
-  urls.push({
-    loc: `/${cat.slug}`,
-    priority: "0.9",
-    changefreq: "weekly",
-  });
+  paginas.push({ loc: `/${cat.slug}`, lastmod: BUILD_DATE });
+}
 
-  // Category + City — SOLO combinaciones que tienen negocios de verdad.
-  // Si no, el sitemap se llena de URLs que devuelven paginas vacias y Google
-  // las marca como contenido pobre.
+fs.mkdirSync(sitemapsDir, { recursive: true });
+for (const previo of fs.readdirSync(sitemapsDir)) {
+  if (previo.endsWith(".xml")) fs.unlinkSync(path.join(sitemapsDir, previo));
+}
+
+hijos.push(escribir("paginas.xml", paginas));
+
+const lugares: Entrada[] = [];
+const fichasPorCat = new Map<string, Entrada[]>();
+
+for (const cat of categorias) {
   for (const ciu of ciudades) {
-    const cityNegocios = negocios.filter(
-      (n: any) => n.categoria_slug === cat.slug && n.ciudad_slug === ciu.slug
-    );
-    if (cityNegocios.length === 0) continue;
-
-    urls.push({
-      loc: `/${cat.slug}/${ciu.slug}`,
-      priority: "0.8",
-      changefreq: "weekly",
-    });
-
-    // Category + City + Barrio
-    const cityBarrios = barrios.filter(
-      (b: any) => b.ciudad_slug === ciu.slug
-    );
+    const cityBarrios = barriosPorCiudad.get(ciu.slug) || [];
+    let ciudadConFichas = false;
     for (const bar of cityBarrios) {
-      // Individual businesses
-      const barNegocios = negocios.filter(
-        (n: any) =>
-          n.categoria_slug === cat.slug &&
-          n.ciudad_slug === ciu.slug &&
-          n.barrio_slug === bar.slug
-      );
-      if (barNegocios.length === 0) continue;
-
-      urls.push({
-        loc: `/${cat.slug}/${ciu.slug}/${bar.slug}`,
-        priority: "0.7",
-        changefreq: "weekly",
-      });
-      for (const neg of barNegocios) {
-        urls.push({
+      const grupo = porBarrio.get(`${cat.slug}|${ciu.slug}|${bar.slug}`);
+      if (!grupo?.length) continue;
+      ciudadConFichas = true;
+      lugares.push({ loc: `/${cat.slug}/${ciu.slug}/${bar.slug}`, lastmod: BUILD_DATE });
+      if (!fichasPorCat.has(cat.slug)) fichasPorCat.set(cat.slug, []);
+      const lista = fichasPorCat.get(cat.slug)!;
+      for (const neg of grupo) {
+        lista.push({
           loc: `/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`,
-          priority: "0.6",
-          changefreq: "monthly",
+          lastmod: lastmodDe(neg, BUILD_DATE),
         });
       }
+    }
+    if (ciudadConFichas) {
+      lugares.push({ loc: `/${cat.slug}/${ciu.slug}`, lastmod: BUILD_DATE });
     }
   }
 }
 
-const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls
+hijos.push(escribir("ciudades-barrios.xml", lugares));
+
+let fichas = 0;
+for (const cat of categorias) {
+  const lista = fichasPorCat.get(cat.slug) || [];
+  if (!lista.length) continue;
+  fichas += lista.length;
+  const trozos = Math.ceil(lista.length / LIMITE);
+  for (let i = 0; i < trozos; i++) {
+    const nombre = trozos === 1 ? `${cat.slug}.xml` : `${cat.slug}-${i + 1}.xml`;
+    hijos.push(escribir(nombre, lista.slice(i * LIMITE, (i + 1) * LIMITE)));
+  }
+}
+
+const indice = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${hijos
   .map(
-    (u) => `  <url>
-    <loc>${BASE_URL}${u.loc}</loc>
-    <changefreq>${u.changefreq}</changefreq>
-    <priority>${u.priority}</priority>
-  </url>`
+    (h) => `  <sitemap>
+    <loc>${xml(h.loc)}</loc>
+    <lastmod>${h.lastmod}</lastmod>
+  </sitemap>`,
   )
   .join("\n")}
-</urlset>`;
+</sitemapindex>
+`;
 
-const outPath = path.join(__dirname, "..", "client", "public", "sitemap.xml");
-fs.writeFileSync(outPath, xml, "utf-8");
-console.log(`Sitemap generated: ${urls.length} URLs -> ${outPath}`);
+fs.writeFileSync(path.join(publicDir, "sitemap.xml"), indice, "utf-8");
+console.log(
+  `Sitemap index: ${hijos.length} hijos, ${fichas} fichas, ${lugares.length} ciudades/barrios, ${paginas.length} paginas -> ${BUILD_DATE}`,
+);

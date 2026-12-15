@@ -8,6 +8,7 @@ import EyeLogo from "@/components/EyeLogo";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import PlanDestacado from "@/components/PlanDestacado";
+import { atribucionDeEnvio } from "@/lib/atribucion";
 
 export default function ContactoPage() {
   const [formData, setFormData] = useState({
@@ -53,7 +54,7 @@ export default function ContactoPage() {
       const r = await fetch("/api/contacto", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, ...atribucionDeEnvio() }),
       });
       const datos = await r.json().catch(() => ({}));
 

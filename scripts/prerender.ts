@@ -300,6 +300,7 @@ const cuenta = (cat: string, ciu: string) => _porCatCiu.get(cat + "|" + ciu) || 
 const _gruposCiudad = new Map<string, any[]>();
 const _gruposBarrio = new Map<string, any[]>();
 const _destacadosPorCat = new Map<string, any[]>();
+const _ordenCiudad = new Map<string, any[]>();
 for (const n of negocios as any[]) {
   const kc = n.categoria_slug + "|" + n.ciudad_slug;
   if (!_gruposCiudad.has(kc)) _gruposCiudad.set(kc, []);
@@ -439,11 +440,24 @@ generatePage({
     <section><h2>¿Qué necesitas hoy?</h2>
     <ul>${categorias.map((c: any) => `<li><a href="/${c.slug}">${esc(c.nombre)}</a> — ${esc(c.descripcion)}</li>`).join("")}</ul>
     </section>
-    <section><h2>Ciudades</h2>
-    <ul>${ciudades.map((c: any) => {
-      const cnt = _porCiu.get(c.slug) || 0;
-      return `<li><a href="/cerrajeros/${c.slug}">${esc(c.nombre)}</a> (${cnt} negocios)</li>`;
-    }).join("")}</ul>
+    <section><h2>Ciudades principales</h2>
+    <ul>${[...ciudades]
+      .filter((c: any) => (_porCiu.get(c.slug) || 0) > 0)
+      .sort((a: any, b: any) => (_porCiu.get(b.slug) || 0) - (_porCiu.get(a.slug) || 0))
+      .slice(0, 24)
+      .map((c: any) => {
+        let mejor = "";
+        let cantidad = 0;
+        for (const cat of categorias as any[]) {
+          const n = cuenta(cat.slug, c.slug);
+          if (n > cantidad) {
+            cantidad = n;
+            mejor = cat.slug;
+          }
+        }
+        const href = mejor ? `/${mejor}/${c.slug}` : "/";
+        return `<li><a href="${href}">${esc(c.nombre)}</a> (${_porCiu.get(c.slug)} negocios)</li>`;
+      }).join("")}</ul>
     </section>
     </main>`,
 });
@@ -942,6 +956,13 @@ for (const cat of categorias) {
           const bCount = (_gruposBarrio.get(cat.slug + "|" + ciu.slug + "|" + b.slug) || []).length;
           return `<li><a href="/${cat.slug}/${ciu.slug}/${b.slug}">${esc(b.nombre)} (${bCount})</a></li>`;
         }).join("")}</ul>
+        ${(() => {
+          const otras = (categorias as any[]).filter((otra) => otra.slug !== cat.slug && cuenta(otra.slug, ciu.slug) > 0);
+          if (!otras.length) return "";
+          return `<h2>Otras categorías en ${esc(ciu.nombre)}</h2><ul>${otras
+            .map((otra) => `<li><a href="/${otra.slug}/${ciu.slug}">${esc(otra.nombre)} en ${esc(ciu.nombre)}</a></li>`)
+            .join("")}</ul>`;
+        })()}
         <h2>Todos los ${esc(cat.nombre.toLowerCase())} en ${esc(ciu.nombre)}</h2>
         ${cityNegocios.slice(0, 30).map(renderNegocioCard).join("")}
         ${cityNegocios.length > 30 ? `<section><h2>Mas ${esc(cat.nombre.toLowerCase())} en ${esc(ciu.nombre)}</h2><ul class="lista-enlaces">${cityNegocios.slice(30, 400).map((n: any) => `<li><a href="/${n.categoria_slug}/${n.ciudad_slug}/${n.barrio_slug}/${n.slug}">${esc(n.nombre)}</a></li>`).join("")}</ul></section>` : ""}
@@ -995,12 +1016,12 @@ for (const cat of categorias) {
             "@context": "https://schema.org",
             "@type": "LocalBusiness",
             name: neg.nombre,
-            address: { "@type": "PostalAddress", streetAddress: neg.direccion || undefined, addressLocality: ciu.nombre, addressCountry: "ES" },
-            telephone: neg.telefono || undefined,
-            geo: neg.coordenadas ? { "@type": "GeoCoordinates", latitude: neg.coordenadas.lat, longitude: neg.coordenadas.lng } : undefined,
-            aggregateRating: aggregateRating(neg.valoracion_media, neg.num_resenas),
-            openingHours: horarioTexto(neg.horario),
-            ...(neg.web ? { url: neg.web } : {}),
+            url: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`,
+            ...(neg.direccion ? { address: { "@type": "PostalAddress", streetAddress: neg.direccion, addressLocality: ciu.nombre, addressCountry: "ES" } } : {}),
+            ...(neg.telefono ? { telephone: neg.telefono } : {}),
+            ...(neg.coordenadas ? { geo: { "@type": "GeoCoordinates", latitude: neg.coordenadas.lat, longitude: neg.coordenadas.lng } } : {}),
+            ...(aggregateRating(neg.valoracion_media, neg.num_resenas) ? { aggregateRating: aggregateRating(neg.valoracion_media, neg.num_resenas) } : {}),
+            ...(horarioTexto(neg.horario) ? { openingHours: horarioTexto(neg.horario) } : {}),
           }, {
             // Sin esto Google pinta una ruta inventada bajo el titulo del resultado.
             "@context": "https://schema.org",
@@ -1033,6 +1054,14 @@ for (const cat of categorias) {
               ${neg.servicios_destacados?.length ? `<p>Servicios: ${neg.servicios_destacados.map(esc).join(", ")}</p>` : ""}
               ${neg.descripcion ? renderDescripcion(neg) : ""}
               ${neg.url_google_maps ? `<p><a href="${esc(neg.url_google_maps)}" rel="nofollow">Ver en Google Maps</a></p>` : ""}
+              <p><a href="/alta?reclamar=${encodeURIComponent(neg.slug)}&amp;categoria=${encodeURIComponent(neg.categoria_slug)}">¿Es tu negocio? Reclama o corrige esta ficha</a></p>
+              ${(() => {
+                const clave = cat.slug + "|" + ciu.slug;
+                if (!_ordenCiudad.has(clave)) _ordenCiudad.set(clave, ordenar(_gruposCiudad.get(clave) || []));
+                const cerca = (_ordenCiudad.get(clave) || []).filter((otro: any) => otro.slug !== neg.slug).slice(0, 6);
+                if (!cerca.length) return "";
+                return `<section><h2>Otros negocios cerca</h2><ul>${cerca.map((otro: any) => `<li><a href="/${otro.categoria_slug}/${otro.ciudad_slug}/${otro.barrio_slug}/${otro.slug}">${esc(otro.nombre)}</a></li>`).join("")}</ul></section>`;
+              })()}
             </article>
             </main>`,
         });

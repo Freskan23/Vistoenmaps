@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ArrowLeft, ArrowRight, CheckCircle2, MapPin, Search, Store } from "lucide-react";
 import Header from "@/components/Header";
@@ -21,6 +21,7 @@ import { filasAprobadas } from "@/hooks/useSupabaseNegocios";
 import {
   barrioOrCentro,
   buscarEnIndice,
+  fichaReclamable,
   parseGoogleMapsUrl,
   slugAlta,
   slugify,
@@ -62,6 +63,7 @@ export default function AltaPage() {
   const [password, setPassword] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [avisoEmail, setAvisoEmail] = useState(false);
+  const reclamacionAplicada = useRef(false);
 
   useEffect(() => {
     let vivo = true;
@@ -97,6 +99,15 @@ export default function AltaPage() {
       vivo = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (reclamacionAplicada.current || cargandoIndice) return;
+    const params = new URLSearchParams(window.location.search);
+    const fichaUrl = fichaReclamable(indice, params.get("reclamar"), params.get("categoria"));
+    if (!fichaUrl) return;
+    reclamacionAplicada.current = true;
+    abrirReclamacion(fichaUrl);
+  }, [cargandoIndice, indice]);
 
   const resultados = useMemo(
     () => buscarEnIndice(indice, qNombre, qCiudad, 12),

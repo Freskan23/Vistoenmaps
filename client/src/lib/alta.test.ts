@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   barrioOrCentro,
   buscarEnIndice,
+  fichaReclamable,
   fusionarNegocios,
   parseGoogleMapsUrl,
   verificacionDominio,
@@ -98,5 +99,11 @@ describe("buscarEnIndice", () => {
   it("filtra por nombre y por ciudad", () => {
     expect(buscarEnIndice(indice, "lumbre", "murcia").map((f) => f.s)).toEqual(["estudio-lumbre"]);
     expect(buscarEnIndice(indice, "lu", "")).toEqual([]);
+  });
+
+  it("preselecciona la ficha del enlace de reclamación", () => {
+    expect(fichaReclamable(indice, "estudio-lumbre", "fotografia")?.n).toBe("Estudio Lumbre");
+    expect(fichaReclamable(indice, "estudio-lumbre", "bares")).toBeNull();
+    expect(fichaReclamable(indice, "", "fotografia")).toBeNull();
   });
 });

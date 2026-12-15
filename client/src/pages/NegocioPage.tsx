@@ -389,7 +389,7 @@ export default function NegocioPage() {
       : undefined,
     aggregateRating: aggregateRating(neg.valoracion_media, neg.num_resenas),
     openingHours: textoHorario(neg.horario) || undefined,
-    url: neg.web || neg.url_google_maps,
+    url: `https://vistoenmaps.com/${neg.categoria_slug}/${neg.ciudad_slug}/${neg.barrio_slug}/${neg.slug}`,
     sameAs: sameAsUrls.length > 0 ? sameAsUrls : undefined,
     image: neg.fotos && neg.fotos.length > 0 ? neg.fotos[0] : undefined,
     email: neg.email || undefined,
@@ -954,6 +954,14 @@ export default function NegocioPage() {
             </Tabs>
 
             {/* Diagnostico honesto para el dueño del negocio */}
+            <p className="mt-6">
+              <a
+                href={`/alta?reclamar=${encodeURIComponent(neg.slug)}&categoria=${encodeURIComponent(neg.categoria_slug)}`}
+                className="text-sm font-semibold text-[#1B4965] underline"
+              >
+                ¿Es tu negocio? Reclama o corrige esta ficha
+              </a>
+            </p>
             <div className="mt-6">
               <EsTuNegocio
                 negocio={neg}
