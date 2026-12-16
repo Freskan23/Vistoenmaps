@@ -5,6 +5,7 @@ import { cargarCategoria, cargarCategorias, negociosEnMemoria } from '@/data/neg
 import resumen from '@/data/resumen.json';
 import type { Negocio, Barrio, Ciudad } from '@/data/types';
 import { fusionarNegocios } from '@/lib/alta';
+import { direccionPublica } from '@/lib/direccionPublica';
 
 /**
  * Publicación de altas aprobadas.
@@ -84,7 +85,7 @@ function mapFila(sn: Record<string, any>): Negocio {
     categoria_slug: sn.categoria_slug || '',
     ciudad_slug: sn.ciudad_slug || '',
     barrio_slug: sn.barrio_slug || 'centro',
-    direccion: sn.direccion || '',
+    direccion: direccionPublica(sn.direccion) || '',
     telefono: sn.telefono || '',
     horario: sn.horario || '',
     coordenadas: { lat: sn.lat || 0, lng: sn.lng || 0 },

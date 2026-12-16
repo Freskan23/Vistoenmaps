@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/context/AuthContext';
 import AdminLayout from '@/components/AdminLayout';
 import { toast } from 'sonner';
 import {
@@ -107,6 +108,8 @@ export default function AdminNegociosPage() {
     }
   };
 
+  const { session } = useAuth();
+
   const updateEstado = async (id: string, nuevoEstado: 'aprobado' | 'rechazado', kind?: string) => {
     setActionLoading(id);
     try {
@@ -124,6 +127,17 @@ export default function AdminNegociosPage() {
       setNegocios((prev) =>
         prev.map((n) => (n.id === id ? { ...n, estado: valor } : n))
       );
+
+      if (!esReclamacion && nuevoEstado === 'aprobado' && session?.access_token) {
+        void fetch('/api/aprobacion-email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({ id }),
+        }).catch(() => {});
+      }
 
       toast.success(
         esReclamacion

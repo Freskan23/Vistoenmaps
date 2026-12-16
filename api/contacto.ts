@@ -24,7 +24,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const DESTINO = "eduardo.laborda.triguero@gmail.com";
-const REMITENTE = "Visto en Maps <onboarding@resend.dev>";
+const REMITENTE = "Visto en Maps <hola@vistoenmaps.com>";
 
 const ORIGENES = [
   "https://vistoenmaps.com",
