@@ -379,7 +379,7 @@ export default function MiNegocioPage() {
     e.preventDefault();
 
     if (!user || loadError) return;
-    if (!form.nombre || !form.categoria_slug || !form.provincia || !form.ciudad) {
+    if (!form.nombre.trim() || (!published && (!form.categoria_slug || !form.provincia || !form.ciudad))) {
       toast.error('Nombre, categoria, provincia y ciudad son obligatorios');
       return;
     }

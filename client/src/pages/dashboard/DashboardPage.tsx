@@ -303,7 +303,7 @@ export default function DashboardPage() {
       </section>
 
       <div className="container py-6 md:py-8 flex-1 max-w-6xl">
-        <BusinessWorkspace />
+        <BusinessWorkspace key={user?.id} />
         <details className="mb-8 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
           <summary className="cursor-pointer font-extrabold text-lg text-[#102e45]">Informe SEO local · Directorios recomendados</summary>
           <p className="mt-2 mb-6 text-sm text-slate-600">Consulta las recomendaciones de presencia digital y registra tus avances.</p>
