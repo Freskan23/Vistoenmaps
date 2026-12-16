@@ -26,6 +26,7 @@ const LoginPage = lazy(() => import("./pages/auth/LoginPage"));
 const RegisterPage = lazy(() => import("./pages/auth/RegisterPage"));
 const DashboardPage = lazy(() => import("./pages/dashboard/DashboardPage"));
 const MiNegocioPage = lazy(() => import("./pages/dashboard/MiNegocioPage"));
+const AdminAutomatizacionesPage = lazy(() => import("./pages/admin/AdminAutomatizacionesPage"));
 const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage"));
 const AdminNegociosPage = lazy(() => import("./pages/admin/AdminNegociosPage"));
 const AdminOpinionesPage = lazy(() => import("./pages/admin/AdminOpinionesPage"));
@@ -62,6 +63,7 @@ function Router() {
       <Route path="/dashboard/mi-negocio" component={MiNegocioPage} />
       {/* Admin routes */}
       <Route path="/admin" component={AdminDashboardPage} />
+      <Route path="/admin/automatizaciones" component={AdminAutomatizacionesPage} />
       <Route path="/admin/negocios" component={AdminNegociosPage} />
       <Route path="/admin/opiniones" component={AdminOpinionesPage} />
       <Route path="/admin/patrocinios" component={AdminPatrociniosPage} />

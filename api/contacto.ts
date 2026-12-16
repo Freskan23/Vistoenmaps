@@ -1,3 +1,5 @@
+import {randomUUID} from "node:crypto";
+import {workerRpc,sendMail} from "../shared/vem-mail";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 
 /**
@@ -157,6 +159,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
+    if(tipo==='presupuesto'){
+      try{const regla=await workerRpc('vem_mail_regla_cliente');if(regla?.activo){const confirmacion=await sendMail({id:randomUUID(),tipo:'lead_cliente',email,datos:{nombre,ruta:'/contacto'},asunto:regla.asunto,mensaje:regla.mensaje,comercial:false});if(!confirmacion.ok)console.error('[contacto] confirmacion presupuesto HTTP',confirmacion.status);}}catch{console.error('[contacto] confirmacion presupuesto no disponible');}
+      return res.status(200).json({ok:true});
+    }
     // 2. Copia para quien escribe: saber que ha llegado da tranquilidad.
     //    Si esto falla no se avisa: el mensaje importante ya ha salido.
     enviar({

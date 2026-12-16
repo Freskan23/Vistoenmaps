@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { useEffect } from 'react';
 import {
   LayoutDashboard,
+  Mail,
   Star,
   Store,
   Users,
@@ -38,6 +39,7 @@ const menuItems = [
   },
   {label: 'Reseñas', href: '/admin/opiniones', icon: Star},
   {label: 'Publicidad', href: '/admin/patrocinios', icon: Store},
+  {label: 'Automatizaciones', href: '/admin/automatizaciones', icon: Mail},
   {
     label: 'Usuarios',
     href: '/admin/usuarios',

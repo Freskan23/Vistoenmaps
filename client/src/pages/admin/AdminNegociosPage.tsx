@@ -119,6 +119,8 @@ export default function AdminNegociosPage() {
   }
   async function reintentarCorreo(id:string){setActionLoading(id);try{await enviarAprobacion(id);}finally{setActionLoading(null)}}
   const updateEstado = async (id: string, nuevoEstado: 'aprobado' | 'rechazado', kind?: string) => {
+    const motivo=nuevoEstado==='rechazado'?window.prompt('Motivo del rechazo (se incluirá en el correo):',''):null;
+    if(nuevoEstado==='rechazado'&&motivo===null)return;
     setActionLoading(id);
     try {
       const esReclamacion = kind === 'reclamacion';
@@ -127,7 +129,7 @@ export default function AdminNegociosPage() {
         : nuevoEstado;
       const { data:actualizado,error } = await supabase
         .from(esReclamacion ? 'reclamaciones' : 'negocios')
-        .update({ estado: valor })
+        .update({ estado: valor,motivo_rechazo:nuevoEstado==='rechazado'?(motivo||'').trim().slice(0,500):null })
         .eq('id', id).select('id').single();
 
       if (error||!actualizado) throw error||new Error('No se confirmó la actualización');

@@ -908,7 +908,7 @@ count++;
 
 // Rutas de publicidad y territorios con HTML real para acceso directo.
 generatePage({route:"/publicidad",title:"Publicidad exclusiva por sector",description:"Contrata publicidad por comunidad autónoma desde 100 euros al año o patrocinio nacional por 1.100 euros al año.",canonical:BASE_URL+"/publicidad",schemaJson:[],ssrHtml:'<main><h1>Publicidad exclusiva por sector</h1>'+cajaDestacado()+'<p>Consulta las plazas de lanzamiento y solicita tu reserva.</p></main>'});count++;
-for(const ruta of ["/admin/patrocinios","/admin/opiniones","/admin","/admin/negocios","/admin/usuarios","/admin/notificaciones","/admin/configuracion","/login","/register","/dashboard","/dashboard/mi-negocio"]){
+for(const ruta of ["/admin/automatizaciones","/admin/patrocinios","/admin/opiniones","/admin","/admin/negocios","/admin/usuarios","/admin/notificaciones","/admin/configuracion","/login","/register","/dashboard","/dashboard/mi-negocio"]){
  generatePage({route:ruta,title:"Acceso privado | Visto en Maps",description:"Acceso a tu cuenta.",canonical:BASE_URL+ruta,robots:"noindex,nofollow",schemaJson:[],ssrHtml:'<main><h1>Acceso a tu cuenta</h1></main>'});count++;
 }
 const territorioSlug=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");

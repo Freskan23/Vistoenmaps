@@ -19,11 +19,11 @@ export function renderMail(job:MailJob,test=false){
  const name=String(job.datos.nombre||"tu negocio").slice(0,150),subject=(test?"[PRUEBA] ":"")+fill(job.asunto,job.datos).replace(/[\r\n]/g," ").slice(0,180),message=fill(job.mensaje,job.datos);
  const path=typeof job.datos.ruta==="string"&&/^\/(?!\/)[a-z0-9\-\/]*$/.test(job.datos.ruta)?job.datos.ruta:"/dashboard";
  const url=root+path,settings=root+"/dashboard#preferencias-correo",optout=job.comercial?optOutLink(job.datos.usuario):settings;
- const defaultApproval="Hemos aprobado tu solicitud de alta. Tu negocio ya forma parte de nuestro directorio de negocios locales de España.";
+ 
  const text=subject+"\n\n"+message+"\n\n"+url+"\n\nVisto en Maps\n"+(job.comercial?"Dar de baja comunicaciones comerciales: "+optout:"Ayuda: "+root+"/contacto");
  let html:string;
  if(job.tipo==="aprobacion"){
- html=PLANTILLA.replace("equipo de Tu negocio",()=> "equipo de "+esc(name)).replace(">Tu negocio<",()=>">"+esc(name)+"<").replace('href="https://vistoenmaps.com/"',()=> 'href="'+esc(url)+'"').replace(defaultApproval+" donde las personas pueden descubrir profesionales y contactar directamente con ellos.",()=>esc(message)).replace("<title>¡Ya formas parte de Visto en Maps!</title>",()=>"<title>"+esc(subject)+"</title>");
+ html=PLANTILLA.replace("equipo de Tu negocio",()=> "equipo de "+esc(name)).replace(">Tu negocio<",()=>">"+esc(name)+"<").replace('href="https://vistoenmaps.com/"',()=> 'href="'+esc(url)+'"').replace("Hemos aprobado tu solicitud de alta. Tu negocio ya forma parte de nuestro directorio de negocios locales de España, donde las personas pueden descubrir profesionales y contactar directamente con ellos.",()=>esc(message)).replace("<title>¡Ya formas parte de Visto en Maps!</title>",()=>"<title>"+esc(subject)+"</title>");
  if(test)html=html.replace("<body ",'<body ').replace("<tr><td align=\"center\" style=\"padding:19px",'<tr><td align="center" style="padding:19px');
  }else{
  const action=job.tipo==="publicidad_oferta"?"Ver opciones de publicidad":job.tipo==="lead_cliente"?"Contactar con el equipo":job.tipo.includes("anuncio")||job.tipo.includes("renovacion")?"Consultar publicidad":job.tipo==="nueva_resena"||job.tipo==="primeras_resenas"?"Ver mi ficha":"Acceder a mi panel";
