@@ -61,6 +61,7 @@ export default function AdminNegociosPage() {
   const [search, setSearch] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [emailEstados,setEmailEstados]=useState<Record<string,string>>({});
 
   useEffect(() => {
     loadNegocios();
@@ -100,6 +101,8 @@ export default function AdminNegociosPage() {
 
       if (error) throw error;
       setNegocios(data || []);
+      const {data:mailRows,error:mailError}=await supabase.from('emails_enviados').select('negocio_id,estado').eq('tipo','aprobacion');
+      if(!mailError)setEmailEstados(Object.fromEntries((mailRows||[]).map(r=>[r.negocio_id,r.estado])));
     } catch (err) {
       console.error('Error cargando negocios:', err);
       toast.error('Error cargando negocios');
@@ -110,6 +113,11 @@ export default function AdminNegociosPage() {
 
   const { session } = useAuth();
 
+  async function enviarAprobacion(id:string){
+    if(!session?.access_token){toast.error('Inicia sesión de nuevo para enviar el correo');return;}
+    try{const r=await fetch('/api/aprobacion-email',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({id})});const j=await r.json();if(j.estado)setEmailEstados(v=>({...v,[id]:j.estado}));if(r.ok&&j.estado==='enviado')toast.success('Correo de bienvenida aceptado por Resend');else toast.warning(j.error||'El correo sigue pendiente. Revisa el estado.');}catch{toast.warning('No se pudo confirmar el correo. Actualiza el listado antes de reintentar.');}
+  }
+  async function reintentarCorreo(id:string){setActionLoading(id);try{await enviarAprobacion(id);}finally{setActionLoading(null)}}
   const updateEstado = async (id: string, nuevoEstado: 'aprobado' | 'rechazado', kind?: string) => {
     setActionLoading(id);
     try {
@@ -117,26 +125,20 @@ export default function AdminNegociosPage() {
       const valor = esReclamacion
         ? (nuevoEstado === 'aprobado' ? 'aprobada' : 'rechazada')
         : nuevoEstado;
-      const { error } = await supabase
+      const { data:actualizado,error } = await supabase
         .from(esReclamacion ? 'reclamaciones' : 'negocios')
         .update({ estado: valor })
-        .eq('id', id);
+        .eq('id', id).select('id').single();
 
-      if (error) throw error;
+      if (error||!actualizado) throw error||new Error('No se confirmó la actualización');
 
       setNegocios((prev) =>
         prev.map((n) => (n.id === id ? { ...n, estado: valor } : n))
       );
 
-      if (!esReclamacion && nuevoEstado === 'aprobado' && session?.access_token) {
-        void fetch('/api/aprobacion-email', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${session.access_token}`,
-          },
-          body: JSON.stringify({ id }),
-        }).catch(() => {});
+      if (!esReclamacion && nuevoEstado === 'aprobado') {
+        setEmailEstados(v=>({...v,[id]:"pendiente"}));
+        await enviarAprobacion(id);
       }
 
       toast.success(
@@ -498,6 +500,7 @@ export default function AdminNegociosPage() {
                         </div>
                       </div>
 
+                      {neg.kind!=='reclamacion'&&neg.estado==='aprobado'&&<div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-3 flex flex-wrap items-center justify-between gap-3"><div><p className="flex items-center gap-2 text-sm font-bold text-white"><Mail size={16}/> Correo de bienvenida</p><p className="mt-1 text-xs text-white/60">{({enviado:'Aceptado por el proveedor de correo',pendiente:'Pendiente de envío',error:'Error de envío · puede reintentarse',enviando:'En proceso · comprueba el registro antes de reenviar',incierto:'Envío sin confirmar · comprobar en Resend',sin_email:'Sin dirección válida',historico:'Alta histórica · sin envío programado'} as Record<string,string>)[emailEstados[neg.id]||'historico']||'Estado no disponible'}</p></div>{['pendiente','error'].includes(emailEstados[neg.id])&&<button type="button" disabled={actionLoading===neg.id} onClick={()=>reintentarCorreo(neg.id)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 text-white text-sm font-semibold"><RefreshCw size={15}/> Reintentar envío</button>}</div>}
                       {/* Acciones mobile */}
                       {neg.estado === 'pendiente' && (
                         <div className="flex items-center gap-2 mt-4 pt-4 border-t border-white/[0.06] sm:hidden">

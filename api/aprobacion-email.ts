@@ -2,8 +2,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
 
 /**
- * Correo de alta aprobada. Apagado salvo APROBACION_EMAIL_ACTIVO=true.
- * Un fallo de envío no debe deshacer la aprobación: esta ruta se llama después.
+ * Correo de alta aprobada: cola persistente, envío autenticado y control de duplicados.
  */
 
 const REMITENTE = "Visto en Maps <hola@vistoenmaps.com>";
@@ -29,86 +28,47 @@ function htmlDe(nombre: string, url: string) {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido" });
-
-  const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  if (!token) return res.status(401).json({ error: "No autorizado" });
-
-  const usuario = createClient(SUPABASE_URL, SUPABASE_ANON, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data: sesion, error: errorSesion } = await usuario.auth.getUser(token);
-  if (errorSesion || !sesion.user) return res.status(401).json({ error: "No autorizado" });
-  const { data: perfil } = await usuario.from("profiles").select("rol").eq("id", sesion.user.id).single();
-  if (perfil?.rol !== "admin") return res.status(403).json({ error: "No autorizado" });
-
-  if (process.env.APROBACION_EMAIL_ACTIVO !== "true") {
-    return res.status(200).json({ ok: true, enviado: false });
-  }
-
-  const servicio = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!servicio || !process.env.RESEND_API_KEY) {
-    return res.status(200).json({ ok: true, enviado: false });
-  }
-
-  const id = String((req.body || {}).id || "");
-  if (!id) return res.status(400).json({ error: "Falta el negocio" });
-
-  const admin = createClient(SUPABASE_URL, servicio, { auth: { persistSession: false } });
-  try {
-    const { data: ya } = await admin
-      .from("emails_enviados")
-      .select("id")
-      .eq("negocio_id", id)
-      .eq("tipo", "aprobacion")
-      .maybeSingle();
-    if (ya) return res.status(200).json({ ok: true, enviado: false });
-
-    const { data: negocio } = await admin
-      .from("negocios")
-      .select("id,nombre,email,slug,categoria_slug,ciudad_slug,barrio_slug,estado")
-      .eq("id", id)
-      .maybeSingle();
-    if (!negocio || negocio.estado !== "aprobado" || !negocio.email) {
-      return res.status(200).json({ ok: true, enviado: false });
+  res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "POST") return res.status(405).json({error:"Método no permitido"});
+  const token=String(req.headers.authorization||"").replace(/^Bearer\s+/i,"");
+  if (!token) return res.status(401).json({error:"No autorizado"});
+  const admin=createClient(SUPABASE_URL,SUPABASE_ANON,{global:{headers:{Authorization:"Bearer "+token}},auth:{persistSession:false,autoRefreshToken:false}});
+  const {data:sesion,error:authError}=await admin.auth.getUser(token);
+  if(authError||!sesion.user)return res.status(401).json({error:"No autorizado"});
+  const {data:perfil}=await admin.from("profiles").select("rol").eq("id",sesion.user.id).single();
+  if(perfil?.rol!=="admin")return res.status(403).json({error:"No autorizado"});
+  const id=String(req.body?.id||"");
+  if(!/^[a-f0-9-]{36}$/i.test(id))return res.status(400).json({error:"Identificador no válido"});
+  const {data:job,error:jobError}=await admin.from("emails_enviados").select("id,estado,email").eq("negocio_id",id).eq("tipo","aprobacion").maybeSingle();
+  if(jobError)return res.status(503).json({error:"No se pudo consultar el registro"});
+  if(!job)return res.status(409).json({estado:"historico",error:"No hay un correo pendiente para esta aprobación histórica."});
+  if(job.estado==="enviado")return res.status(200).json({ok:true,estado:"enviado"});
+  if(["enviando","incierto"].includes(job.estado))return res.status(409).json({estado:job.estado,error:"Comprueba el envío en Resend antes de reenviar."});
+  if(job.estado==="sin_email")return res.status(422).json({estado:"sin_email",error:"La solicitud no tiene un correo válido."});
+  if(!process.env.RESEND_API_KEY)return res.status(503).json({estado:job.estado,error:"El servicio de correo no está configurado."});
+  const {data:negocio,error:negError}=await admin.from("negocios").select("id,nombre,email,slug,categoria_slug,ciudad_slug,barrio_slug,estado,activo").eq("id",id).maybeSingle();
+  if(negError||!negocio||negocio.estado!=="aprobado"||negocio.activo===false)return res.status(409).json({estado:job.estado,error:"La ficha no está publicada."});
+  if(!job.email||job.email!==negocio.email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(job.email))return res.status(409).json({estado:job.estado,error:"El correo ha cambiado o no es válido. Revisa la solicitud."});
+  const parts=[negocio.categoria_slug,negocio.ciudad_slug,negocio.barrio_slug||"centro",negocio.slug];
+  if(parts.some(v=>!v||!/^[a-z0-9-]+$/i.test(v)))return res.status(422).json({estado:job.estado,error:"La URL de la ficha necesita revisión."});
+  const url="https://vistoenmaps.com/"+parts.join("/");
+  const {data:claimed,error:claimError}=await admin.from("emails_enviados").update({estado:"enviando",error:null,intento_at:new Date().toISOString(),actualizado_at:new Date().toISOString()}).eq("id",job.id).in("estado",["pendiente","error"]).select("id").maybeSingle();
+  if(claimError||!claimed)return res.status(409).json({estado:"enviando",error:"Otro proceso está gestionando este correo."});
+  const guardar=async(estado:string,extra:Record<string,unknown>={})=>admin.from("emails_enviados").update({estado,actualizado_at:new Date().toISOString(),...extra}).eq("id",job.id).eq("estado","enviando").select("id").single();
+  try{
+    const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+process.env.RESEND_API_KEY,"Idempotency-Key":"vem-aprobacion/"+job.id},body:JSON.stringify({from:REMITENTE,to:[job.email],subject:"¡Ya formas parte de Visto en Maps!",html:htmlDe(negocio.nombre||"tu negocio",url),text:"¡Enhorabuena, "+negocio.nombre+"! Hemos aprobado tu solicitud de alta en Visto en Maps. Consulta tu ficha: "+url+"\nRevisa tus datos, comparte tu negocio e invita a tus clientes a dejar opiniones reales.\nAyuda: https://vistoenmaps.com/contacto\nEl equipo de Visto en Maps."}),signal:AbortSignal.timeout(12000)});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||!result.id){
+      const definitive=[400,401,403,404,422,429].includes(response.status);
+      const estado=definitive?"error":"incierto";
+      await guardar(estado,{error:"Resend HTTP "+response.status});
+      return res.status(502).json({estado,error:definitive?"El proveedor ha rechazado el correo. Puedes reintentarlo.":"No se ha podido confirmar el envío. Comprueba Resend antes de reenviar."});
     }
-
-    const barrio = negocio.barrio_slug || "centro";
-    const url = `https://vistoenmaps.com/${negocio.categoria_slug}/${negocio.ciudad_slug}/${barrio}/${negocio.slug}`;
-    const envio = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-      },
-      body: JSON.stringify({
-        from: REMITENTE,
-        to: [negocio.email],
-        subject: "¡Ya formas parte de Visto en Maps!",
-        html: htmlDe(negocio.nombre || "tu negocio", url),
-      }),
-    });
-    const cuerpo = await envio.json().catch(() => ({}));
-    if (!envio.ok) {
-      await admin.from("emails_enviados").insert({
-        negocio_id: id,
-        tipo: "aprobacion",
-        email: negocio.email,
-        estado: "error",
-        error: JSON.stringify(cuerpo).slice(0, 500),
-      });
-      return res.status(200).json({ ok: true, enviado: false });
-    }
-    await admin.from("emails_enviados").insert({
-      negocio_id: id,
-      tipo: "aprobacion",
-      email: negocio.email,
-      resend_id: cuerpo.id || null,
-      estado: "enviado",
-    });
-    return res.status(200).json({ ok: true, enviado: true });
-  } catch (error: any) {
-    return res.status(200).json({ ok: true, enviado: false, error: error?.message || "error" });
+    const saved=await guardar("enviado",{resend_id:String(result.id),error:null});
+    if(saved.error)return res.status(502).json({estado:"incierto",error:"Resend aceptó el correo, pero falta confirmar el registro. No lo reenvíes."});
+    return res.status(200).json({ok:true,estado:"enviado"});
+  }catch{
+    await guardar("incierto",{error:"No se pudo confirmar la respuesta de Resend"});
+    return res.status(502).json({estado:"incierto",error:"No se ha podido confirmar el envío. Revisa Resend antes de reenviar."});
   }
 }
