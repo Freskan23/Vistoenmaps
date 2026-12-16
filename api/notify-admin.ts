@@ -50,7 +50,7 @@ export default async function handler(req: any, res: any) {
         'Authorization': `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: 'Visto en Maps <onboarding@resend.dev>',
+        from: 'Visto en Maps <hola@vistoenmaps.com>',
         to: [ADMIN_EMAIL],
         subject: `Nuevo negocio registrado: ${nombre}`,
         html: `
