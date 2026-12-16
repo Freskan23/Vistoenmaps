@@ -14,7 +14,8 @@ export default function AdSlot({slot,format="horizontal",className=""}:{slot:str
  const libre=plazasLibres(filas,ctx.modalidad);
  const label=ctx.modalidad==="regional"?"Comunidad autónoma":"España";
  const card=format==="card";
- return <aside aria-label="Publicidad" className={"rounded-2xl overflow-hidden border "+(patrocinador?"border-slate-200 bg-white":"border-dashed border-orange-300 bg-gradient-to-br from-orange-50 to-white")+" "+className}>
+ useEffect(()=>{if(window.location.hash==="#publicidad-"+slot){const timer=window.setTimeout(()=>document.getElementById("publicidad-"+slot)?.scrollIntoView({block:"start"}),500);return()=>window.clearTimeout(timer)}},[slot,ruta]);
+ return <aside id={"publicidad-"+slot} aria-label="Publicidad" className={"scroll-mt-40 rounded-2xl overflow-hidden border "+(patrocinador?"border-slate-200 bg-white":"border-dashed border-orange-300 bg-gradient-to-br from-orange-50 to-white")+" "+className}>
  <div className={"p-4 sm:p-5 flex gap-3 "+(card?"flex-col":"flex-col sm:flex-row sm:items-center")}>
  <span className="shrink-0 rounded-xl bg-[#123b55] p-3 text-orange-300 self-start"><Megaphone className="w-5 h-5"/></span>
  <div className="flex-1 min-w-0"><p className="text-[10px] uppercase tracking-widest font-bold text-slate-500">Publicidad · {label}</p>
