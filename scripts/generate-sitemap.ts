@@ -78,6 +78,7 @@ const paginas: Entrada[] = [
   { loc: "/herramientas" },
   { loc: "/criterios" },
   { loc: "/blog" },
+  { loc: "/blog/mejores-estudios-tatuajes-a-coruna", lastmod: "2026-12-16" },
   { loc: "/blog/consultores-seo-local-espana" },
   { loc: "/precios" },
   { loc: "/eventos" },

@@ -41,6 +41,7 @@ const SuperCategoriaPage = lazy(() => import("./pages/SuperCategoriaPage"));
 const EventosPage = lazy(() => import("./pages/EventosPage"));
 const EventosCiudadPage = lazy(() => import("./pages/EventosCiudadPage"));
 const BlogPage = lazy(() => import("./pages/BlogPage"));
+const TatuajesCorunaPage = lazy(() => import("./pages/TatuajesCorunaPage"));
 const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
 const ConsultoresSeoLocalPage = lazy(() => import("./pages/ConsultoresSeoLocalPage"));
 import { UserLocationProvider } from "./context/UserLocationContext";
@@ -86,6 +87,7 @@ function Router() {
           que ir ANTES de /blog/:slug o el comodin la captura primero y
           renderiza BlogPostPage buscando un slug que no existe en los datos. */}
       <Route path="/blog/consultores-seo-local-espana" component={ConsultoresSeoLocalPage} />
+      <Route path="/blog/mejores-estudios-tatuajes-a-coruna" component={TatuajesCorunaPage} />
       <Route path="/blog/:slug" component={BlogPostPage} />
       <Route path="/herramientas" component={HerramientasPage} />
       {/* Guias "antes de contratar": /precios es la URL que la gente busca */}

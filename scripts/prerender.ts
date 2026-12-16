@@ -1,4 +1,5 @@
 import { metaDescripcion, tituloPagina, valoracionVisible } from "../client/src/lib/seo.ts";
+import { guiaTatuajesCoruna as gt, mapaEstudio } from "../client/src/data/guiaTatuajesCoruna.ts";
 import { comunidadDeCiudad } from "../client/src/lib/comunidades.ts";
 /**
  * Pre-rendering script for SEO.
@@ -518,6 +519,13 @@ generatePage({
 count++;
 
 
+generatePage({
+ route: "/blog/"+gt.slug, title: gt.title+" | Visto en Maps",description:gt.description,canonical:BASE_URL+"/blog/"+gt.slug,
+ schemaJson:[{"@context":"https://schema.org","@type":"Article",headline:gt.title,description:gt.description,datePublished:gt.date,dateModified:gt.date,author:{"@type":"Organization",name:"Visto en Maps"},publisher:{"@type":"Organization",name:"Visto en Maps"},mainEntityOfPage:BASE_URL+"/blog/"+gt.slug}],
+ ssrHtml: `<main><nav><a href="/">Inicio</a> › <a href="/blog">Guías</a></nav><h1>${esc(gt.title)}</h1><p>${esc(gt.intro)}</p><p>${esc(gt.criterio)}</p>${gt.studios.map((s,i)=>`<section><h2>${i+1}. ${esc(s.nombre)}${i===0?" · Estudio destacado":""}</h2><p>${s.rating.toFixed(1)} / 5 · ${s.opiniones} opiniones en Google Maps</p><p>${esc(s.direccion)}</p><p>${esc(s.texto)}</p>${s.web?`<a href="${esc(s.web)}" rel="sponsored noopener">Visitar La Tatuajería</a> · `:""}<a href="${esc(mapaEstudio(s))}">Ver en Google Maps</a></section>`).join("")}<h2>Cómo elegir un estudio de tatuajes en A Coruña</h2>${gt.consejos.map(c=>`<h3>${esc(c.titulo)}</h3><p>${esc(c.texto)}</p>`).join("")}<a href="https://www.aemps.gob.es/informa/campanas-institucionales/recomendaciones-de-la-aemps-sobre-tintas-de-tatuaje-y-de-maquillaje-permanente/">Recomendaciones de la AEMPS</a></main>`
+});
+count++;
+
 // Guia editorial: consultores de SEO local en Espana. Distinta de las 241
 // guias automaticas del blog: esta esta escrita a mano, con fuentes
 // verificadas por navegador real para cada cifra (24/09/2026).
@@ -759,6 +767,7 @@ generatePage({
   ],
   ssrHtml: `<main>
     <h1>Los mejores de cada ciudad</h1>
+    <p><a href="/blog/mejores-estudios-tatuajes-a-coruna">Los mejores estudios de tatuajes en A Coruña</a> — La Tatuajería, estudio destacado.</p>
     <p>${guias.length} guías ordenadas por las valoraciones publicadas en Google Maps, teniendo en cuenta cuánta gente ha opinado. <a href="/criterios">Cómo las ordenamos</a>.</p>
     ${ciudadesOrdenadas
       .map(

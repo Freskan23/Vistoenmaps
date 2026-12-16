@@ -120,7 +120,7 @@ export default function BlogPage() {
 
       {/* Guia editorial, distinta de las 241 automaticas de mas abajo:
           escrita a mano, con fuentes verificadas por navegador real. */}
-      <div className="container pt-6">
+      <div className="container pt-6"><Link href="/blog/mejores-estudios-tatuajes-a-coruna" className="block rounded-2xl border-2 border-orange-300 bg-[#102e45] text-white p-5 sm:p-6 mb-4 hover:shadow-md"><p className="text-xs font-bold uppercase tracking-wider text-orange-300">Nueva guía editorial · A Coruña</p><h2 className="text-xl font-extrabold mt-2">Los mejores estudios de tatuajes en A Coruña</h2><p className="mt-1 text-sm text-slate-200">La Tatuajería, estudio destacado. Seis opciones para comparar estilos, opiniones y ubicaciones.</p><span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-orange-300">Leer guía <ChevronRight className="w-4 h-4"/></span></Link>
         <Link
           href="/blog/consultores-seo-local-espana"
           className="flex items-center gap-4 rounded-2xl border border-border/60 bg-white p-4 hover:border-primary/40 hover:shadow-sm transition-all"
