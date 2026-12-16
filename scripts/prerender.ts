@@ -1,3 +1,4 @@
+import {incorporarFichasEditoriales,incorporarBarriosEditoriales,rutaLaTatuajeria} from "../client/src/data/fichasEditoriales.ts";
 import { metaDescripcion, tituloPagina, valoracionVisible } from "../client/src/lib/seo.ts";
 import { guiaTatuajesCoruna as gt, mapaEstudio } from "../client/src/data/guiaTatuajesCoruna.ts";
 import { comunidadDeCiudad } from "../client/src/lib/comunidades.ts";
@@ -36,12 +37,12 @@ const categorias = JSON.parse(
 const ciudades = JSON.parse(
   fs.readFileSync(path.join(dataDir, "ciudades.json"), "utf-8")
 );
-const barrios = JSON.parse(
+const barrios = incorporarBarriosEditoriales(JSON.parse(
   fs.readFileSync(path.join(dataDir, "barrios.json"), "utf-8")
-);
-const negocios = JSON.parse(
+));
+const negocios = incorporarFichasEditoriales(JSON.parse(
   fs.readFileSync(path.join(dataDir, "negocios.json"), "utf-8")
-);
+));
 
 const BASE_URL = "https://vistoenmaps.com";
 
@@ -522,7 +523,7 @@ count++;
 generatePage({
  route: "/blog/"+gt.slug, title: gt.title+" | Visto en Maps",description:gt.description,canonical:BASE_URL+"/blog/"+gt.slug,
  schemaJson:[{"@context":"https://schema.org","@type":"Article",headline:gt.title,description:gt.description,datePublished:gt.date,dateModified:gt.date,author:{"@type":"Organization",name:"Visto en Maps"},publisher:{"@type":"Organization",name:"Visto en Maps"},mainEntityOfPage:BASE_URL+"/blog/"+gt.slug}],
- ssrHtml: `<main><nav><a href="/">Inicio</a> › <a href="/blog">Guías</a></nav><h1>${esc(gt.title)}</h1><p>${esc(gt.intro)}</p><p>${esc(gt.criterio)}</p>${gt.studios.map((s,i)=>`<section><h2>${i+1}. ${esc(s.nombre)}${i===0?" · Estudio destacado":""}</h2><p>${s.rating.toFixed(1)} / 5 · ${s.opiniones} opiniones en Google Maps</p><p>${esc(s.direccion)}</p><p>${esc(s.texto)}</p>${s.web?`<a href="${esc(s.web)}" rel="sponsored noopener">Visitar La Tatuajería</a> · `:""}<a href="${esc(mapaEstudio(s))}">Ver en Google Maps</a></section>`).join("")}<h2>Cómo elegir un estudio de tatuajes en A Coruña</h2>${gt.consejos.map(c=>`<h3>${esc(c.titulo)}</h3><p>${esc(c.texto)}</p>`).join("")}<a href="https://www.aemps.gob.es/informa/campanas-institucionales/recomendaciones-de-la-aemps-sobre-tintas-de-tatuaje-y-de-maquillaje-permanente/">Recomendaciones de la AEMPS</a></main>`
+ ssrHtml: `<main><nav><a href="/">Inicio</a> › <a href="/blog">Guías</a></nav><h1>${esc(gt.title)}</h1><p>${esc(gt.intro)}</p><p>${esc(gt.criterio)}</p>${gt.studios.map((s,i)=>`<section><h2>${i+1}. ${esc(s.nombre)}${i===0?" · Estudio destacado":""}</h2><p>${s.rating.toFixed(1)} / 5 · ${s.opiniones} opiniones en Google Maps</p><p>${esc(s.direccion)}</p><p>${esc(s.texto)}</p>${i===0?`<a href="${rutaLaTatuajeria}">Ver ficha en Visto en Maps</a> · `:""}${s.web?`<a href="${esc(s.web)}" rel="sponsored noopener">Visitar La Tatuajería</a> · `:""}<a href="${esc(mapaEstudio(s))}">Ver en Google Maps</a></section>`).join("")}<h2>Cómo elegir un estudio de tatuajes en A Coruña</h2>${gt.consejos.map(c=>`<h3>${esc(c.titulo)}</h3><p>${esc(c.texto)}</p>`).join("")}<a href="https://www.aemps.gob.es/informa/campanas-institucionales/recomendaciones-de-la-aemps-sobre-tintas-de-tatuaje-y-de-maquillaje-permanente/">Recomendaciones de la AEMPS</a></main>`
 });
 count++;
 

@@ -1,3 +1,4 @@
+import {incorporarFichasEditoriales,incorporarBarriosEditoriales,rutaLaTatuajeria} from "../client/src/data/fichasEditoriales.ts";
 /**
  * Sitemap index at /sitemap.xml.
  * Children: one per category (listings, split above 45k), one for cities
@@ -17,8 +18,8 @@ const sitemapsDir = path.join(publicDir, "sitemaps");
 
 const categorias = JSON.parse(fs.readFileSync(path.join(dataDir, "categorias.json"), "utf-8"));
 const ciudades = JSON.parse(fs.readFileSync(path.join(dataDir, "ciudades.json"), "utf-8"));
-const barrios = JSON.parse(fs.readFileSync(path.join(dataDir, "barrios.json"), "utf-8"));
-const negocios = JSON.parse(fs.readFileSync(path.join(dataDir, "negocios.json"), "utf-8"));
+const barrios = incorporarBarriosEditoriales(JSON.parse(fs.readFileSync(path.join(dataDir, "barrios.json"), "utf-8")));
+const negocios = incorporarFichasEditoriales(JSON.parse(fs.readFileSync(path.join(dataDir, "negocios.json"), "utf-8")));
 
 const BASE_URL = "https://vistoenmaps.com";
 const LIMITE = 45000;

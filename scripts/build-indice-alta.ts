@@ -3,6 +3,7 @@
  * Nombre, slug, categoría, ciudad y barrio. Sin teléfonos ni textos largos.
  * Se regenera en el build a partir de /datos/*.json.
  */
+import {incorporarFichasEditoriales} from "../client/src/data/fichasEditoriales.ts";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -10,6 +11,10 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const datosDir = path.join(__dirname, "..", "client", "public", "datos");
 const salida = path.join(datosDir, "indice-alta.json");
+
+// Incorporar las altas editoriales antes de generar el índice y copiar los datos a dist.
+const archivoTatuajes=path.join(datosDir,"tatuajes.json");
+fs.writeFileSync(archivoTatuajes,JSON.stringify(incorporarFichasEditoriales(JSON.parse(fs.readFileSync(archivoTatuajes,"utf-8")))));
 
 const SALTAR = new Set(["blog.json", "costes.json", "indice-alta.json"]);
 
