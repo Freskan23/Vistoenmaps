@@ -113,6 +113,10 @@ export default function MiNegocioPage() {
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [existingId, setExistingId] = useState<string | null>(null);
+  const requestedId=new URLSearchParams(window.location.search).get('id');
+  const [loadError,setLoadError]=useState(false);
+  const [published,setPublished]=useState(false);
+  const [originalRoute,setOriginalRoute]=useState<{slug:string;categoria_slug:string;ciudad_slug:string;barrio_slug:string;provincia:string;comunidad:string;ciudad_nombre:string;barrio_nombre:string;url_google_maps:string}|null>(null);
 
   // Inputs temporales para tags
   const [valorAnadidoInput, setValorAnadidoInput] = useState('');
@@ -129,15 +133,17 @@ export default function MiNegocioPage() {
     if (!user || !isAuthenticated) return;
 
     const loadNegocio = async () => {
-      const { data, error } = await supabase
-        .from('negocios')
-        .select('*')
-        .eq('user_id', user.id)
-        .limit(1)
-        .single();
+      setLoadError(false);setLoading(true);setExistingId(null);setPublished(false);setOriginalRoute(null);
+      if(requestedId&&!/^[0-9a-f-]{36}$/i.test(requestedId)){setLoadError(true);setLoading(false);return;}
+      let query=supabase.from('negocios').select('*').eq('user_id',user.id).eq('tipo','alta');
+      if(requestedId)query=query.eq('id',requestedId);
+      const {data,error}=await query.order('created_at',{ascending:false}).limit(1).maybeSingle();
+      if(error||(requestedId&&!data)){setLoadError(true);setLoading(false);return;}
 
       if (data && !error) {
         setExistingId(data.id);
+        setPublished(data.estado==='aprobado');
+        setOriginalRoute({slug:data.slug,categoria_slug:data.categoria_slug,ciudad_slug:data.ciudad_slug,barrio_slug:data.barrio_slug||'centro',provincia:data.provincia||'',comunidad:data.comunidad||'',ciudad_nombre:data.ciudad_nombre||data.ciudad_slug,barrio_nombre:data.barrio_nombre||data.barrio_slug||'centro',url_google_maps:data.url_google_maps||''});
         // Inferir comunidad desde provincia
         const prov = PROVINCIAS.find(p => p.slug === data.provincia);
         setForm({
@@ -181,7 +187,7 @@ export default function MiNegocioPage() {
     };
 
     loadNegocio();
-  }, [user, isAuthenticated]);
+  }, [user?.id, isAuthenticated, requestedId]);
 
   const updateField = (field: keyof NegocioForm, value: string) => {
     setForm(prev => {
@@ -372,7 +378,7 @@ export default function MiNegocioPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!user) return;
+    if (!user || loadError) return;
     if (!form.nombre || !form.categoria_slug || !form.provincia || !form.ciudad) {
       toast.error('Nombre, categoria, provincia y ciudad son obligatorios');
       return;
@@ -432,9 +438,9 @@ export default function MiNegocioPage() {
     if (existingId) {
       const result = await supabase
         .from('negocios')
-        .update(negocioData)
-        .eq('id', existingId);
-      error = result.error;
+        .update(published&&originalRoute?{...negocioData,...originalRoute}:negocioData)
+        .eq('id', existingId).eq('user_id',user.id).select('id').single();
+      error = result.error||(!result.data?{message:'No se ha podido confirmar la actualización.'}:null);
     } else {
       const result = await supabase
         .from('negocios')
@@ -482,7 +488,7 @@ export default function MiNegocioPage() {
     setLocation('/dashboard');
   };
 
-  if (authLoading || loading) {
+  if (authLoading || (isAuthenticated&&loading)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -495,6 +501,7 @@ export default function MiNegocioPage() {
     return null;
   }
 
+  if(loadError)return <div className="min-h-screen bg-slate-50"><Header/><div className="container py-12 max-w-xl"><h1 className="text-xl font-bold">No se ha podido abrir esta ficha</h1><p className="mt-2 text-sm text-slate-600">Comprueba que está vinculada a tu cuenta. No se ha modificado ningún dato.</p><Link href="/dashboard" className="inline-flex mt-4 font-bold underline">Volver a mis negocios</Link></div></div>;
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-secondary/10 flex flex-col">
       <Header />
@@ -523,6 +530,7 @@ export default function MiNegocioPage() {
           </div>
         </div>
 
+        {published&&<div className="mb-5 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950">Tu ficha está publicada. Puedes actualizar contenido, servicios, horario y contacto. Para cambiar categoría, ciudad, barrio o enlace de Google Maps, <Link href="/contacto" className="font-bold underline">contacta con el equipo</Link>. Conservamos la URL de tu ficha.</div>}
         <form onSubmit={handleSubmit}>
           {/* Datos basicos */}
           <Card className="mb-6">
@@ -567,7 +575,7 @@ export default function MiNegocioPage() {
                   <Tag className="w-4 h-4 text-muted-foreground" />
                   Categoria *
                 </Label>
-                <Select value={form.categoria_slug} onValueChange={(v) => updateField('categoria_slug', v)}>
+                <Select disabled={published} value={form.categoria_slug} onValueChange={(v) => updateField('categoria_slug', v)}>
                   <SelectTrigger>
                     <SelectValue placeholder="Selecciona categoria" />
                   </SelectTrigger>
@@ -597,7 +605,7 @@ export default function MiNegocioPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Comunidad Autonoma *</Label>
-                  <Select value={form.comunidad} onValueChange={(v) => updateField('comunidad', v)}>
+                  <Select disabled={published} value={form.comunidad} onValueChange={(v) => updateField('comunidad', v)}>
                     <SelectTrigger>
                       <SelectValue placeholder="Selecciona comunidad" />
                     </SelectTrigger>
@@ -636,7 +644,7 @@ export default function MiNegocioPage() {
                 <div className="space-y-2">
                   <Label htmlFor="ciudad">Ciudad / Municipio *</Label>
                   <Input
-                    id="ciudad"
+                    disabled={published} id="ciudad"
                     placeholder="Ej: Alcobendas, Getafe, Madrid..."
                     value={form.ciudad}
                     onChange={(e) => updateField('ciudad', e.target.value)}
@@ -651,7 +659,7 @@ export default function MiNegocioPage() {
                 <div className="space-y-2">
                   <Label htmlFor="barrio">Barrio / Zona</Label>
                   <Input
-                    id="barrio"
+                    disabled={published} id="barrio"
                     placeholder="Ej: Chamberi, Centro, Casco Antiguo..."
                     value={form.barrio}
                     onChange={(e) => updateField('barrio', e.target.value)}
@@ -753,7 +761,7 @@ export default function MiNegocioPage() {
                   Enlace de Google Maps
                 </Label>
                 <Input
-                  id="google_maps"
+                  disabled={published} id="google_maps"
                   type="url"
                   placeholder="https://maps.google.com/..."
                   value={form.url_google_maps}

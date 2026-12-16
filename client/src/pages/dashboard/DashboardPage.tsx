@@ -13,6 +13,7 @@ import {
   Circle, Clock, XCircle
 } from 'lucide-react';
 import Header from '@/components/Header';
+import BusinessWorkspace from '@/components/BusinessWorkspace';
 import PlanDestacado from '@/components/PlanDestacado';
 import { getRecomendaciones, getResumenRecomendaciones, type Recomendacion } from '@/lib/recomendaciones';
 import { categorias, ciudades } from '@/data';
@@ -179,7 +180,7 @@ export default function DashboardPage() {
     const data = await getDirectoriosSeguimiento();
     setSeguimiento(data);
     setLoadingSeg(false);
-  }, [isAuthenticated, getDirectoriosSeguimiento]);
+  }, [isAuthenticated, user?.id]);
 
   useEffect(() => {
     if (isAuthenticated && !authLoading) {
@@ -263,7 +264,7 @@ export default function DashboardPage() {
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles className="w-5 h-5 text-accent" />
-                <h1 className="text-2xl md:text-3xl font-bold text-white">Tu informe SEO Local</h1>
+                <h1 className="text-2xl md:text-3xl font-bold text-white">Mi negocio · Visto en Maps</h1>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-sm text-white/50">
                 <span className="flex items-center gap-1">
@@ -283,9 +284,9 @@ export default function DashboardPage() {
               </div>
             </div>
             <div className="flex gap-2 self-start">
-              <Link href="/dashboard/mi-negocio">
+              <Link href="/alta">
                 <Button variant="default" className="gap-2 bg-accent hover:bg-accent/90 text-white">
-                  <Building2 className="w-4 h-4" /> Mi negocio
+                  <Building2 className="w-4 h-4" /> Añadir negocio
                 </Button>
               </Link>
               <Button variant="outline" onClick={logout} className="gap-2 border-white/20 text-white/70 hover:bg-white/10 hover:text-white">
@@ -302,20 +303,10 @@ export default function DashboardPage() {
       </section>
 
       <div className="container py-6 md:py-8 flex-1 max-w-6xl">
-        {solicitud && (
-          <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-            {solicitud}{" "}
-            <Link href="/dashboard/mi-negocio" className="font-semibold underline">Completar la ficha</Link>
-          </div>
-        )}
-        <div className="mb-6">
-          <PlanDestacado />
-          <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-5">
-            <h2 className="font-bold text-slate-900">Consigue nuevos clientes</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Estamos preparando la captación de solicitudes de presupuesto por sector y zona. Solicita información sobre el piloto y las opciones de patrocinio.</p>
-            <Link href="/contacto" className="mt-3 inline-flex rounded-lg bg-[#1B4965] px-4 py-2 text-sm font-semibold text-white">Contactar con el equipo</Link>
-          </div>
-        </div>
+        <BusinessWorkspace />
+        <details className="mb-8 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+          <summary className="cursor-pointer font-extrabold text-lg text-[#102e45]">Informe SEO local · Directorios recomendados</summary>
+          <p className="mt-2 mb-6 text-sm text-slate-600">Consulta las recomendaciones de presencia digital y registra tus avances.</p>
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-8">
           <Card className="bg-white border-primary/20 shadow-sm">
@@ -359,7 +350,7 @@ export default function DashboardPage() {
             <Progress value={progressValue} className="h-2 mb-3" />
             <p className="text-sm text-muted-foreground">
               {completados === 0
-                ? <>Registrarte en estos directorios mejorara tu posicionamiento en Google Maps. Empieza por los de <strong>prioridad critica</strong>.</>
+                ? <>Mantener datos coherentes en directorios relevantes puede ayudar a tu presencia digital. Empieza por los de <strong>prioridad critica</strong>.</>
                 : completados < resumen.total
                 ? <>Buen progreso! Te faltan {resumen.total - completados} directorios. Sigue asi.</>
                 : <>Felicidades! Estas registrado en todos los directorios recomendados.</>
@@ -461,6 +452,7 @@ export default function DashboardPage() {
           </section>
         )}
 
+        </details>
         {/* CTA */}
         <div className="relative bg-gradient-to-br from-[#0a1628] via-[#0f2035] to-[#142d45] rounded-2xl p-8 overflow-hidden">
           <div className="absolute inset-0 overflow-hidden">
