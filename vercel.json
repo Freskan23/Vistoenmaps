@@ -19,6 +19,12 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "www.vistoenmaps.com" }],
+      "destination": "https://vistoenmaps.com/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "www.vistoenmaps.com" }],
       "destination": "https://vistoenmaps.com/:path*",
