@@ -63,7 +63,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   useEffect(() => {
     if (!loading && (!user || !isAdmin)) {
-      setLocation('/dashboard');
+      setLocation(user ? '/dashboard' : '/login');
     }
   }, [user, isAdmin, loading, setLocation]);
 

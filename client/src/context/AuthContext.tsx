@@ -28,6 +28,8 @@ interface AuthContextType {
   user: UserProfile | null;
   session: Session | null;
   loading: boolean;
+  passwordRecovery: boolean;
+  finishPasswordRecovery: () => void;
   login: (email: string, password: string) => Promise<{ error: string | null }>;
   register: (email: string, password: string, metadata?: Record<string, string>) => Promise<{ error: string | null }>;
   logout: () => Promise<void>;
@@ -67,53 +69,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [authReady,setAuthReady] = useState(false);
+  const [passwordRecovery,setPasswordRecovery] = useState(false);
   const [_, setLocation] = useLocation();
 
-  // Load profile from DB when session changes
-  const loadProfile = async (s: Session | null) => {
-    if (!s?.user) {
-      setUser(null);
-      return;
-    }
-
-    const profile = await fetchProfile(s.user.id);
-
-    if (profile) {
-      setUser(profile);
-    } else {
-      // Fallback to user_metadata if profile not yet created (race condition)
-      const meta = s.user.user_metadata || {};
-      setUser({
-        id: s.user.id,
-        email: s.user.email || '',
-        role: 'business',
-        nombre_negocio: meta.nombre_negocio,
-        categoria_negocio: meta.categoria_negocio,
-        ciudad: meta.ciudad,
-      });
-    }
-  };
-
+  // Auth events must return immediately; profile queries run outside the auth lock.
   useEffect(() => {
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      loadProfile(session).then(() => setLoading(false));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if(event==="PASSWORD_RECOVERY") setPasswordRecovery(true);
+      if(event==="SIGNED_OUT") setPasswordRecovery(false);
+      setSession(nextSession);
+      setAuthReady(true);
     });
-
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      loadProfile(session).then(() => setLoading(false));
-    });
-
     return () => subscription.unsubscribe();
   }, []);
-
+  const sessionUserId=session?.user.id;
+  useEffect(() => {
+    if(!authReady)return;
+    let live=true;
+    if(!sessionUserId){setUser(null);setLoading(false);return;}
+    setLoading(true);
+    const s=session;
+    void (async()=>{
+      try{
+        const profile=await fetchProfile(sessionUserId);
+        if(!live)return;
+        if(profile)setUser(profile);
+        else if(s?.user){
+          const meta=s.user.user_metadata||{};
+          setUser({id:s.user.id,email:s.user.email||"",role:"business",nombre_negocio:meta.nombre_negocio,categoria_negocio:meta.categoria_negocio,ciudad:meta.ciudad});
+        }
+      }catch{if(live)setUser(null);}
+      finally{if(live)setLoading(false);}
+    })();
+    return()=>{live=false};
+  },[authReady,sessionUserId]);
+  useEffect(()=>{if(passwordRecovery)setLocation("/login?recuperar=1");},[passwordRecovery,setLocation]);
+  const finishPasswordRecovery=()=>setPasswordRecovery(false);
   const login = async (email: string, password: string): Promise<{ error: string | null }> => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { error: error.message };
-    setLocation('/dashboard');
+    const { error } = await supabase.auth.signInWithPassword({ email:email.trim().toLowerCase(), password });
+    if (error) return { error: error.code==="invalid_credentials"?"Correo o contraseña incorrectos. Puedes recuperar tu contraseña por email.":error.message };
     return { error: null };
   };
 
@@ -218,7 +213,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         session,
-        loading,
+        loading: loading || (!!session && user?.id!==session.user.id),
+        passwordRecovery,
+        finishPasswordRecovery,
         login,
         register,
         logout,
@@ -226,7 +223,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         getDirectoriosSeguimiento,
         marcarDirectorio,
         isAuthenticated: !!session,
-        isAdmin: user?.role === 'admin',
+        isAdmin: !!session && user?.id===session.user.id && user?.role === 'admin',
       }}
     >
       {children}
