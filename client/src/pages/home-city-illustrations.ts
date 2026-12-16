@@ -1,2 +1,59 @@
-// Miniaturas ilustrativas recortadas del mockup aprobado. Nombres accesibles en HTML.
-export const citySprite = "data:image/webp;base64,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";
+// Fotografías reales de Wikimedia Commons, con autor y licencia. Recorte visual mediante object-fit.
+export const cityPhotos: Record<string,{src:string;source:string;author:string;license:string;licenseUrl:string}> = {
+  "madrid": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Palacio_Real_de_Madrid_Julio_2016_%28cropped%29.jpg/960px-Palacio_Real_de_Madrid_Julio_2016_%28cropped%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Palacio_Real_de_Madrid_Julio_2016_%28cropped%29.jpg",
+    "author": "Tim Adams",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "barcelona": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Sagrada_Fam%C3%ADlia%2C_Barcelona.jpg/960px-Sagrada_Fam%C3%ADlia%2C_Barcelona.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sagrada_Fam%C3%ADlia%2C_Barcelona.jpg",
+    "author": "Julian Lupyan",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "valencia": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/El_Hemisf%C3%A9rico%2C_Ciudad_de_las_Artes_y_las_Ciencias%2C_Valencia%2C_Espa%C3%B1a%2C_2014-06-29%2C_DD_71.JPG/960px-El_Hemisf%C3%A9rico%2C_Ciudad_de_las_Artes_y_las_Ciencias%2C_Valencia%2C_Espa%C3%B1a%2C_2014-06-29%2C_DD_71.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:El_Hemisf%C3%A9rico%2C_Ciudad_de_las_Artes_y_las_Ciencias%2C_Valencia%2C_Espa%C3%B1a%2C_2014-06-29%2C_DD_71.JPG",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "malaga": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Alcazaba_de_M%C3%A1laga_overview.jpg/960px-Alcazaba_de_M%C3%A1laga_overview.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Alcazaba_de_M%C3%A1laga_overview.jpg",
+    "author": "Fernando",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "sevilla": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Plaza_de_Espa%C3%B1a_%28Sevilla%29_-_01.jpg/960px-Plaza_de_Espa%C3%B1a_%28Sevilla%29_-_01.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Plaza_de_Espa%C3%B1a_%28Sevilla%29_-_01.jpg",
+    "author": "Carlos Delgado",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "zaragoza": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Zaragoza_-_Bas%C3%ADlica_del_Pilar_y_r%C3%ADo_Ebro.jpg/960px-Zaragoza_-_Bas%C3%ADlica_del_Pilar_y_r%C3%ADo_Ebro.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Zaragoza_-_Bas%C3%ADlica_del_Pilar_y_r%C3%ADo_Ebro.jpg",
+    "author": "Turol Jones, un artista de cojones from Villanueva del Cascajal, República Independiente de Mi Casa",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  "alicante": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Playa_del_Postiguet_2.jpg/960px-Playa_del_Postiguet_2.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Playa_del_Postiguet_2.jpg",
+    "author": "kallerna",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "granada": {
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Granada_-_View_from_Mirador_de_San_Nicol%C3%A1s_-_02.jpg/960px-Granada_-_View_from_Mirador_de_San_Nicol%C3%A1s_-_02.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Granada_-_View_from_Mirador_de_San_Nicol%C3%A1s_-_02.jpg",
+    "author": "Diego Delso",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  }
+};

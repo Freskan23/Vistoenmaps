@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { MapPin, ArrowRight, CheckCircle2, Clock, Shield, Star, Eye, Calendar, Newspaper, Store, Layers, Home as House, Wrench, KeyRound, Building2, Sparkles, PaintRoller, UtensilsCrossed, Phone, Users } from "lucide-react";
 import "./home-mockup.css";
-import { citySprite } from "./home-city-illustrations";
+import { cityPhotos } from "./home-city-illustrations";
 import { superCategorias } from "@/data/superCategorias";
 import { categorias } from "@/data";
 import resumen from "@/data/resumen.json";
@@ -91,12 +91,13 @@ export default function Home() {
         <section className="vem-home-section">
           <h2>Ciudades destacadas</h2>
           <div className="vem-city-grid">
-            {["madrid","barcelona","valencia","malaga","sevilla","zaragoza","alicante","granada"].map((slug,i)=>{
+            {["madrid","barcelona","valencia","malaga","sevilla","zaragoza","alicante","granada"].map((slug)=>{
               const city=portada.ciudades.find(c=>c.slug===slug);
               if(!city)return null;
-              return <Link key={slug} href={`/${portada.sectores[0].slug}/${slug}`} className="vem-city-tile" style={{backgroundImage:`url(${citySprite})`,backgroundPosition:`${(i%4)*100/3}% ${i<4?0:100}%`}}><span>{city.nombre}</span></Link>;
+              return <Link key={slug} href={`/${portada.sectores[0].slug}/${slug}`} className="vem-city-tile" ><img src={cityPhotos[slug].src} alt="" loading="lazy" decoding="async" width={960} height={540} className="vem-city-photo" onError={e=>{e.currentTarget.style.display="none"}}/><span>{city.nombre}</span></Link>;
             })}
           </div>
+          <details className="vem-city-credits"><summary>Créditos de las fotografías</summary><p>Fotografías de Wikimedia Commons, adaptadas al encuadre de las tarjetas.</p><ul>{Object.entries(cityPhotos).map(([slug,p])=><li key={slug}><a href={p.source} target="_blank" rel="noopener noreferrer">{portada.ciudades.find(c=>c.slug===slug)?.nombre||slug}: {p.author}</a> · <a href={p.licenseUrl} target="_blank" rel="noopener noreferrer">{p.license}</a></li>)}</ul></details>
         </section>
         <section className="vem-home-section">
           <h2>¿Por qué usar Visto en Maps?</h2>
