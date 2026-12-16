@@ -1,8 +1,9 @@
 import { categorias,ciudades } from "@/data";
 import { supabase } from "@/lib/supabase";
+import type { Creativo } from "@/components/ads/creative-types";
 export type Modalidad="regional"|"nacional";
-export type Patrocinio={id:string;modalidad:Modalidad;sector:string;comunidad:string;plaza:number;estado:"reservado"|"activo"|"finalizado"|"cancelado";anunciante:string;mensaje:string;url:string;inicio:string|null;fin:string|null};
-export const columnas="id,modalidad,sector,comunidad,plaza,estado,anunciante,mensaje,url,inicio,fin";
+export type Patrocinio={id:string;modalidad:Modalidad;sector:string;comunidad:string;plaza:number;estado:"reservado"|"activo"|"finalizado"|"cancelado";anunciante:string;mensaje:string;url:string;inicio:string|null;fin:string|null;creativo?:Creativo};
+export const columnas="id,modalidad,sector,comunidad,plaza,estado,anunciante,mensaje,url,inicio,fin,creativo";
 export const tarifas={regional:{lanzamiento:100,dia:9,semana:39,mes:99},nacional:{lanzamiento:1100,dia:49,semana:249,mes:699}} as const;
 export const euros=(n:number)=>n.toLocaleString("es-ES",{useGrouping:"always"} as Intl.NumberFormatOptions);
 export const precio=(m:Modalidad)=>euros(tarifas[m].lanzamiento);
