@@ -2,6 +2,7 @@ import {incorporarFichasEditoriales,incorporarBarriosEditoriales,rutaLaTatuajeri
 import { metaDescripcion, tituloPagina, valoracionVisible } from "../client/src/lib/seo.ts";
 import { guiaTatuajesCoruna as gt, mapaEstudio } from "../client/src/data/guiaTatuajesCoruna.ts";
 import { comunidadDeCiudad } from "../client/src/lib/comunidades.ts";
+import { TEXTO_IVA, TITULAR, etiquetaPrecio, PRECIO_REGIONAL_CENTIMOS, PRECIO_NACIONAL_CENTIMOS } from "../client/src/lib/destacadosContrato.ts";
 /**
  * Pre-rendering script for SEO.
  * Generates static HTML files with REAL visible content inside <div id="root">
@@ -346,6 +347,9 @@ const ENLACES_FIJOS = `<nav aria-label="Pie"><ul class="lista-enlaces">
 <li><a href="/aviso-legal">Aviso legal</a></li>
 <li><a href="/privacidad">Privacidad</a></li>
 <li><a href="/cookies">Cookies</a></li>
+<li><a href="/destacados">Destacar ficha</a></li>
+<li><a href="/condiciones-contratacion">Condiciones de contratación</a></li>
+<li><a href="/cancelaciones">Cancelaciones</a></li>
 </ul></nav>`;
 
 /**
@@ -883,6 +887,33 @@ for (const lg of LEGALES) {
   });
   count++;
 }
+generatePage({
+  route: "/destacados",
+  title: "Destaca tu negocio | Visto en Maps",
+  description: `Destacado regional a ${etiquetaPrecio(PRECIO_REGIONAL_CENTIMOS)} o nacional a ${etiquetaPrecio(PRECIO_NACIONAL_CENTIMOS)}. Pago único, sin renovación automática.`,
+  canonical: `${BASE_URL}/destacados`,
+  schemaJson: [],
+  ssrHtml: `<main><h1>Destaca tu ficha</h1><p>Regional: ${esc(etiquetaPrecio(PRECIO_REGIONAL_CENTIMOS))}. Nacional: ${esc(etiquetaPrecio(PRECIO_NACIONAL_CENTIMOS))}. Pago único de un año, sin renovación automática y sin devolución una vez activado. Tarjeta o Bizum.</p><p>${esc(TEXTO_IVA)}</p><p>Prestador: ${esc(TITULAR.nombre)}, EIN ${esc(TITULAR.ein)}, ${esc(TITULAR.direccion)}. ${esc(TITULAR.email)}.</p><p><a href="/condiciones-contratacion">Condiciones de contratación</a> · <a href="/cancelaciones">Cancelaciones</a></p></main>`,
+});
+count++;
+generatePage({
+  route: "/condiciones-contratacion",
+  title: "Condiciones de contratación | Visto en Maps",
+  description: "Condiciones del destacado: precio sin IVA, pago único y prestador PANOJITO LLC.",
+  canonical: `${BASE_URL}/condiciones-contratacion`,
+  schemaJson: [],
+  ssrHtml: `<main><h1>Condiciones de contratación</h1><p>${esc(TITULAR.nombre)}, ${esc(TITULAR.forma)}. Domicilio: ${esc(TITULAR.direccion)}. EIN: ${esc(TITULAR.ein)}. Contacto: ${esc(TITULAR.email)}.</p><p>Regional ${esc(etiquetaPrecio(PRECIO_REGIONAL_CENTIMOS))}. Nacional ${esc(etiquetaPrecio(PRECIO_NACIONAL_CENTIMOS))}. Pago único, sin renovación automática.</p><p>${esc(TEXTO_IVA)}</p></main>`,
+});
+count++;
+generatePage({
+  route: "/cancelaciones",
+  title: "Política de cancelaciones | Visto en Maps",
+  description: "Sin devolución una vez activado el destacado. No hay renovación automática.",
+  canonical: `${BASE_URL}/cancelaciones`,
+  schemaJson: [],
+  ssrHtml: `<main><h1>Política de cancelaciones</h1><p>La reserva dura 30 minutos. Una vez activado el destacado no hay devolución. No se renueva solo. El precio, ${esc(etiquetaPrecio(PRECIO_REGIONAL_CENTIMOS))} o ${esc(etiquetaPrecio(PRECIO_NACIONAL_CENTIMOS))}, no lleva IVA añadido. ${esc(TITULAR.nombre)} · ${esc(TITULAR.email)}.</p></main>`,
+});
+count++;
 
 // Alta pública: el HTML estático explica el flujo. La búsqueda vive en el cliente.
 generatePage({
@@ -908,7 +939,7 @@ count++;
 
 // Rutas de publicidad y territorios con HTML real para acceso directo.
 generatePage({route:"/publicidad",title:"Publicidad exclusiva por sector",description:"Contrata publicidad por comunidad autónoma desde 100 euros al año o patrocinio nacional por 1.100 euros al año.",canonical:BASE_URL+"/publicidad",schemaJson:[],ssrHtml:'<main><h1>Publicidad exclusiva por sector</h1>'+cajaDestacado()+'<p>Consulta las plazas de lanzamiento y solicita tu reserva.</p></main>'});count++;
-for(const ruta of ["/admin/automatizaciones","/admin/patrocinios","/admin/opiniones","/admin","/admin/negocios","/admin/usuarios","/admin/notificaciones","/admin/configuracion","/login","/register","/dashboard","/dashboard/mi-negocio"]){
+for(const ruta of ["/admin/destacados","/admin/automatizaciones","/admin/patrocinios","/admin/opiniones","/admin","/admin/negocios","/admin/usuarios","/admin/notificaciones","/admin/configuracion","/login","/register","/dashboard","/dashboard/mi-negocio"]){
  generatePage({route:ruta,title:"Acceso privado | Visto en Maps",description:"Acceso a tu cuenta.",canonical:BASE_URL+ruta,robots:"noindex,nofollow",schemaJson:[],ssrHtml:'<main><h1>Acceso a tu cuenta</h1></main>'});count++;
 }
 const territorioSlug=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");

@@ -20,6 +20,9 @@ const CriteriosPage = lazy(() => import("@/pages/CriteriosPage"));
 const AvisoLegalPage = lazy(() => import("@/pages/AvisoLegalPage"));
 const PrivacidadPage = lazy(() => import("@/pages/PrivacidadPage"));
 const CookiesPage = lazy(() => import("@/pages/CookiesPage"));
+const DestacadosPage = lazy(() => import("@/pages/DestacadosPage"));
+const CondicionesContratacionPage = lazy(() => import("@/pages/CondicionesContratacionPage"));
+const CancelacionesPage = lazy(() => import("@/pages/CancelacionesPage"));
 const DirectoriosPage = lazy(() => import("./pages/DirectoriosPage"));
 const DirectorioDetallePage = lazy(() => import("./pages/DirectorioDetallePage"));
 const LoginPage = lazy(() => import("./pages/auth/LoginPage"));
@@ -36,6 +39,7 @@ const TerritorioPage = lazy(() => import("./pages/TerritorioPage"));
 const AdminUsuariosPage = lazy(() => import("./pages/admin/AdminUsuariosPage"));
 const AdminNotificacionesPage = lazy(() => import("./pages/admin/AdminNotificacionesPage"));
 const AdminConfiguracionPage = lazy(() => import("./pages/admin/AdminConfiguracionPage"));
+const AdminDestacadosPage = lazy(() => import("./pages/admin/AdminDestacadosPage"));
 import { AuthProvider } from "./context/AuthContext";
 import FloatingEye from "./components/FloatingEye";
 const SuperCategoriaPage = lazy(() => import("./pages/SuperCategoriaPage"));
@@ -67,6 +71,7 @@ function Router() {
       <Route path="/admin/negocios" component={AdminNegociosPage} />
       <Route path="/admin/opiniones" component={AdminOpinionesPage} />
       <Route path="/admin/patrocinios" component={AdminPatrociniosPage} />
+      <Route path="/admin/destacados" component={AdminDestacadosPage} />
       <Route path="/admin/usuarios" component={AdminUsuariosPage} />
       <Route path="/admin/notificaciones" component={AdminNotificacionesPage} />
       <Route path="/admin/configuracion" component={AdminConfiguracionPage} />
@@ -99,6 +104,9 @@ function Router() {
       <Route path="/aviso-legal" component={AvisoLegalPage} />
       <Route path="/privacidad" component={PrivacidadPage} />
       <Route path="/cookies" component={CookiesPage} />
+      <Route path="/destacados" component={DestacadosPage} />
+      <Route path="/condiciones-contratacion" component={CondicionesContratacionPage} />
+      <Route path="/cancelaciones" component={CancelacionesPage} />
       <Route path="/:categoria" component={CategoriaPage} />
       <Route path="/:categoria/:ciudad" component={CiudadPage} />
       <Route path="/:categoria/:ciudad/:barrio" component={BarrioPage} />

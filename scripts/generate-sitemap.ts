@@ -86,6 +86,9 @@ const paginas: Entrada[] = [
   { loc: "/aviso-legal" },
   { loc: "/privacidad" },
   { loc: "/cookies" },
+  { loc: "/destacados" },
+  { loc: "/condiciones-contratacion" },
+  { loc: "/cancelaciones" },
 ];
 
 try {

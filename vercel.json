@@ -140,6 +140,7 @@
       "destination": "/index.html"
     }
   ],
+  "crons": [{ "path": "/api/destacados/cron", "schedule": "0 7 * * *" }],
   "cleanUrls": true,
   "trailingSlash": false
 }

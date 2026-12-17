@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Mail,
   Star,
+  BadgeCheck,
   Store,
   Users,
   Bell,
@@ -39,6 +40,7 @@ const menuItems = [
   },
   {label: 'Reseñas', href: '/admin/opiniones', icon: Star},
   {label: 'Publicidad', href: '/admin/patrocinios', icon: Store},
+  {label: 'Destacados', href: '/admin/destacados', icon: BadgeCheck},
   {label: 'Automatizaciones', href: '/admin/automatizaciones', icon: Mail},
   {
     label: 'Usuarios',
