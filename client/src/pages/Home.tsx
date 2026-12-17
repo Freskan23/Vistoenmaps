@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import OpinionShowcase from "@/components/OpinionShowcase";
+import HiringGuides from "@/components/HiringGuides";
 import { MapPin, ArrowRight, CheckCircle2, Clock, Shield, Star, Eye, Calendar, Newspaper, Store, Layers, Home as House, Wrench, KeyRound, Building2, Sparkles, PaintRoller, UtensilsCrossed, Phone, Users } from "lucide-react";
 import "./home-mockup.css";
 import { cityPhotos } from "./home-city-illustrations";
@@ -126,50 +127,7 @@ export default function Home() {
       <div className="border-t border-slate-100 mt-5" id="mas-directorio">
       <OpinionShowcase />
 
-      {/*
-        ANTES DE CONTRATAR. Las 105 guias nuevas no se enlazaban desde la
-        portada, asi que casi nadie iba a llegar a ellas.
-      */}
-      <section className="bg-white border-y border-border/60">
-        <div className="container py-10 md:py-14">
-          <h2 className="text-2xl md:text-3xl font-extrabold text-foreground">
-            Antes de llamar, infórmate
-          </h2>
-          <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-            Cuántos profesionales hay en tu ciudad, cuántos atienden urgencias, qué
-            preguntar por teléfono y cómo detectar que te están clavando.
-          </p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {portada.guias.map((g: any) => (
-              <Link
-                key={g.slug}
-                href={`/precios/${g.slug}`}
-                className="group rounded-2xl border border-border/60 p-4 hover:border-primary/40 transition-all"
-              >
-                <p className="font-bold text-foreground group-hover:text-primary transition-colors">
-                  {g.categoria_nombre} en {g.ciudad_nombre}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {new Intl.NumberFormat("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions).format(g.total)} profesionales
-                </p>
-                {g.urgencias > 0 && (
-                  <p className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-accent">
-                    <Clock className="w-3 h-3" />
-                    {g.urgencias} atienden 24 horas
-                  </p>
-                )}
-              </Link>
-            ))}
-          </div>
-          <Link
-            href="/precios"
-            className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
-          >
-            Ver las {portada.guias.length > 0 ? "105" : ""} guías
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </section>
+      <HiringGuides />
 
       {/* ===== DIRECTORIO: SUPER-CATEGORÍAS ===== */}
       <section className="container py-12 md:py-16">

@@ -1,0 +1,46 @@
+.vem-hiring{padding-top:26px;padding-bottom:30px;color:#0b253c;scroll-margin-top:85px}
+.vem-hiring-hero{position:relative;display:flex;align-items:center;justify-content:space-between;isolation:isolate;overflow:hidden;border-radius:20px;min-height:155px;padding:26px;background:linear-gradient(120deg,#102d43,#0a3854);color:#fff}
+.vem-hiring-hero-art{position:absolute;inset:0 0 0 auto;width:55%;z-index:-1;overflow:hidden;opacity:.76}
+.vem-hiring-hero-art img{width:100%;height:100%;object-fit:cover;object-position:70% 50%}
+.vem-hiring-hero-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#103149 0%,#10314999 45%,transparent 100%)}
+.vem-hiring-heading{max-width:76%;border-left:5px solid #ff8a00;padding-left:16px}
+.vem-hiring-heading h2{color:#fff;font-size:clamp(23px,3.8vw,40px);font-weight:850;line-height:1.12;letter-spacing:-.04em;margin:0}
+.vem-hiring-heading h2 span{display:block;color:#ff981c}
+.vem-hiring-heading p{font-size:clamp(12px,1.8vw,16px);line-height:1.5;color:#e5edf5;margin:10px 0 0;max-width:660px}
+.vem-hiring-check{width:78px;height:78px;flex:none;color:#ffd192;filter:drop-shadow(0 3px 8px #102d43);stroke-width:1.7}
+.vem-hiring-filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding:15px 2px 17px}
+.vem-hiring-filters button,.vem-hiring-filters a{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:40px;padding:9px 14px;border:1px solid #dfe7ef;border-radius:999px;background:#f6f9fc;font-size:13px;font-weight:750;color:#102d43;cursor:pointer;text-decoration:none}
+.vem-hiring-filters button[aria-pressed=true]{background:#ff8a00;border-color:#ff8a00;color:#102d43}
+.vem-hiring-filters svg{width:17px;height:17px;flex:none}
+.vem-hiring-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.vem-hiring-card{min-width:0;display:flex;flex-direction:column;border:1px solid #dfe7ef;background:#fff;border-radius:16px;box-shadow:0 4px 10px #102f4412;overflow:hidden;color:#0b253c;text-decoration:none;transition:box-shadow .15s,transform .15s}
+.vem-hiring-card:hover{box-shadow:0 7px 17px #102f4426;transform:translateY(-2px)}
+.vem-hiring-photo{position:relative;aspect-ratio:1.9;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 70% 20%,#2d6c8c,#102d43);color:#ffc15a}
+.vem-hiring-placeholder{width:42%;height:42%;stroke-width:1.2}
+.vem-hiring-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vem-hiring-city{position:absolute;top:8px;left:8px;display:inline-flex;align-items:center;gap:4px;padding:4px 7px;background:#102d43ec;border:1px solid #ffffff99;border-radius:999px;color:#fff;font-weight:800;font-size:10px;text-transform:uppercase;max-width:calc(100% - 16px)}
+.vem-hiring-city svg{width:13px;height:13px;flex:none}
+.vem-hiring-card-body{display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:1;padding:13px}
+.vem-hiring-card-body h3{margin:0;color:#0b253c;font-size:clamp(14px,1.9vw,20px);font-weight:850;line-height:1.2;letter-spacing:-.025em;overflow-wrap:anywhere}
+.vem-hiring-total{display:flex;align-items:center;gap:6px;color:#42566a;font-size:14px;font-weight:650;margin:0}
+.vem-hiring-total svg{color:#153e58;width:18px;height:18px;flex:none}
+.vem-hiring-urgent{display:inline-flex;align-items:center;gap:5px;font-weight:750;color:#9a4200;background:#fff0d9;border-radius:9px;padding:5px 7px;font-size:12px;line-height:1.3}
+.vem-hiring-urgent svg{width:15px;height:15px;flex:none}
+.vem-hiring-cta{margin-top:auto;width:100%;min-height:36px;border:1px solid #e87500;color:#a64b00;border-radius:999px;padding:7px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:800}
+.vem-hiring-cta svg{width:15px;height:15px;flex:none}
+.vem-hiring-card:hover .vem-hiring-cta{background:#ff920e;color:#102d43}
+.vem-hiring-benefits{margin-top:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#e8f2fb;border-radius:14px;padding:16px 8px;gap:0}
+.vem-hiring-benefits>div{display:flex;align-items:center;justify-content:center;gap:9px;padding:0 12px;font-size:13px;font-weight:750;line-height:1.35;color:#153e58}
+.vem-hiring-benefits>div+div{border-left:1px solid #c7dce9}
+.vem-hiring-benefits svg{width:29px;height:29px;flex:none;stroke-width:1.8}
+.vem-hiring-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:16px}
+.vem-hiring-bottom> a{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:750;color:#153e58;text-decoration:underline;text-underline-offset:3px}
+.vem-hiring-bottom>a svg{width:17px;height:17px}
+.vem-hiring-bottom details{font-size:11px;color:#526477}
+.vem-hiring-bottom summary{cursor:pointer}
+.vem-hiring-bottom details div{display:flex;flex-direction:column;gap:6px}
+.vem-hiring-bottom details a{text-decoration:underline}
+.vem-hiring a:focus-visible,.vem-hiring button:focus-visible{outline:2px solid #e87500;outline-offset:3px}
+@media(max-width:850px){.vem-hiring-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:480px){.vem-hiring{padding-top:18px;padding-bottom:22px}.vem-hiring-hero{padding:17px 13px;min-height:145px;border-radius:16px}.vem-hiring-heading{max-width:100%;padding-left:10px;border-left-width:4px}.vem-hiring-heading h2{font-size:22px}.vem-hiring-heading p{max-width:100%;font-size:12px}.vem-hiring-hero-art{width:55%;opacity:.25}.vem-hiring-check{display:none}.vem-hiring-filters{padding:12px 1px 14px}.vem-hiring-filters button,.vem-hiring-filters a{font-size:12px;padding:8px 11px}.vem-hiring-card{border-radius:12px}.vem-hiring-photo{aspect-ratio:1.6}.vem-hiring-card-body{padding:9px;gap:8px}.vem-hiring-card-body h3{font-size:14px}.vem-hiring-city{font-size:9px;top:6px;left:6px}.vem-hiring-total{font-size:11px;gap:4px}.vem-hiring-total svg{width:15px;height:15px}.vem-hiring-urgent{font-size:10px;gap:3px;padding:4px}.vem-hiring-urgent svg{width:13px;height:13px}.vem-hiring-cta{font-size:11px;gap:4px;padding:5px 3px}.vem-hiring-cta svg{width:13px;height:13px}.vem-hiring-benefits{padding:12px 3px;margin-top:14px}.vem-hiring-benefits>div{flex-direction:column;text-align:center;padding:0 5px;font-size:10px;gap:5px}.vem-hiring-benefits svg{width:23px;height:23px}}
+@media(prefers-reduced-motion:reduce){.vem-hiring-card{transition:none}}
