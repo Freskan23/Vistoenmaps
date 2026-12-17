@@ -19,7 +19,7 @@ Los destacados escritos a mano en el JSON siguen igual. Uno pagado se pinta en e
 
 ## Webhook
 
-Registrar en Stripe el endpoint `https://vistoenmaps.com/api/destacados/webhook` con estos eventos:
+Registrar en Stripe el endpoint `https://vistoenmaps.com/api/destacados/webhook` (entra en la función única `/api/destacado`) con estos eventos:
 
 - `checkout.session.completed`
 - `checkout.session.async_payment_succeeded` (Bizum puede confirmarse unos minutos después)

@@ -14,7 +14,7 @@ import {
   transicionPago,
   type FilaHueco,
 } from "./destacadosContrato";
-import { firmaStripeValida } from "../../../api/destacados/firma";
+import { firmaStripeValida } from "../../../shared/destacados/firma";
 
 const ahora = Date.parse("2026-06-01T12:00:00Z");
 
