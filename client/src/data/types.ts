@@ -142,7 +142,11 @@ export interface Negocio {
   coordenadas: { lat: number; lng: number };
   valoracion_media: number;
   num_resenas: number;
-  servicios_destacados: string[];
+  /**
+   * Las altas aprobadas se publican sin este campo cuando no hay servicios.
+   * Quien busque tiene que tolerar que falte: si no, el buscador revienta.
+   */
+  servicios_destacados?: string[];
   url_google_maps: string;
   // Campos extendidos (opcionales — negocios de Supabase)
   descripcion?: string;
