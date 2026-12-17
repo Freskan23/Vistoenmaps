@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { registrar } from "@/lib/metricas";
+import { admitePresupuestoGestionado } from "@/lib/leads";
 
 export default function LeadForm({ ruta, categoria, ciudad, negocio }: { ruta: string; categoria: string; ciudad: string; negocio?: string }) {
   const [nombre, setNombre] = useState("");
@@ -14,6 +15,7 @@ export default function LeadForm({ ruta, categoria, ciudad, negocio }: { ruta: s
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    if (!admitePresupuestoGestionado(categoria)) return;
     if (!consentimiento) { setError("Hace falta el consentimiento para tratar la solicitud."); return; }
     const res = await fetch("/api/leads", {
       method: "POST",
@@ -26,6 +28,7 @@ export default function LeadForm({ ruta, categoria, ciudad, negocio }: { ruta: s
     setOk(true);
   }
 
+  if (!admitePresupuestoGestionado(categoria)) return null;
   if (ok) return <p className="text-sm text-emerald-800">Solicitud guardada. Solo llegará a un profesional si ha autorizado recibir contactos. Ahora mismo ese envío está apagado.</p>;
   return (
     <form onSubmit={enviar} className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">

@@ -251,7 +251,7 @@ export default function NegocioPage() {
   const phone = (neg.telefono || "").replace(/[^\d+]/g, "");
   const whatsappPhone = formatPhoneForWhatsApp(neg.whatsapp || neg.telefono).replace(/\D/g, "");
   const canWhatsApp = /^34[67]\d{8}$/.test(whatsappPhone);
-  const canContact = Boolean(canWhatsApp || neg.email);
+  
   const showPhoto = (index: number) => setLightboxPhoto(photos[index] || null);
   const shareListing = async () => {
     const url = `https://vistoenmaps.com/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`;
@@ -543,8 +543,8 @@ export default function NegocioPage() {
                             <h3 className="font-bold text-sm leading-snug text-slate-950 flex items-center gap-2">{!service.imagen && <CategoryIcon iconName={cat.icono} className="w-4 h-4 shrink-0 text-indigo-700" />}{service.nombre}</h3>
                             {service.descripcion && <p className="text-slate-600 text-xs mt-1.5 leading-relaxed">{service.descripcion}</p>}
                             {service.precio && <span className="mt-2 mb-1 inline-flex rounded-full px-2 py-1 text-[11px] font-bold bg-amber-100 text-amber-950">{service.precio}</span>}
-                            {(admiteLead || canContact) && <button type="button" onClick={() => {setFormData(prev => ({...prev, descripcion: service.nombre}));setShowPresupuesto(true);}} className="mt-2 text-left text-xs text-indigo-700 font-semibold hover:underline">Solicitar información →</button>}
-                            {!admiteLead && !canContact && phone && <a className="mt-auto text-[11px] text-indigo-700 font-semibold" href={`tel:${phone}`}>Consultar por teléfono →</a>}
+                            {admiteLead && <button type="button" onClick={() => {setFormData(prev => ({...prev, descripcion: service.nombre}));setShowPresupuesto(true);}} className="mt-2 text-left text-xs text-indigo-700 font-semibold hover:underline">Solicitar información →</button>}
+                            {!admiteLead && phone && <a className="mt-auto text-[11px] text-indigo-700 font-semibold" href={`tel:${phone}`}>Consultar por teléfono →</a>}
                           </div>
                         </article>
                       ))}
@@ -943,11 +943,11 @@ export default function NegocioPage() {
                   <p className="uppercase tracking-[.15em] text-[10px] font-medium text-slate-500">{specialty}</p>
                 </div>
                 <div className="grid gap-2">
-                <LeadForm ruta={rutaFicha} categoria={neg.categoria_slug} ciudad={neg.ciudad_slug} negocio={neg.slug} />
+                {admiteLead && <LeadForm ruta={rutaFicha} categoria={neg.categoria_slug} ciudad={neg.ciudad_slug} negocio={neg.slug} />}
                   {phone && <a href={`tel:${phone}`} onClick={() => registrar("clic_telefono", rutaFicha)} className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl p-3 font-semibold text-sm"><Phone className="w-4 h-4" /> Llamar ahora <span className="ml-auto text-xs">{neg.telefono}</span></a>}
                   {canWhatsApp && <a href={`https://wa.me/${whatsappPhone}`} onClick={() => registrar("clic_whatsapp", rutaFicha)} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl p-3 font-semibold text-sm"><MessageCircle className="w-4 h-4" /> Contactar por WhatsApp</a>}
                   {neg.web && <a href={neg.web} onClick={() => registrar("clic_web", rutaFicha)} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 rounded-xl p-3 font-semibold text-sm text-slate-800"><Globe className="w-4 h-4" /> {esDestacado(neg) ? "Visitar web" : "Visitar página web"} <ExternalLink className="ml-auto w-4 h-4" /></a>}
-                  {(admiteLead || canWhatsApp || neg.email) && <button onClick={() => setShowPresupuesto(true)} className="flex items-center gap-3 bg-indigo-50 hover:bg-indigo-100 rounded-xl p-3 text-indigo-800 text-left"><FileText className="w-5 h-5 shrink-0" /><span><strong className="block text-sm">Solicitar presupuesto</strong><span className="text-xs">Cuéntanos qué necesitas</span></span><ChevronRight className="ml-auto w-4 h-4" /></button>}
+                  {admiteLead && <button onClick={() => setShowPresupuesto(true)} className="flex items-center gap-3 bg-indigo-50 hover:bg-indigo-100 rounded-xl p-3 text-indigo-800 text-left"><FileText className="w-5 h-5 shrink-0" /><span><strong className="block text-sm">Solicitar presupuesto</strong><span className="text-xs">Cuéntanos qué necesitas</span></span><ChevronRight className="ml-auto w-4 h-4" /></button>}
                 </div>
                 <div className="mt-5 divide-y divide-slate-100 border-t border-slate-100 text-sm">
                   {neg.direccion && <div className="flex gap-3 py-3"><MapPin className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" /><div><strong className="block text-slate-900">Dirección</strong><p className="text-slate-600">{neg.direccion}</p></div></div>}
@@ -1020,8 +1020,9 @@ export default function NegocioPage() {
         {(admiteLead || phone || canWhatsApp || neg.email || neg.web) && <div className="lg:hidden fixed z-40 bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] flex gap-2 shadow-lg">
           {phone && <a href={`tel:${phone}`} onClick={() => registrar("clic_telefono", rutaFicha)} className="flex-1 rounded-xl bg-indigo-600 text-white py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><Phone className="w-4 h-4" /> Llamar</a>}
           {canWhatsApp && <a href={`https://wa.me/${whatsappPhone}`} onClick={() => registrar("clic_whatsapp", rutaFicha)} target="_blank" rel="noopener noreferrer" className="flex-1 rounded-xl bg-emerald-600 text-white py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><MessageCircle className="w-4 h-4" /> WhatsApp</a>}
-          {(admiteLead || canWhatsApp || neg.email) && <button onClick={() => setShowPresupuesto(true)} className="flex-1 rounded-xl border border-indigo-200 text-indigo-800 py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><FileText className="w-4 h-4" /> Presupuesto</button>}
-          {!phone && !neg.email && neg.web && <a href={neg.web} onClick={() => registrar("clic_web", rutaFicha)} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex-1 rounded-xl bg-indigo-600 text-white py-3 text-center text-sm font-semibold">Visitar web</a>}
+          {admiteLead && <button onClick={() => setShowPresupuesto(true)} className="flex-1 rounded-xl border border-indigo-200 text-indigo-800 py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><FileText className="w-4 h-4" /> Presupuesto</button>}
+          {!admiteLead && !phone && !canWhatsApp && neg.email && <a href={`mailto:${neg.email}`} className="flex-1 rounded-xl border border-slate-200 text-slate-800 py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><Mail className="w-4 h-4" /> Email</a>}
+          {!phone && !canWhatsApp && neg.web && <a href={neg.web} onClick={() => registrar("clic_web", rutaFicha)} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex-1 rounded-xl bg-indigo-600 text-white py-3 text-center text-sm font-semibold">Visitar web</a>}
         </div>}
 
         {/* ============================================================ */}
@@ -1066,7 +1067,7 @@ export default function NegocioPage() {
       {/* ============================================================ */}
       {/*  6. PRESUPUESTO DIALOG                                       */}
       {/* ============================================================ */}
-      <Dialog open={showPresupuesto} onOpenChange={setShowPresupuesto}>
+      <Dialog open={admiteLead && showPresupuesto} onOpenChange={setShowPresupuesto}>
         <DialogContent className="sm:max-w-md max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Pedir presupuesto</DialogTitle>

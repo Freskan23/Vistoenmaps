@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
+import { admitePresupuestoGestionado } from "../client/src/lib/leads";
 
 const URL = process.env.VITE_SUPABASE_URL || "";
 const ANON = process.env.VITE_SUPABASE_ANON_KEY || "";
@@ -65,12 +66,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const telefono = String(req.body?.telefono || "").trim().slice(0, 30);
   const mensaje = String(req.body?.mensaje || "").trim().slice(0, 2000);
   const ruta = String(req.body?.ruta || "").slice(0, 200);
+  const categoria = String(req.body?.categoria || "").trim().slice(0, 80);
+  if (!admitePresupuestoGestionado(categoria) || ruta.split("/")[1] !== categoria) return res.status(400).json({ error: "Esta categoría no admite solicitudes de presupuesto." });
   if (!nombre || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || telefono.replace(/\D/g, "").length < 9 || mensaje.length < 10 || !ruta.startsWith("/")) {
     return res.status(400).json({ error: "Revisa nombre, email, teléfono (9 dígitos) y el mensaje." });
   }
   const { error } = await servicio.from("vem_leads").insert({
     ruta,
-    categoria: String(req.body?.categoria || "").slice(0, 80),
+    categoria,
     ciudad: String(req.body?.ciudad || "").slice(0, 80),
     negocio_slug: String(req.body?.negocio || "").slice(0, 120) || null,
     nombre, email, telefono, mensaje, consentimiento: true, estado: "nuevo",
