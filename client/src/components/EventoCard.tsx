@@ -1,5 +1,4 @@
 import { MapPin, Ticket } from "lucide-react";
-import { motion } from "framer-motion";
 import type { Evento } from "@/data/types";
 import { cn } from "@/lib/utils";
 import {
@@ -52,11 +51,7 @@ export default function EventoCard({ evento }: EventoCardProps) {
     evento.clasificacion.charAt(0).toUpperCase() + evento.clasificacion.slice(1);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-30px" }}
-      transition={{ duration: 0.35 }}
+    <div
     >
       {/*
         ENLACE DE AFILIADO. El enlace de Ticketmaster ya trae el identificador
@@ -166,6 +161,6 @@ export default function EventoCard({ evento }: EventoCardProps) {
           </div>
         </div>
       </a>
-    </motion.div>
+    </div>
   );
 }

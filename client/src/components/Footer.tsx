@@ -141,6 +141,7 @@ export default function Footer() {
                 { href: "/herramientas", label: "Herramientas" },
                 { href: "/criterios", label: "Cómo elegimos" },
                 { href: "/blog", label: "Blog" },
+                { href: "/blog/consultores-seo-local-espana", label: "Consultores SEO local" },
                 { href: "/eventos", label: "Eventos" },
                 { href: "/directorios", label: "Directorios" },
                 { href: "/publicidad", label: "Contratar publicidad" },

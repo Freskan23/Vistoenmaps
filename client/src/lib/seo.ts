@@ -9,13 +9,14 @@ export function valoracionVisible(
 }
 
 const SUFIJO = " | Visto en Maps";
+const MAX_CON_SUFIJO = 60;
 const MAX_TITULO = 65;
 
-/** Título de 65 caracteres como máximo. El sufijo se quita si no cabe, y el corte cae en un espacio. */
+/** El sufijo de marca solo se añade si el título queda en 60 caracteres. El nombre, si no cabe, se corta en 65. */
 export function tituloPagina(base: string): string {
   const limpio = base.replace(/\s+/g, " ").trim();
   const conSufijo = limpio + SUFIJO;
-  if (conSufijo.length <= MAX_TITULO) return conSufijo;
+  if (conSufijo.length <= MAX_CON_SUFIJO) return conSufijo;
   if (limpio.length <= MAX_TITULO) return limpio;
   const corte = limpio.lastIndexOf(" ", MAX_TITULO);
   return (corte >= 40 ? limpio.slice(0, corte) : limpio.slice(0, MAX_TITULO)).trim();

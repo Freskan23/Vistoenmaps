@@ -3,6 +3,8 @@ import { metaDescripcion, tituloPagina, valoracionVisible } from "../client/src/
 import { guiaTatuajesCoruna as gt, mapaEstudio } from "../client/src/data/guiaTatuajesCoruna.ts";
 import { comunidadDeCiudad } from "../client/src/lib/comunidades.ts";
 import { TEXTO_IVA, TITULAR, etiquetaPrecio, PRECIO_REGIONAL_CENTIMOS, PRECIO_NACIONAL_CENTIMOS } from "../client/src/lib/destacadosContrato.ts";
+import { negocioFueraDeEspana } from "../shared/fuera-espana.mjs";
+import { MIN_FICHAS_INDEXABLES } from "../shared/indexacion.mjs";
 /**
  * Pre-rendering script for SEO.
  * Generates static HTML files with REAL visible content inside <div id="root">
@@ -41,9 +43,11 @@ const ciudades = JSON.parse(
 const barrios = incorporarBarriosEditoriales(JSON.parse(
   fs.readFileSync(path.join(dataDir, "barrios.json"), "utf-8")
 ));
-const negocios = incorporarFichasEditoriales(JSON.parse(
+const negociosTodos = incorporarFichasEditoriales(JSON.parse(
   fs.readFileSync(path.join(dataDir, "negocios.json"), "utf-8")
 ));
+// Fuera de España: no se listan, no entran en el sitemap y su URL redirige a la ciudad.
+const negocios = (negociosTodos as any[]).filter((n) => !negocioFueraDeEspana(n).fuera);
 
 const BASE_URL = "https://vistoenmaps.com";
 
@@ -69,10 +73,12 @@ interface PageData {
   /** HTML content to render inside #root for crawlers */
   ssrHtml: string;
   robots?: string;
+  /** Texto visible desde el primer byte. No se quita al arrancar React: es el LCP. */
+  lcpHtml?: string;
 }
 
 function generatePage(data: PageData) {
-  const { route, canonical, schemaJson, ssrHtml, robots } = data;
+  const { route, canonical, schemaJson, ssrHtml, robots, lcpHtml } = data;
   const title = tituloPagina(data.title.replace(/ \| Visto en Maps$/, ""));
   const baseDesc = metaDescripcion([data.description]);
   const description = baseDesc.length >= 120
@@ -140,32 +146,13 @@ function generatePage(data: PageData) {
   });
   const wrappedSsr = `<div id="ssr-content" aria-hidden="false">${ssrHtml}${pieSeo}</div>`;
 
-  const pantallaCarga = `<div id="vem-carga" role="status" aria-label="Cargando">
-<div class="vem-carga-caja">
-<svg class="vem-carga-pin" width="54" height="68" viewBox="0 0 26 34" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<path d="M13 0C5.82 0 0 5.82 0 13c0 9.75 13 21 13 21s13-11.25 13-21c0-7.18-5.82-13-13-13z" fill="#1B4965"/>
-<circle cx="13" cy="13" r="5.2" fill="#FCC44E"/>
-</svg>
-<p class="vem-carga-marca">Visto en <span>Maps</span></p>
-<div class="vem-carga-barra"><span></span></div>
-</div></div>`;
-
-  // Estilos EN LINEA: son los unicos que existen hasta que llega el CSS.
+  // El HTML del servidor se ve desde el primer byte. Una pantalla de carga
+  // a pantalla completa tapaba el H1 hasta que ejecutaba el JavaScript y
+  // retrasaba el LCP en el móvil varios segundos.
   const estilosSsr = `<style>
-#vem-carga{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#fafaf7;transition:opacity .35s ease}
-#vem-carga.vem-fuera{opacity:0;pointer-events:none}
-.vem-carga-caja{display:flex;flex-direction:column;align-items:center;gap:14px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.vem-carga-pin{animation:vem-flota 1.4s ease-in-out infinite}
-@keyframes vem-flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-.vem-carga-marca{margin:0;font-size:1.05rem;font-weight:700;letter-spacing:.02em;color:#1B4965}
-.vem-carga-marca span{color:#d98324}
-.vem-carga-barra{width:132px;height:4px;border-radius:999px;background:#e4e7eb;overflow:hidden}
-.vem-carga-barra span{display:block;width:40%;height:100%;border-radius:999px;background:#1B4965;animation:vem-avanza 1.1s ease-in-out infinite}
-@keyframes vem-avanza{0%{transform:translateX(-100%)}100%{transform:translateX(330%)}}
-@media (prefers-reduced-motion:reduce){.vem-carga-pin,.vem-carga-barra span{animation:none}}
-/* El HTML del servidor: legible si algo falla, y siempre disponible para Google. */
 #ssr-content{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:1100px;margin:0 auto;padding:16px 20px 40px;color:#1f2933}
-#ssr-content h1{font-size:1.6rem;line-height:1.25;margin:.6rem 0 .2rem;color:#12303f}
+#vem-lcp{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1.45rem;line-height:1.3;font-weight:750;color:#12303f;max-width:40rem;margin:0;padding:18px 20px 6px}
+#ssr-content h1{font-size:2rem;line-height:1.2;margin:.6rem 0 .4rem;color:#12303f}
 #ssr-content h2{font-size:1.1rem;margin:1.4rem 0 .4rem;color:#12303f}
 #ssr-content h3{font-size:1rem;margin:0 0 .25rem}
 #ssr-content p{margin:.25rem 0;color:#52606d}
@@ -181,14 +168,14 @@ function generatePage(data: PageData) {
 .pie-seo h2{font-size:.95rem;color:#52606d}
 </style>`;
 
-  // Al montar React: quitar el HTML del servidor y fundir la pantalla de carga.
-  // Red de seguridad a los 8 s: si algo fallara, se ve el contenido igualmente.
+  // Cuando React pinta la aplicación, se quita el HTML estático. Si el
+  // JavaScript no arranca, el contenido sigue visible.
   const cleanupScript = `<script>
-(function(){var r=document.getElementById('root');if(!r)return;var fin=function(){var s=document.getElementById('ssr-content');if(s)s.remove();var c=document.getElementById('vem-carga');if(c){c.className='vem-fuera';setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c)},400)}};var o=new MutationObserver(function(m,obs){if(r.children.length>1){fin();obs.disconnect()}});o.observe(r,{childList:true});setTimeout(fin,8000)})();
+(function(){var r=document.getElementById('root');var s=document.getElementById('ssr-content');if(!r||!s)return;var o=new MutationObserver(function(){if(!s.isConnected||r.querySelector('header,main,section,nav')){if(s.parentNode)s.remove();o.disconnect()}});o.observe(r,{childList:true,subtree:true})})();
 </scr` + `ipt>`;
 
   const bloqueRoot = `${estilosSsr}
-${pantallaCarga}
+${lcpHtml || ""}
 ${schemaScripts}\n<div id="root">${wrappedSsr}</div>\n${cleanupScript}`;
   if (html.includes('<div id="root"></div>')) {
     html = html.replace('<div id="root"></div>', bloqueRoot);
@@ -341,8 +328,12 @@ const ENLACES_FIJOS = `<nav aria-label="Pie"><ul class="lista-enlaces">
 <li><a href="/">Inicio</a></li>
 <li><a href="/directorios">Directorios</a></li>
 <li><a href="/blog">Blog</a></li>
-      <li><a href="/precios">Antes de contratar</a></li>
+<li><a href="/blog/consultores-seo-local-espana">Consultores SEO local</a></li>
+<li><a href="/herramientas">Herramientas</a></li>
+<li><a href="/precios">Antes de contratar</a></li>
 <li><a href="/eventos">Eventos</a></li>
+<li><a href="/comunidades">Comunidades</a></li>
+<li><a href="/provincias">Provincias</a></li>
 <li><a href="/contacto">Contacto</a></li>
 <li><a href="/aviso-legal">Aviso legal</a></li>
 <li><a href="/privacidad">Privacidad</a></li>
@@ -444,6 +435,7 @@ generatePage({
       "query-input": "required name=search_term_string",
     },
   }],
+  lcpHtml: `<p id="vem-lcp">Encuentra al profesional que necesitas hoy. ${negocios.length} negocios de toda España, con valoración, teléfono y horario. VistoEnMaps.com fue citado en 7 de 240 respuestas de una prueba de búsqueda con IA de OpenAI.</p>`,
   ssrHtml: `
     <header><h1>Encuentra al profesional que necesitas hoy</h1>
     <p>${negocios.length} negocios de toda España con su ficha real de Google Maps: valoración, teléfono y horario. Sin registros ni intermediarios. ${ciudades.length} ciudades · ${categorias.length} sectores.</p></header>
@@ -942,19 +934,48 @@ generatePage({route:"/publicidad",title:"Publicidad exclusiva por sector",descri
 for(const ruta of ["/admin/destacados","/admin/automatizaciones","/admin/patrocinios","/admin/opiniones","/admin","/admin/negocios","/admin/usuarios","/admin/notificaciones","/admin/configuracion","/login","/register","/dashboard","/dashboard/mi-negocio"]){
  generatePage({route:ruta,title:"Acceso privado | Visto en Maps",description:"Acceso a tu cuenta.",canonical:BASE_URL+ruta,robots:"noindex,nofollow",schemaJson:[],ssrHtml:'<main><h1>Acceso a tu cuenta</h1></main>'});count++;
 }
+// Territorios (17/12/2026): no se indexan.
+// Son listas de enlaces que repiten categoría y categoría+ciudad, con títulos
+// duplicados entre comunidad y provincia homónimas (Madrid, Asturias…). Con la
+// autoridad actual del sitio, 2.200 páginas finas competirían con las que sí
+// pueden posicionar. Se quedan noindex,follow, fuera del sitemap, con H1 distinto,
+// una cifra real y enlaces en el HTML estático (también desde el pie).
 const territorioSlug=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-for(const [base,campo,titulo] of [["/comunidades","comunidad_autonoma","Comunidades autónomas"],["/provincias","provincia","Provincias de España"]]){
+function tituloDeTerritorio(nombre: string, ambito: string) {
+  if (ambito === "comunidad") {
+    if (/comunidad|principado|regi[oó]n/i.test(nombre)) return `${nombre} (comunidad autónoma)`;
+    return `${nombre}, comunidad autónoma`;
+  }
+  return `${nombre}, provincia`;
+}
+function tituloDeSector(categoria: string, nombre: string, ambito: string) {
+  if (ambito === "comunidad") {
+    if (/^comunidad\b/i.test(nombre)) return `${categoria} en la ${nombre}`;
+    if (/^(principado|regi[oó]n)\b/i.test(nombre)) return `${categoria} en el ${nombre}`;
+    return `${categoria} en la comunidad de ${nombre}`;
+  }
+  return `${categoria} en la provincia de ${nombre}`;
+}
+const fichasEn = (ciuSlug: string) => (ciudades as any[]).length && [..._porCatCiu.entries()].filter(([k]) => k.endsWith("|" + ciuSlug)).reduce((s, [, n]) => s + (n as number), 0);
+for(const [base,campo,tituloHub,ambito] of [["/comunidades","comunidad_autonoma","Comunidades autónomas de España","comunidad"],["/provincias","provincia","Provincias de España","provincia"]]){
  const nombres=[...new Set<string>(ciudades.map((c:any)=>c[campo]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
- const generar=(ruta:string,title:string,html:string)=>{generatePage({route:ruta,title,description:"Encuentra los negocios y servicios de "+title+" en Visto en Maps.",canonical:BASE_URL+ruta,schemaJson:[],ssrHtml:"<main><h1>"+esc(title)+"</h1>"+html+"</main>"});count++};
- generar(base,titulo,"<ul>"+nombres.map(n=>'<li><a href="'+base+'/'+territorioSlug(n)+'">'+esc(n)+'</a></li>').join("")+"</ul>");
+ const generar=(ruta:string,title:string,html:string)=>{generatePage({route:ruta,title,description:metaDescripcion([title,"Directorio de negocios locales en Visto en Maps."]),canonical:BASE_URL+ruta,robots:"noindex,follow",schemaJson:[],ssrHtml:"<main><h1>"+esc(title)+"</h1>"+html+"</main>"});count++};
+ const introHub = ambito === "comunidad"
+   ? `<p>${nombres.length} comunidades autónomas con fichas publicadas. Cada una enlaza a sus sectores y, desde ahí, a la página de categoría y ciudad.</p>`
+   : `<p>${nombres.length} provincias con fichas publicadas. Desde cada provincia se llega al sector y a la ciudad.</p>`;
+ generar(base,tituloHub,introHub+"<ul>"+nombres.map(n=>'<li><a href="'+base+'/'+territorioSlug(n)+'">'+esc(n)+'</a></li>').join("")+"</ul>");
  for(const nombre of nombres){
   const lista=ciudades.filter((c:any)=>c[campo]===nombre);
   const ruta=base+"/"+territorioSlug(nombre);
   const sectores=categorias.filter((c:any)=>lista.some((ciu:any)=>cuenta(c.slug,ciu.slug)>0));
-  generar(ruta,nombre,"<ul>"+sectores.map((c:any)=>'<li><a href="'+ruta+'/'+c.slug+'">'+esc(c.nombre)+'</a></li>').join("")+"</ul>");
+  const fichas = lista.reduce((s:number, ciu:any) => s + fichasEn(ciu.slug), 0);
+  const tituloTerritorio = tituloDeTerritorio(nombre, ambito);
+  generar(ruta,tituloTerritorio,`<p>${lista.length} ${lista.length===1?"ciudad":"ciudades"} y ${fichas} fichas en ${ambito === "comunidad" ? "esta comunidad" : "esta provincia"}.</p><ul>`+sectores.map((c:any)=>'<li><a href="'+ruta+'/'+c.slug+'">'+esc(c.nombre)+'</a></li>').join("")+"</ul>");
   for(const cat of sectores){
     const disponibles=lista.filter((ciu:any)=>cuenta(cat.slug,ciu.slug)>0);
-    generar(ruta+"/"+cat.slug,cat.nombre+" en "+nombre,"<ul>"+disponibles.map((ciu:any)=>'<li><a href="/'+cat.slug+'/'+ciu.slug+'">'+esc(ciu.nombre)+'</a></li>').join("")+"</ul>");
+    const nFichas = disponibles.reduce((s:number, ciu:any) => s + cuenta(cat.slug, ciu.slug), 0);
+    const tituloSector = tituloDeSector(cat.nombre, nombre, ambito);
+    generar(ruta+"/"+cat.slug,tituloSector,`<p>${nFichas} ${String(cat.nombre).toLowerCase()} en ${disponibles.length} ${disponibles.length===1?"ciudad":"ciudades"}.</p><ul>`+disponibles.map((ciu:any)=>'<li><a href="/'+cat.slug+'/'+ciu.slug+'">'+esc(cat.nombre)+' en '+esc(ciu.nombre)+'</a></li>').join("")+"</ul>");
   }
  }
 }
@@ -1049,6 +1070,7 @@ for (const cat of categorias) {
     ]),
     canonical: `${BASE_URL}/${cat.slug}`,
     robots: categoriaVacia ? "noindex,follow" : undefined,
+    lcpHtml: `<p id="vem-lcp">${esc(cat.nombre)} en España. ${esc(cat.descripcion)}</p>`,
     schemaJson: [
       migas([
         { name: "Inicio", item: BASE_URL },
@@ -1100,6 +1122,7 @@ for (const cat of categorias) {
         "Directorio Visto en Maps.",
       ]),
       canonical: `${BASE_URL}/${cat.slug}/${ciu.slug}`,
+      robots: locales.length < MIN_FICHAS_INDEXABLES ? "noindex,follow" : undefined,
       schemaJson: [
         migas([
           { name: "Inicio", item: BASE_URL },
@@ -1158,7 +1181,7 @@ for (const cat of categorias) {
         canonical: barrioIgualCiudad
           ? `${BASE_URL}/${cat.slug}/${ciu.slug}`
           : `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}`,
-        robots: barrioIgualCiudad ? "noindex,follow" : undefined,
+        robots: barrioIgualCiudad || barNegocios.length < MIN_FICHAS_INDEXABLES ? "noindex,follow" : undefined,
         schemaJson: [
           migas([
             { name: "Inicio", item: BASE_URL },
@@ -1252,33 +1275,8 @@ for (const cat of categorias) {
   }
 }
 
-// ---- URLs planas heredadas -------------------------------------------------
-// El comodin de vercel.json devolvia 200 a CUALQUIER direccion, y Google llego a
-// indexar /pintores-nekander-bilbao (plana) en vez de la ruta real de 4 niveles.
-// Para no perder esas URLs se crea una pagina por slug que apunta a la ficha
-// buena con canonical + redireccion. Los 20.253 slugs son unicos, asi que no hay
-// ambiguedad. (En vercel.json no caben: el limite son 1.024 redirecciones.)
-const categoriasValidas = new Set((categorias as any[]).map((c) => c.slug));
-let planas = 0;
-for (const neg of negocios as any[]) {
-  if (!categoriasValidas.has(neg.categoria_slug)) continue;
-  planas++;
-  const destino = `/${neg.categoria_slug}/${neg.ciudad_slug}/${neg.barrio_slug}/${neg.slug}`;
-  const ruta = path.join(distDir, neg.slug);
-  fs.mkdirSync(ruta, { recursive: true });
-  fs.writeFileSync(
-    path.join(ruta, "index.html"),
-    `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">` +
-      `<title>${esc(neg.nombre)} | Visto en Maps</title>` +
-      `<link rel="canonical" href="${BASE_URL}${destino}">` +
-      `<meta name="robots" content="noindex,follow">` +
-      `<meta http-equiv="refresh" content="0;url=${destino}">` +
-      `</head><body><p>Esta ficha esta en <a href="${destino}">${esc(neg.nombre)}</a>.</p>` +
-      `<scr` + `ipt>location.replace(${JSON.stringify(destino)});</scr` + `ipt>` +
-      `</body></html>`,
-    "utf-8"
-  );
-}
-console.log(`Paginas planas heredadas: ${planas}`);
+// Las URLs planas /{slug} ya no se publican como HTML 200. El middleware
+// responde 301 a la ficha (o a la ciudad, si el negocio está fuera de España)
+// con el mapa generado en el build. Un 200 con meta refresh contaba como página fina.
 
 console.log(`✅ Pre-rendered: ${count} pages -> ${distDir}`);

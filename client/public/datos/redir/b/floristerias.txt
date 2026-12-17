@@ -1,0 +1,7 @@
+atarfe/granada
+granada/ronda
+huelva/15-nave
+madrid/loc-derecho
+marbella/malaga
+pozuelo-de-alarcon/madrid
+santa-cruz-de-tenerife/calle

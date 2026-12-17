@@ -1,0 +1,4 @@
+barcelona/carrer-de-sabino-arana
+pamplona/navarra
+sevilla/portal-1
+sevilla/portal-2

@@ -1,0 +1,10 @@
+chipiona/cadiz
+cintruenigo/navarra
+durango/bizkaia
+las-palmas/las-palmas
+madrid/salamanca
+pamplona/navarra
+requena/valencia
+sevilla/c-azogue
+vitoria/alava
+vitoria/araba

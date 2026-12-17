@@ -12,7 +12,6 @@ import SearchBar from "@/components/SearchBar";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import EyeLogo from "@/components/EyeLogo";
-import { motion } from "framer-motion";
 import SEOHead from "@/components/SEOHead";
 import { useEventos } from "@/hooks/useEventos";
 import { useBlogDestacado } from "@/hooks/useBlogPosts";
@@ -63,7 +62,7 @@ export default function Home() {
               {name:"Google",icon:"google",url:"https://www.google.com/search?q="+encodeURIComponent("VistoEnMaps directorio negocios locales")},
             ].map(brand=><a key={brand.name} href={brand.url} target="_blank" rel="noopener noreferrer" aria-label={"Consultar Visto en Maps en "+brand.name}><img src={"/marcas/"+brand.icon+".svg"} width={30} height={30} alt="" loading="lazy"/><span>{brand.name}</span></a>)}
           </div>
-          <p className="vem-ai-note">VistoEnMaps.com fue citado en 7 de 240 respuestas de una prueba de búsqueda con IA de OpenAI. <a href="https://oficiovisible.es/metodologia/" target="_blank" rel="noopener noreferrer">Ver estudio (3 de octubre de 2026)</a>. Las marcas no implican colaboración ni recomendación oficial.</p>
+          <p className="vem-ai-note">Cita medida en una prueba de OpenAI (3 de octubre de 2026). Las marcas no implican colaboración. <a href="https://oficiovisible.es/metodologia/" target="_blank" rel="noopener noreferrer">Ver estudio</a>.</p>
         </section>
         <section id="categorias-populares" className="vem-home-section">
           <h2>Categorías populares</h2>
@@ -94,7 +93,7 @@ export default function Home() {
             {["madrid","barcelona","valencia","malaga","sevilla","zaragoza","alicante","granada"].map((slug)=>{
               const city=portada.ciudades.find(c=>c.slug===slug);
               if(!city)return null;
-              return <Link key={slug} href={`/${portada.sectores[0].slug}/${slug}`} className="vem-city-tile" ><img src={cityPhotos[slug].src} alt="" loading="lazy" decoding="async" width={960} height={540} className="vem-city-photo" onError={e=>{e.currentTarget.style.display="none"}}/><span>{city.nombre}</span></Link>;
+              return <Link key={slug} href={`/${portada.sectores[0].slug}/${slug}`} className="vem-city-tile"><picture><source type="image/avif" srcSet={cityPhotos[slug].avif} sizes="(max-width: 768px) 25vw, 240px" /><source type="image/webp" srcSet={cityPhotos[slug].webp} sizes="(max-width: 768px) 25vw, 240px" /><img src={cityPhotos[slug].src} alt="" loading="lazy" decoding="async" width={640} height={305} className="vem-city-photo" onError={e=>{e.currentTarget.style.display="none"}} /></picture><span>{city.nombre}</span></Link>;
             })}
           </div>
           <details className="vem-city-credits"><summary>Créditos de las fotografías</summary><p>Fotografías de Wikimedia Commons, adaptadas al encuadre de las tarjetas.</p><ul>{Object.entries(cityPhotos).map(([slug,p])=><li key={slug}><a href={p.source} target="_blank" rel="noopener noreferrer">{portada.ciudades.find(c=>c.slug===slug)?.nombre||slug}: {p.author}</a> · <a href={p.licenseUrl} target="_blank" rel="noopener noreferrer">{p.license}</a></li>)}</ul></details>
@@ -213,11 +212,7 @@ export default function Home() {
 
       {/* ===== DIRECTORIO: SUPER-CATEGORÍAS ===== */}
       <section className="container py-12 md:py-16">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4 }}
+        <div
           className="flex items-end justify-between mb-8"
         >
           <div>
@@ -232,19 +227,15 @@ export default function Home() {
               Elige categoría, tu ciudad y contacta directamente. Así de fácil.
             </p>
           </div>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {superCategorias.map((sc, index) => (
-            <motion.div
+          {superCategorias.map((sc) => (
+            <div
               key={sc.slug}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-30px" }}
-              transition={{ duration: 0.4, delay: index * 0.08 }}
             >
               <SuperCategoriaCard superCategoria={sc} />
-            </motion.div>
+            </div>
           ))}
         </div>
       </section>
@@ -258,11 +249,7 @@ export default function Home() {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-[#fafaf7] via-purple-500/[0.03] to-[#fafaf7]" />
         <div className="relative container py-12 md:py-16">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
+          <div
             className="flex items-end justify-between mb-8"
           >
             <div>
@@ -284,7 +271,7 @@ export default function Home() {
               Ver todos
               <ArrowRight className="w-4 h-4" />
             </Link>
-          </motion.div>
+          </div>
 
           {eventosLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -294,16 +281,12 @@ export default function Home() {
             </div>
           ) : eventos.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {eventos.slice(0, 4).map((evento, i) => (
-                <motion.div
+              {eventos.slice(0, 4).map((evento) => (
+                <div
                   key={evento.id}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: i * 0.08 }}
                 >
                   <EventoCard evento={evento} />
-                </motion.div>
+                </div>
               ))}
             </div>
           ) : (
@@ -333,11 +316,7 @@ export default function Home() {
       {/* ===== BLOG PREVIEW ===== */}
       {blogLoaded && blogPosts.length > 0 && (
         <section className="container py-12 md:py-16">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
+          <div
             className="flex items-end justify-between mb-8"
           >
             <div>
@@ -359,19 +338,15 @@ export default function Home() {
               Ver todos
               <ArrowRight className="w-4 h-4" />
             </Link>
-          </motion.div>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {blogPosts.slice(0, 3).map((post, i) => (
-              <motion.div
+            {blogPosts.slice(0, 3).map((post) => (
+              <div
                 key={post.slug}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.08 }}
               >
                 <BlogPostCard post={post} />
-              </motion.div>
+              </div>
             ))}
           </div>
 

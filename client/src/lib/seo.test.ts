@@ -15,6 +15,9 @@ describe("tituloPagina", () => {
     const corto = tituloPagina("Contacto");
     expect(corto).toBe("Contacto | Visto en Maps");
     expect(corto.length).toBeLessThanOrEqual(65);
+    const medio = tituloPagina("Guía para contratar un cerrajero de confianza en tu barrio");
+    expect(medio.endsWith("| Visto en Maps")).toBe(false);
+    expect(medio.length).toBeLessThanOrEqual(60);
     const largo = tituloPagina("Herramientas para posicionar tu negocio en Google Maps y en el directorio local de Madrid");
     expect(largo.length).toBeLessThanOrEqual(65);
     expect(largo.startsWith("Herramientas")).toBe(true);

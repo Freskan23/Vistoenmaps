@@ -1,4 +1,6 @@
 import {incorporarFichasEditoriales,incorporarBarriosEditoriales,rutaLaTatuajeria} from "../client/src/data/fichasEditoriales.ts";
+import { negocioFueraDeEspana } from "../shared/fuera-espana.mjs";
+import { MIN_FICHAS_INDEXABLES } from "../shared/indexacion.mjs";
 /**
  * Sitemap index at /sitemap.xml.
  * Children: one per category (listings, split above 45k), one for cities
@@ -19,7 +21,9 @@ const sitemapsDir = path.join(publicDir, "sitemaps");
 const categorias = JSON.parse(fs.readFileSync(path.join(dataDir, "categorias.json"), "utf-8"));
 const ciudades = JSON.parse(fs.readFileSync(path.join(dataDir, "ciudades.json"), "utf-8"));
 const barrios = incorporarBarriosEditoriales(JSON.parse(fs.readFileSync(path.join(dataDir, "barrios.json"), "utf-8")));
-const negocios = incorporarFichasEditoriales(JSON.parse(fs.readFileSync(path.join(dataDir, "negocios.json"), "utf-8")));
+const negocios = incorporarFichasEditoriales(JSON.parse(fs.readFileSync(path.join(dataDir, "negocios.json"), "utf-8"))).filter(
+  (n: any) => !negocioFueraDeEspana(n).fuera,
+);
 
 const BASE_URL = "https://vistoenmaps.com";
 const LIMITE = 45000;
@@ -86,6 +90,7 @@ const paginas: Entrada[] = [
   { loc: "/aviso-legal" },
   { loc: "/privacidad" },
   { loc: "/cookies" },
+  { loc: "/publicidad" },
   { loc: "/destacados" },
   { loc: "/condiciones-contratacion" },
   { loc: "/cancelaciones" },
@@ -138,11 +143,16 @@ for (const cat of categorias) {
     const cityBarrios = barriosPorCiudad.get(ciu.slug) || [];
     const conFichas = cityBarrios.filter((bar: any) => (porBarrio.get(`${cat.slug}|${ciu.slug}|${bar.slug}`) || []).length > 0);
     if (!conFichas.length) continue;
-    lugares.push({ loc: `/${cat.slug}/${ciu.slug}` });
+    const totalCiudad = conFichas.reduce(
+      (suma: number, bar: any) => suma + (porBarrio.get(`${cat.slug}|${ciu.slug}|${bar.slug}`) || []).length,
+      0,
+    );
+    const ciudadIndexable = totalCiudad >= MIN_FICHAS_INDEXABLES;
+    if (ciudadIndexable) lugares.push({ loc: `/${cat.slug}/${ciu.slug}` });
     const barrioUnico = conFichas.length === 1;
     for (const bar of conFichas) {
       const grupo = porBarrio.get(`${cat.slug}|${ciu.slug}|${bar.slug}`) || [];
-      if (!barrioUnico) {
+      if (ciudadIndexable && !barrioUnico && grupo.length >= MIN_FICHAS_INDEXABLES) {
         lugares.push({ loc: `/${cat.slug}/${ciu.slug}/${bar.slug}` });
       }
       if (!fichasPorCat.has(cat.slug)) fichasPorCat.set(cat.slug, []);
