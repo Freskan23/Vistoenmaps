@@ -1,183 +1,92 @@
+import { useState } from "react";
 import { Link, useLocation } from "wouter";
+import { ArrowRight, ChevronDown, ChevronRight, Store, Layers, MapPin, Megaphone, ShieldCheck, Building2 } from "lucide-react";
 import AdSlot from "@/components/ads/AdSlot";
 import resumen from "@/data/resumen.json";
-import EyeLogo from "@/components/EyeLogo";
-import { ArrowRight } from "lucide-react";
+import "./footer.css";
 
-/**
- * Pie de pagina.
- *
- * OJO con el tamaño: antes pintaba TODAS las ciudades y, al pasar de 12 a 1.069,
- * el pie se quedo en 1.082 enlaces y 34.000 px de alto en cada pagina. Eso se
- * come el presupuesto de rastreo de Google y en movil es un scroll infinito.
- * Ahora se muestra un numero fijo y corto de enlaces, elegidos por volumen real
- * de negocios, que es justo lo que interesa enlazar desde todas las paginas.
- */
-
-const MAX_POR_COLUMNA = 8;
-
-/**
- * Los contadores salen de `resumen.json` (88 KB): totales y rankings ya
- * calculados. NO se puede importar negocios.json aqui — son 20 MB y el pie
- * esta en TODAS las paginas.
- */
-const topCategorias = resumen.topCategorias.slice(0, MAX_POR_COLUMNA);
-const topCombos = resumen.topCombos.slice(0, MAX_POR_COLUMNA).map((c) => ({
-  href: `/${c.categoria}/${c.ciudad}`,
-  texto: c.texto,
-}));
-const TOTAL_NEGOCIOS = resumen.totalNegocios;
-const TOTAL_CATEGORIAS = resumen.totalCategorias;
-const totalCiudades = resumen.totalCiudades;
-
-const formato = new Intl.NumberFormat("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions);
-
-export default function Footer() {
+type FooterLink = { href: string; label: string };
+const formato = new Intl.NumberFormat("es-ES", {useGrouping:"always"} as Intl.NumberFormatOptions);
+const sectores: FooterLink[] = resumen.topCategorias.slice(0,6).map(c=>({href:"/"+c.slug,label:c.nombre}));
+const conteos=resumen.porCategoriaCiudad as Record<string,Record<string,number>>;
+const ciudades: FooterLink[]=resumen.topCiudades.slice(0,6).flatMap(c=>{
+  const mejor=Object.entries(conteos).map(([sector,porCiudad])=>({sector,n:porCiudad[c.slug]||0})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n)[0];
+  const cat=resumen.topCategorias.find(x=>x.slug===mejor?.sector);
+  return mejor?[{href:"/"+mejor.sector+"/"+c.slug,label:(cat?.nombre||mejor.sector.replace(/-/g," "))+" en "+c.nombre}]:[];
+});
+const recursos:FooterLink[]=[
+  {href:"/criterios",label:"Cómo elegimos"},
+  {href:"/blog",label:"Blog y guías locales"},
+  {href:"/herramientas",label:"Herramientas"},
+  {href:"/eventos",label:"Eventos"},
+  {href:"/contacto",label:"Contacto"},
+];
+const profesionales:FooterLink[]=[
+  {href:"/alta",label:"Registrar negocio"},
+  {href:"/alta",label:"Reclamar ficha"},
+  {href:"/destacados",label:"Destacar mi ficha"},
+  {href:"/publicidad",label:"Contratar publicidad"},
+  {href:"/para-negocios",label:"Soluciones para negocios"},
+  {href:"/agencias-seo",label:"Para agencias SEO"},
+  {href:"/dashboard",label:"Panel privado"},
+];
+const legales:FooterLink[]=[
+  {href:"/aviso-legal",label:"Aviso legal"},
+  {href:"/privacidad",label:"Privacidad"},
+  {href:"/cookies",label:"Cookies"},
+  {href:"/condiciones-contratacion",label:"Condiciones"},
+  {href:"/cancelaciones",label:"Cancelaciones"},
+];
+function Enlaces({items}:{items:FooterLink[]}){
+  return <ul className="vem-footer-links">{items.map((item)=><li key={item.label}><Link href={item.href}><ChevronRight size={14} aria-hidden="true"/><span>{item.label}</span></Link></li>)}</ul>;
+}
+function Columna({titulo,items,extra}:{titulo:string;items:FooterLink[];extra?:FooterLink[]}){
+  const [abierto,setAbierto]=useState(false);
+  return <section className="vem-footer-column">
+    <h3 className="vem-footer-desktop-heading">{titulo}</h3>
+    <button type="button" className="vem-footer-mobile-heading" aria-expanded={abierto} onClick={()=>setAbierto(x=>!x)}>{titulo}<ChevronDown size={18} className={abierto?"vem-footer-open-chevron":""} aria-hidden="true"/></button>
+    <div className={"vem-footer-column-content"+(abierto?" is-open":"")}><Enlaces items={items}/>{extra&&<div className="vem-footer-more"><Enlaces items={extra}/></div>}</div>
+  </section>;
+}
+export default function Footer(){
   const [ruta]=useLocation();
-  const excluir=/^\/(publicidad|destacados|aviso-legal|privacidad|cookies|condiciones-contratacion|cancelaciones|404|admin|dashboard|login|register)(\/|$)/.test(ruta);
-  return (
-    <>
-    {!excluir&&<div className="container pt-6 pb-8"><AdSlot slot="footer" /></div>}
-    <footer className="bg-primary text-primary-foreground mt-auto relative overflow-hidden">
-      {/* Halo suave de fondo */}
-      <div className="absolute -bottom-32 -right-32 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px]" />
-
-      <div className="relative container py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 md:gap-10">
-          {/* Marca + cifras reales */}
-          <div className="sm:col-span-2 md:col-span-1">
-            <div className="flex items-center gap-2 mb-4">
-              <EyeLogo size={32} />
+  const excluir=/^\/(publicidad|destacados|aviso-legal|privacidad|cookies|condiciones-contratacion|cancelaciones|404|admin|dashboard|login|register|panel)(\/|$)/.test(ruta);
+  const stats=[
+    {label:"Negocios",n:resumen.totalNegocios,Icon:Store},
+    {label:"Sectores",n:resumen.totalCategorias,Icon:Layers},
+    {label:"Ciudades",n:resumen.totalCiudades,Icon:MapPin},
+  ];
+  return <>
+    {!excluir&&<div className="container pt-6 pb-8"><AdSlot slot="footer"/></div>}
+    <footer className="vem-footer" aria-label="Pie de página">
+      <div className="container vem-footer-inner">
+        {!excluir&&<section className="vem-footer-commercial" aria-labelledby="vem-footer-cta-title">
+          <div className="vem-footer-cta-copy">
+            <span className="vem-footer-eyebrow"><Megaphone size={15} aria-hidden="true"/> VISIBILIDAD PARA PROFESIONALES</span>
+            <h2 id="vem-footer-cta-title">Haz que tu negocio destaque <span>en Visto en Maps</span></h2>
+            <p>Da a conocer tus servicios, llega a nuevos clientes y gana presencia en el directorio.</p>
+            <div className="vem-footer-actions">
+              <Link href="/publicidad" className="vem-footer-primary"><Megaphone size={19} aria-hidden="true"/> Contratar publicidad <ArrowRight size={17} aria-hidden="true"/></Link>
+              <Link href="/alta" className="vem-footer-secondary"><Store size={19} aria-hidden="true"/> Reclamar mi negocio</Link>
             </div>
-            <p className="text-primary-foreground/70 text-sm leading-relaxed">
-              El directorio de negocios locales de España. Teléfonos, horarios,
-              direcciones y valoraciones publicadas en Google Maps, sin registros ni intermediarios.
-            </p>
-
-            <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-lg bg-primary-foreground/5 py-2">
-                <dt className="text-[11px] uppercase tracking-wide text-primary-foreground/90">
-                  Negocios
-                </dt>
-                <dd className="text-base font-bold">{formato.format(TOTAL_NEGOCIOS)}</dd>
-              </div>
-              <div className="rounded-lg bg-primary-foreground/5 py-2">
-                <dt className="text-[11px] uppercase tracking-wide text-primary-foreground/90">
-                  Sectores
-                </dt>
-                <dd className="text-base font-bold">{TOTAL_CATEGORIAS}</dd>
-              </div>
-              <div className="rounded-lg bg-primary-foreground/5 py-2">
-                <dt className="text-[11px] uppercase tracking-wide text-primary-foreground/90">
-                  Ciudades
-                </dt>
-                <dd className="text-base font-bold">{formato.format(totalCiudades)}</dd>
-              </div>
-            </dl>
-
-            <Link
-              href="/alta"
-              className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm transition-transform hover:scale-[1.03]"
-            >
-              Destaca tu negocio
-              <ArrowRight className="w-4 h-4" />
-            </Link>
           </div>
-
-          {/* Sectores con mas negocios */}
-          <div>
-            <h3 className="font-bold text-sm uppercase tracking-wider mb-4 text-primary-foreground/80">
-              Servicios
-            </h3>
-            <ul className="space-y-2">
-              {topCategorias.map((cat) => (
-                <li key={cat.slug}>
-                  <Link
-                    href={`/${cat.slug}`}
-                    className="text-sm text-primary-foreground/70 hover:text-primary-foreground transition-colors"
-                  >
-                    {cat.nombre}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link
-                  href="/directorios"
-                  className="text-sm font-semibold text-[#FCC44E] hover:underline"
-                >
-                  Ver los {TOTAL_CATEGORIAS} sectores
-                </Link>
-              </li>
-            </ul>
+          <dl className="vem-footer-stats">{stats.map(({label,n,Icon})=><div key={label} className="vem-footer-stat"><dt><span className="vem-footer-stat-icon"><Icon size={25} aria-hidden="true"/></span><span>{label}</span></dt><dd>{formato.format(n)}</dd></div>)}</dl>
+        </section>}
+        <div className="vem-footer-nav">
+          <div className="vem-footer-brand">
+            <Link href="/" className="vem-footer-logo" aria-label="Visto en Maps, inicio"><img src="/logo-pin.png" width={39} height={48} alt="" loading="lazy"/><span>Visto en <b>Maps</b></span></Link>
+            <p>El directorio de negocios locales de España. Descubre, compara y contacta con empresas de tu zona.</p>
+            <Enlaces items={recursos}/>
           </div>
-
-          {/* Lo mas buscado: categoria + ciudad (paginas que existen y tienen negocios) */}
-          <div>
-            <h3 className="font-bold text-sm uppercase tracking-wider mb-4 text-primary-foreground/80">
-              Lo más buscado
-            </h3>
-            <ul className="space-y-2">
-              {topCombos.map((c) => (
-                <li key={c.href}>
-                  <Link
-                    href={c.href}
-                    className="text-sm text-primary-foreground/70 hover:text-primary-foreground transition-colors"
-                  >
-                    {c.texto}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Recursos y legal */}
-          <div>
-            <h3 className="font-bold text-sm uppercase tracking-wider mb-4 text-primary-foreground/80">
-              Visto en Maps
-            </h3>
-            <ul className="space-y-2">
-              {[
-                { href: "/precios", label: "Antes de contratar" },
-                { href: "/herramientas", label: "Herramientas" },
-                { href: "/criterios", label: "Cómo elegimos" },
-                { href: "/blog", label: "Blog" },
-                { href: "/blog/consultores-seo-local-espana", label: "Consultores SEO local" },
-                { href: "/eventos", label: "Eventos" },
-                { href: "/directorios", label: "Directorios" },
-                { href: "/publicidad", label: "Contratar publicidad" },
-                { href: "/destacados", label: "Destacar ficha" },
-                { href: "/comunidades", label: "Comunidades autónomas" },
-                { href: "/provincias", label: "Provincias" },
-                { href: "/contacto", label: "Contacto" },
-                { href: "/aviso-legal", label: "Aviso legal" },
-                { href: "/condiciones-contratacion", label: "Condiciones de contratación" },
-                { href: "/cancelaciones", label: "Cancelaciones" },
-                { href: "/privacidad", label: "Privacidad" },
-                { href: "/cookies", label: "Cookies" },
-              ].map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-sm text-primary-foreground/70 hover:text-primary-foreground transition-colors"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <Columna titulo="Sectores populares" items={sectores} extra={[{href:"/directorios",label:"Explorar sectores"},{href:"/precios",label:"Guías de precios"}]}/>
+          <Columna titulo="Ciudades y servicios" items={ciudades} extra={[{href:"/comunidades",label:"Comunidades autónomas"},{href:"/provincias",label:"Todas las provincias"}]}/>
+          <Columna titulo="Para negocios" items={profesionales}/>
         </div>
-
-        <div className="border-t border-primary-foreground/5 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-primary-foreground/50">
-            © {new Date().getFullYear()} Visto en Maps · Directorio de negocios locales de España
-          </p>
-          <p className="text-xs text-primary-foreground/40">
-            Datos públicos de fichas de Google Maps · Mapas de OpenStreetMap
-          </p>
+        <div className="vem-footer-bottom">
+          <div><p>© {new Date().getFullYear()} Visto en Maps · España</p><p className="vem-footer-source">Datos de negocios locales · Mapas de OpenStreetMap</p></div>
+          <nav aria-label="Información legal" className="vem-footer-legal">{legales.map(item=><Link key={item.href} href={item.href}>{item.label}</Link>)}</nav>
         </div>
       </div>
     </footer>
-    </>
-  );
+  </>;
 }
