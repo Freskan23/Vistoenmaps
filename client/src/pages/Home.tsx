@@ -19,6 +19,14 @@ import AdSlot from "@/components/ads/AdSlot";
 import portada from "@/data/portada.json";
 import { valoracionVisible } from "@/lib/seo";
 
+const aiPlatforms = [
+  {name:"Google",icon:"google",url:"https://www.google.com/search?q="+encodeURIComponent("VistoEnMaps directorio negocios locales")},
+  {name:"ChatGPT",icon:"chatgpt",url:"https://chatgpt.com/?q="+encodeURIComponent("Busca información sobre VistoEnMaps.com, directorio español de negocios locales.")},
+  {name:"Gemini",icon:"gemini",url:"https://gemini.google.com/"},
+  {name:"Claude",icon:"claude",url:"https://claude.ai/"},
+  {name:"Grok",icon:"grok",url:"https://grok.com/"},
+];
+
 export default function Home() {
   const { eventos, loading: eventosLoading } = useEventos({ limit: 4 });
   const { posts: blogPosts, loaded: blogLoaded } = useBlogDestacado();
@@ -51,19 +59,19 @@ export default function Home() {
         </div>
       </section>
       <div className="vem-home-wrap vem-home-main">
-        <section className="vem-ai-strip" aria-labelledby="vem-ai-title">
-          <h2 id="vem-ai-title">Visibilidad en buscadores e inteligencia artificial</h2>
-          <p>Comprueba cómo aparece Visto en Maps en las plataformas que utilizan tus clientes.</p>
-          <div className="vem-ai-brands">
-            {[
-              {name:"Gemini",icon:"gemini",url:"https://gemini.google.com/"},
-              {name:"Claude",icon:"claude",url:"https://claude.ai/"},
-              {name:"Grok",icon:"grok",url:"https://grok.com/"},
-              {name:"ChatGPT",icon:"chatgpt",url:"https://chatgpt.com/?q="+encodeURIComponent("Busca información sobre VistoEnMaps.com, directorio español de negocios locales.")},
-              {name:"Google",icon:"google",url:"https://www.google.com/search?q="+encodeURIComponent("VistoEnMaps directorio negocios locales")},
-            ].map(brand=><a key={brand.name} href={brand.url} target="_blank" rel="noopener noreferrer" aria-label={"Consultar Visto en Maps en "+brand.name}><img src={"/marcas/"+brand.icon+".svg"} width={30} height={30} alt="" loading="lazy"/><span>{brand.name}</span></a>)}
-          </div>
-          <p className="vem-ai-note">Cita medida en una prueba de OpenAI (3 de octubre de 2026). Las marcas no implican colaboración. <a href="https://oficiovisible.es/metodologia/" target="_blank" rel="noopener noreferrer">Ver estudio</a>.</p>
+        <section className="vem-ai-compact" aria-label="Visibilidad en buscadores e inteligencia artificial">
+          <details id="vem-ai-title">
+            <summary>
+              <span className="vem-ai-compact-title">Visibilidad en Google <span>y asistentes de IA</span></span>
+              <span className="vem-ai-compact-logos" aria-hidden="true">{aiPlatforms.map(brand=><img key={brand.icon} src={"/marcas/"+brand.icon+".svg"} width={23} height={23} alt=""/>)}</span>
+              <span className="vem-ai-compact-more"><span className="vem-ai-more-closed">Ver más</span><span className="vem-ai-more-open">Ver menos</span><ArrowRight size={15} aria-hidden="true"/></span>
+            </summary>
+            <div className="vem-ai-compact-detail">
+              <p>Consulta Visto en Maps en estas plataformas y comprueba los resultados.</p>
+              <div className="vem-ai-detail-links">{aiPlatforms.map(brand=><a key={brand.icon} href={brand.url} target="_blank" rel="noopener noreferrer" aria-label={"Consultar Visto en Maps en "+brand.name}><img src={"/marcas/"+brand.icon+".svg"} width={20} height={20} alt=""/>{brand.name}</a>)}</div>
+              <p className="vem-ai-compact-note">Cita medida en una prueba de OpenAI (3 de octubre de 2026). Las marcas no implican colaboración. <a href="https://oficiovisible.es/metodologia/" target="_blank" rel="noopener noreferrer">Ver estudio</a>.</p>
+            </div>
+          </details>
         </section>
         <section id="categorias-populares" className="vem-home-section">
           <h2>Categorías populares</h2>
