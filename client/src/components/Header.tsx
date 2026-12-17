@@ -1,441 +1,77 @@
-import { Link, useLocation } from "wouter";
-import { Menu, User, ArrowRight, BookOpen, Mail, X, Search, ArrowLeft, Calendar, Newspaper } from "lucide-react";
-import { useState, useEffect, useCallback } from "react";
-import { categorias } from "@/data";
+import { Link,useLocation } from "wouter";
+import { Menu,User,ArrowRight,BookOpen,Mail,Search,Calendar,Newspaper,Store,MapPin,Globe,Megaphone,ChevronDown,LayoutGrid,Home as HomeIcon,Wrench } from "lucide-react";
+import { useState,useEffect,useRef } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { categorias,superCategorias } from "@/data";
 import SearchBar from "@/components/SearchBar";
 import CategoryIcon from "@/components/CategoryIcon";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import EyeLogo from "@/components/EyeLogo";
 
-/* ------------------------------------------------------------------ */
-/*  Accent colors per category (matches CiudadPage pattern)           */
-/* ------------------------------------------------------------------ */
-const CAT_ACCENTS = [
-  { bg: "bg-blue-500/10", text: "text-blue-400", border: "border-blue-500/20", hover: "hover:bg-blue-500/15" },
-  { bg: "bg-emerald-500/10", text: "text-emerald-400", border: "border-emerald-500/20", hover: "hover:bg-emerald-500/15" },
-  { bg: "bg-amber-500/10", text: "text-amber-400", border: "border-amber-500/20", hover: "hover:bg-amber-500/15" },
-  { bg: "bg-violet-500/10", text: "text-violet-400", border: "border-violet-500/20", hover: "hover:bg-violet-500/15" },
-  { bg: "bg-rose-500/10", text: "text-rose-400", border: "border-rose-500/20", hover: "hover:bg-rose-500/15" },
-  { bg: "bg-cyan-500/10", text: "text-cyan-400", border: "border-cyan-500/20", hover: "hover:bg-cyan-500/15" },
+interface HeaderProps {variant?:"transparent"|"solid"|"home"}
+const explorar=[
+ {href:"/comunidades",label:"Comunidades autónomas",icon:MapPin},
+ {href:"/provincias",label:"Provincias",icon:Globe},
+ {href:"/eventos",label:"Eventos",icon:Calendar},
+ {href:"/blog",label:"Blog y guías",icon:Newspaper},
+ {href:"/precios",label:"Antes de contratar",icon:BookOpen},
+ {href:"/herramientas",label:"Herramientas",icon:Wrench},
+ {href:"/directorios",label:"Directorios",icon:LayoutGrid},
+ {href:"/contacto",label:"Contacto",icon:Mail},
 ];
-
-interface HeaderProps {
-  variant?: "transparent" | "solid";
-}
-
-export default function Header({ variant = "solid" }: HeaderProps) {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const { isAuthenticated, user } = useAuth();
-  const [location] = useLocation();
-
-  useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", handler, { passive: true });
-    return () => window.removeEventListener("scroll", handler);
-  }, []);
-
-  // Close menu on route change
-  useEffect(() => {
-    setMenuOpen(false);
-    setSearchOpen(false);
-  }, [location]);
-
-  // Open menu from FloatingEye tap
-  useEffect(() => {
-    const open = () => setMenuOpen(true);
-    window.addEventListener("openMobileMenu", open);
-    return () => window.removeEventListener("openMobileMenu", open);
-  }, []);
-
-  // Lock body scroll when menu is open
-  useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => { document.body.style.overflow = ""; };
-  }, [menuOpen]);
-
-  const closeMenu = useCallback(() => {
-    setMenuOpen(false);
-    setSearchOpen(false);
-  }, []);
-
-  const isTransparent = variant === "transparent" && !scrolled;
-
-  return (
-    <>
-      <header
-        className={cn(
-          "sticky top-0 z-50 transition-all duration-300",
-          isTransparent
-            ? "bg-transparent border-b border-transparent"
-            : "bg-background/95 backdrop-blur-md border-b border-border/50 shadow-sm"
-        )}
-      >
-        <div className="container">
-          <div
-            className={cn(
-              "flex items-center justify-between transition-all duration-300",
-              scrolled ? "h-14" : "h-16"
-            )}
-          >
-            {/* Logo — EyeLogo + brand name with fun typography */}
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="group-hover:scale-105 transition-transform">
-                <EyeLogo size={44} />
-              </div>
-              <div className="flex flex-col leading-none">
-                <span className={cn(
-                  "text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.2em]",
-                  isTransparent ? "text-white/60" : "text-muted-foreground"
-                )}>
-                  Visto en
-                </span>
-                <span
-                  className="text-base sm:text-lg font-black tracking-tight bg-gradient-to-r from-[#fcc44e] via-[#f5a623] to-[#C45B28] bg-clip-text text-transparent"
-                  style={{ fontFamily: "'Outfit', 'Inter', sans-serif", lineHeight: 1.1 }}
-                >
-                  Maps
-                </span>
-              </div>
-            </Link>
-
-            {/*
-              Search. En la PORTADA no se pinta: ahi ya hay un buscador grande
-              justo debajo y salian dos iguales, gastando alto de pantalla para
-              nada (lo primero que se ve deberia ser contenido util).
-            */}
-            {!isTransparent && (
-              <div className="hidden md:block w-[min(42vw,520px)] mx-4">
-                <SearchBar variant="header" />
-              </div>
-            )}
-
-            {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-6">
-              {[
-                { href: "/directorio/servicios", label: "Sectores" },
-                { href: "/eventos", label: "Eventos" },
-                { href: "/blog", label: "Blog" },
-                { href: "/precios", label: "Antes de contratar" },
-              ].map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "text-sm font-medium transition-colors",
-                    isTransparent
-                      ? "text-white/70 hover:text-white"
-                      : "text-muted-foreground hover:text-primary"
-                  )}
-                >
-                  {item.label}
-                </Link>
-              ))}
-
-              {isAuthenticated ? (
-                <Link
-                  href={user?.role === 'admin' ? '/admin' : '/dashboard'}
-                  className={cn(
-                    "flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-full transition-all",
-                    isTransparent
-                      ? "bg-white/10 text-white hover:bg-white/20"
-                      : "bg-primary text-primary-foreground hover:bg-primary/90"
-                  )}
-                >
-                  <User className="w-4 h-4" />
-                  {user?.role === 'admin' ? 'Admin' : 'Mi Cuenta'}
-                </Link>
-              ) : (
-                <Link
-                  href="/login"
-                  className={cn(
-                    "text-sm font-medium transition-colors",
-                    isTransparent
-                      ? "text-white/70 hover:text-white"
-                      : "text-muted-foreground hover:text-primary"
-                  )}
-                >
-                  Acceso Negocios
-                </Link>
-              )}
-            </nav>
-
-            {/* Mobile Menu Trigger */}
-            <button
-              onClick={() => setMenuOpen(true)}
-              className={cn(
-                "md:hidden p-2 rounded-xl transition-colors",
-                isTransparent
-                  ? "text-white hover:bg-white/10"
-                  : "text-foreground hover:bg-secondary"
-              )}
-              aria-label="Abrir menú"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* En móvil el buscador debe estar visible en TODAS las páginas: no
-              escondido detrás del menú. La ubicación se pide desde el botón. */}
-          <div className={cn(
-            "md:hidden pb-3 transition-colors",
-            isTransparent ? "text-white" : "text-foreground"
-          )}>
-            <SearchBar variant={isTransparent ? "hero" : "header"} />
-          </div>
-        </div>
-      </header>
-
-      {/* ================================================================ */}
-      {/*  MOBILE MENU — Full-screen dark overlay with EyeLogo             */}
-      {/* ================================================================ */}
-
-      {/* Backdrop */}
-      <div
-        className={cn(
-          "fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm transition-opacity duration-300 md:hidden",
-          menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-        )}
-        onClick={closeMenu}
-      />
-
-      {/* Slide-in panel */}
-      <div
-        className={cn(
-          "fixed inset-y-0 right-0 z-[101] w-[85vw] max-w-[360px] md:hidden",
-          "transition-transform duration-300 ease-out",
-          menuOpen ? "translate-x-0" : "translate-x-full"
-        )}
-      >
-        {/* Dark gradient background with texture */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0a1628] via-[#0f2035] to-[#142d45]">
-          {/* Ambient orbs */}
-          <div className="absolute -top-20 -right-20 w-72 h-72 bg-blue-500/8 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-32 -left-16 w-56 h-56 bg-cyan-500/6 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute top-1/3 right-1/4 w-40 h-40 bg-violet-500/5 rounded-full blur-3xl pointer-events-none" />
-
-          {/* Dot grid pattern */}
-          <div
-            className="absolute inset-0 pointer-events-none opacity-[0.03]"
-            style={{
-              backgroundImage: "radial-gradient(circle, #ffffff 1px, transparent 1px)",
-              backgroundSize: "20px 20px",
-            }}
-          />
-        </div>
-
-        {/* Content */}
-        <div className="relative h-full flex flex-col overflow-x-hidden overflow-y-auto">
-
-          {/* ---- Top bar: Close + Search icon ---- */}
-          <div className="flex items-center justify-between px-4 pt-4">
-            {/* Search toggle / back button */}
-            {searchOpen ? (
-              <button
-                onClick={() => setSearchOpen(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-colors"
-                aria-label="Volver"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-            ) : (
-              <button
-                onClick={() => setSearchOpen(true)}
-                className="w-8 h-8 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 text-cyan-400/80 hover:text-cyan-300 hover:bg-white/10 transition-colors"
-                aria-label="Buscar"
-              >
-                <Search className="w-4 h-4" />
-              </button>
-            )}
-
-            {/* Close button */}
-            <button
-              onClick={closeMenu}
-              className="w-8 h-8 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-colors"
-              aria-label="Cerrar menú"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* ---- Search mode: SearchBar + Maper visible ---- */}
-          <div
-            className={cn(
-              "overflow-hidden transition-all duration-400 ease-out",
-              searchOpen ? "max-h-[200px] opacity-100" : "max-h-0 opacity-0"
-            )}
-          >
-            <div className="px-5 pt-4 pb-2 flex items-center gap-3">
-              <div className="shrink-0">
-                <EyeLogo size={52} />
-              </div>
-              <div className="flex-1">
-                <SearchBar variant="hero" />
-              </div>
-            </div>
-          </div>
-
-          {/* ---- Logo Section (hidden when search is open) ---- */}
-          <div
-            className={cn(
-              "w-full px-6 flex flex-col items-center transition-all duration-400 ease-out",
-              searchOpen ? "max-h-0 opacity-0 overflow-hidden pt-0 pb-0" : "max-h-[200px] opacity-100 pt-8 pb-3"
-            )}
-          >
-            <div
-              className={cn(
-                "transition-all duration-500 ease-out",
-                menuOpen && !searchOpen ? "opacity-100 scale-100" : "opacity-0 scale-75"
-              )}
-              style={{ transitionDelay: menuOpen && !searchOpen ? "200ms" : "0ms" }}
-            >
-              <EyeLogo size={80} />
-            </div>
-            <div
-              className={cn(
-                "w-full mt-2 text-center transition-all duration-500 ease-out",
-                menuOpen && !searchOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
-              )}
-              style={{ transitionDelay: menuOpen && !searchOpen ? "300ms" : "0ms" }}
-            >
-              <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/40 block">
-                Visto en
-              </span>
-              <span
-                className="block text-xl font-black tracking-tight bg-gradient-to-r from-[#fcc44e] via-[#f5a623] to-[#C45B28] bg-clip-text text-transparent"
-                style={{ fontFamily: "'Outfit', 'Inter', sans-serif" }}
-              >
-                Maps
-              </span>
-            </div>
-          </div>
-
-          {/* ---- Divider ---- */}
-          <div className="mx-5 border-t border-white/[0.08]" />
-
-          {/* ---- Categories ---- */}
-          <div className="px-5 pt-4 pb-2">
-            <p
-              className={cn(
-                "text-[10px] font-bold uppercase tracking-[0.2em] text-white/30 mb-3 transition-all duration-400 ease-out",
-                menuOpen ? "opacity-100" : "opacity-0"
-              )}
-              style={{ transitionDelay: menuOpen ? "300ms" : "0ms" }}
-            >
-              Servicios
-            </p>
-            <div className="space-y-1.5">
-              {categorias.map((cat, i) => {
-                const accent = CAT_ACCENTS[i % CAT_ACCENTS.length];
-                return (
-                  <Link
-                    key={cat.slug}
-                    href={`/${cat.slug}`}
-                    onClick={closeMenu}
-                    className={cn(
-                      "flex items-center gap-3 py-2.5 px-3 rounded-xl transition-all duration-300 group",
-                      accent.hover,
-                      menuOpen ? "opacity-100 translate-x-0" : "opacity-0 translate-x-6"
-                    )}
-                    style={{
-                      transitionDelay: menuOpen ? `${320 + i * 50}ms` : "0ms",
-                    }}
-                  >
-                    <div className={cn(
-                      "w-9 h-9 rounded-lg flex items-center justify-center border transition-colors duration-300",
-                      accent.bg, accent.border
-                    )}>
-                      <CategoryIcon iconName={cat.icono} className={cn("w-4 h-4", accent.text)} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className="text-sm font-semibold text-white/90 group-hover:text-white transition-colors">
-                        {cat.nombre}
-                      </span>
-                    </div>
-                    <ArrowRight className="w-3.5 h-3.5 text-white/20 group-hover:text-white/50 group-hover:translate-x-0.5 transition-all duration-300" />
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* ---- Divider ---- */}
-          <div className="mx-5 border-t border-white/[0.06] my-2" />
-
-          {/* ---- Extra Links ---- */}
-          <div className="px-5 pb-4">
-            <div className="space-y-1">
-              {[
-                { href: "/eventos", icon: Calendar, label: "Eventos", iconColor: "text-purple-400/70" },
-                { href: "/blog", icon: Newspaper, label: "Blog", iconColor: "text-amber-400/70" },
-                { href: "/directorios", icon: BookOpen, label: "Directorios", iconColor: "text-white/50" },
-                { href: "/contacto", icon: Mail, label: "Contacto", iconColor: "text-white/50" },
-              ].map((item, i) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={closeMenu}
-                  className={cn(
-                    "flex items-center gap-3 py-2.5 px-3 rounded-xl hover:bg-white/5 transition-all duration-300 group",
-                    menuOpen ? "opacity-100 translate-x-0" : "opacity-0 translate-x-6"
-                  )}
-                  style={{ transitionDelay: menuOpen ? `${320 + categorias.length * 50 + i * 50}ms` : "0ms" }}
-                >
-                  <div className="w-9 h-9 rounded-lg flex items-center justify-center bg-white/5 border border-white/10">
-                    <item.icon className={cn("w-4 h-4", item.iconColor)} />
-                  </div>
-                  <span className="text-sm font-semibold text-white/70 group-hover:text-white/90 transition-colors">
-                    {item.label}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* ---- Spacer ---- */}
-          <div className="flex-1 min-h-4" />
-
-          {/* ---- Auth CTA (bottom) ---- */}
-          <div
-            className={cn(
-              "px-5 pb-6 transition-all duration-500 ease-out",
-              menuOpen ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-            )}
-            style={{ transitionDelay: menuOpen ? `${420 + categorias.length * 50}ms` : "0ms" }}
-          >
-            {isAuthenticated ? (
-              <Link
-                href={user?.role === 'admin' ? '/admin' : '/dashboard'}
-                onClick={closeMenu}
-                className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl font-semibold text-sm bg-gradient-to-r from-[#fcc44e] via-[#f5a623] to-[#e88d0c] text-[#0a1628] hover:shadow-lg hover:shadow-amber-500/20 transition-all duration-300"
-              >
-                <User className="w-4 h-4" />
-                {user?.role === 'admin' ? 'Panel Admin' : 'Mi Cuenta'}
-              </Link>
-            ) : (
-              <Link
-                href="/login"
-                onClick={closeMenu}
-                className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl font-semibold text-sm bg-gradient-to-r from-[#fcc44e] via-[#f5a623] to-[#e88d0c] text-[#0a1628] hover:shadow-lg hover:shadow-amber-500/20 transition-all duration-300"
-              >
-                <User className="w-4 h-4" />
-                Acceso Negocios
-              </Link>
-            )}
-
-            {/* Brand tagline */}
-            <p className="text-center text-[10px] text-white/20 mt-3 tracking-wide">
-              Profesionales verificados en Google Maps
-            </p>
-          </div>
-        </div>
-      </div>
-    </>
-  );
+export default function Header({variant="solid"}:HeaderProps){
+ const [scrolled,setScrolled]=useState(false);
+ const [menuOpen,setMenuOpen]=useState(false);
+ const [grupo,setGrupo]=useState<string|null>(null);
+ const [filtro,setFiltro]=useState("");
+ const {isAuthenticated,user}=useAuth();
+ const [location]=useLocation();
+ const trigger=useRef<HTMLButtonElement>(null);
+ const isHome=variant==="home";
+ const isTransparent=variant==="transparent"&&!scrolled;
+ const cuenta=isAuthenticated?(user?.role==="admin"?"/admin":"/dashboard"):"/login";
+ const cuentaLabel=isAuthenticated?(user?.role==="admin"?"Panel de administración":"Mi cuenta"):"Acceso negocios";
+ const close=()=>setMenuOpen(false);
+ useEffect(()=>{const onScroll=()=>setScrolled(window.scrollY>50);onScroll();window.addEventListener("scroll",onScroll,{passive:true});return()=>window.removeEventListener("scroll",onScroll)},[]);
+ useEffect(()=>{setMenuOpen(false);setGrupo(null);setFiltro("")},[location]);
+ useEffect(()=>{const open=()=>setMenuOpen(true);window.addEventListener("openMobileMenu",open);return()=>window.removeEventListener("openMobileMenu",open)},[]);
+ const normalizar=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+ const buscar=normalizar(filtro);
+ const resultados=buscar?categorias.filter(c=>normalizar(c.nombre).includes(buscar)):[];
+ const agrupadas=new Set(superCategorias.flatMap(g=>g.categorias));
+ const otros=categorias.filter(c=>!agrupadas.has(c.slug));
+ const navLink=cn("whitespace-nowrap px-2 py-2 rounded-lg text-sm font-semibold transition-colors",isTransparent?"text-white/90 hover:bg-white/10":"text-slate-700 hover:bg-slate-100 hover:text-[#102e45]");
+ const drawerLink="flex items-center gap-3 min-h-11 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100";
+ const renderCat=(c:(typeof categorias)[number])=><Link key={c.slug} href={"/"+c.slug} onClick={close} className={drawerLink}><CategoryIcon iconName={c.icono} className="w-4 h-4 shrink-0 text-[#1B4965]"/><span className="flex-1">{c.nombre}</span><ArrowRight className="w-3.5 h-3.5 text-slate-400"/></Link>;
+ return <><header className={cn("sticky top-0 z-50",isHome?"bg-white border-b border-slate-100":isTransparent?"bg-transparent border-b border-transparent":"bg-background/95 backdrop-blur-md border-b border-border/50 shadow-sm")}>
+ <div className="container"><div className="flex min-h-[64px] items-center justify-between gap-2 py-2 sm:gap-4">
+ <Link href="/" className="flex items-center gap-2 min-w-0 shrink-0" aria-label="Visto en Maps, inicio"><EyeLogo size={40}/><span className={cn("font-black tracking-tight whitespace-nowrap text-[20px] sm:text-[25px]",isTransparent?"text-white":"text-[#0c2b43]")} style={{fontFamily:"Outfit, Inter, sans-serif"}}>Visto en <span className="text-[#ff8705]">Maps</span></span></Link>
+ <nav aria-label="Navegación principal" className="hidden xl:flex items-center gap-1">
+ <button className={navLink+" inline-flex items-center gap-1"} type="button" onClick={()=>setMenuOpen(true)} aria-expanded={menuOpen}>Sectores <ChevronDown className="w-4 h-4"/></button>
+ <Link href="/comunidades" className={navLink}>Comunidades</Link><Link href="/provincias" className={navLink}>Provincias</Link><Link href="/eventos" className={navLink}>Eventos</Link><Link href="/blog" className={navLink}>Blog</Link>
+ </nav>
+ <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+ <Link href="/publicidad" className="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#e87500] hover:bg-[#c85f00] text-white text-sm font-bold px-3 py-2.5"><Megaphone className="w-4 h-4"/>Publicidad</Link>
+ <Link href="/alta" className={navLink+" hidden xl:inline-flex"}>Añade tu negocio</Link>
+ <Link href={cuenta} className={cn("hidden lg:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2.5 text-sm font-semibold whitespace-nowrap",isTransparent?"text-white hover:bg-white/10":"text-[#1B4965] hover:bg-slate-100")}><User className="w-4 h-4"/><span className="hidden 2xl:inline">{cuentaLabel}</span><span className="sr-only 2xl:hidden">{cuentaLabel}</span></Link>
+ <Dialog.Root open={menuOpen} onOpenChange={v=>{setMenuOpen(v);if(!v){setFiltro("");setGrupo(null)}}}>
+ <Dialog.Trigger asChild><button ref={trigger} type="button" aria-label="Abrir menú de navegación" className={cn("inline-flex min-w-11 min-h-11 items-center justify-center rounded-xl",isTransparent?"text-white hover:bg-white/10":"text-[#102e45] hover:bg-slate-100")}><Menu className="w-7 h-7"/></button></Dialog.Trigger>
+ <Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-[100] bg-slate-950/55 backdrop-blur-sm"/><Dialog.Content onCloseAutoFocus={e=>{e.preventDefault();trigger.current?.focus()}} className="fixed right-0 top-0 bottom-0 z-[101] flex w-full max-w-[420px] flex-col bg-white shadow-2xl outline-none">
+ <div className="flex items-center justify-between gap-3 px-5 pt-[max(16px,env(safe-area-inset-top))] pb-4 border-b border-slate-200"><div className="flex items-center gap-2"><EyeLogo size={38}/><Dialog.Title className="font-black text-xl text-[#102e45]">Visto en <span className="text-orange-600">Maps</span></Dialog.Title></div><Dialog.Close className="rounded-lg border border-slate-200 px-3 min-h-11 text-sm font-bold text-slate-700 hover:bg-slate-100">Cerrar</Dialog.Close></div>
+ <Dialog.Description className="sr-only">Explora sectores, ubicaciones y opciones para negocios.</Dialog.Description>
+ <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4">
+ <nav aria-label="Menú completo" className="space-y-5">
+ <div className="grid gap-2">
+ <Link href="/publicidad" onClick={close} className="rounded-xl bg-[#102e45] text-white p-3 flex items-center gap-3"><Megaphone className="w-5 h-5 shrink-0 text-orange-300"/><span className="flex-1"><strong className="block text-sm">Anuncia tu negocio</strong><span className="block text-xs text-orange-200">Publicidad exclusiva desde 100 €/año</span></span><ArrowRight className="w-4 h-4"/></Link>
+ <div className="grid grid-cols-2 gap-2"><Link href="/alta" onClick={close} className="flex items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs sm:text-sm font-bold text-[#102e45]"><Store className="w-4 h-4 shrink-0 text-orange-600"/>Añadir o reclamar</Link><Link href={cuenta} onClick={close} className="flex items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs sm:text-sm font-bold text-[#102e45]"><User className="w-4 h-4 shrink-0"/>{cuentaLabel}</Link></div>
+ </div>
+ <section><p className="text-[11px] uppercase tracking-widest font-bold text-slate-500 px-2 mb-2">Explorar</p><Link href="/" onClick={close} className={drawerLink}><HomeIcon className="w-5 h-5 text-[#1B4965]"/>Inicio</Link><div className="grid grid-cols-2 gap-1">{explorar.map(item=><Link key={item.href} href={item.href} onClick={close} className={drawerLink+" text-xs sm:text-sm"}><item.icon className="w-4 h-4 shrink-0 text-[#1B4965]"/>{item.label}</Link>)}</div></section>
+ <section className="border-t border-slate-200 pt-4"><div className="flex items-center justify-between px-2 mb-3"><h2 className="text-[11px] uppercase tracking-widest font-bold text-slate-500">Sectores</h2><span className="text-xs text-slate-500">{categorias.length} actividades</span></div>
+ <label className="flex gap-2 items-center rounded-xl bg-slate-100 px-3 min-h-11 mb-3"><Search className="w-4 h-4 text-slate-500"/><input value={filtro} onChange={e=>setFiltro(e.target.value)} placeholder="Buscar categoría..." aria-label="Buscar categoría en el menú" className="w-full min-w-0 bg-transparent outline-none text-sm text-slate-900"/></label>
+ {buscar?<div>{resultados.length?resultados.map(renderCat):<p className="p-3 text-sm text-slate-500">No encontramos esa categoría.</p>}</div>:<div className="space-y-2">{[...superCategorias.map(g=>({slug:g.slug,nombre:g.nombre,icono:g.icono,cats:categorias.filter(c=>g.categorias.includes(c.slug))})),...(otros.length?[{slug:"otros",nombre:"Otros servicios",icono:"Store",cats:otros}]:[])].map(g=><div key={g.slug} className="rounded-xl border border-slate-200 overflow-hidden"><button type="button" aria-expanded={grupo===g.slug} onClick={()=>setGrupo(v=>v===g.slug?null:g.slug)} className="flex w-full min-h-12 items-center gap-3 px-3 py-2 text-left text-sm font-bold text-[#102e45] hover:bg-slate-50"><CategoryIcon iconName={g.icono} className="w-5 h-5 text-orange-600 shrink-0"/><span className="flex-1">{g.nombre}</span><span className="text-xs font-normal text-slate-500">{g.cats.length}</span><ChevronDown className={cn("w-4 h-4 transition-transform",grupo===g.slug&&"rotate-180")}/></button>{grupo===g.slug&&<div className="px-2 pb-2 border-t border-slate-100">{g.slug!=="otros"&&<Link href={"/directorio/"+g.slug} onClick={close} className={drawerLink+" text-orange-700"}>Ver todos <ArrowRight className="w-4 h-4"/></Link>}{g.cats.map(renderCat)}</div>}</div>)}</div>}
+ </section></nav></div><div className="shrink-0 border-t border-slate-200 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] text-center text-xs text-slate-500">Directorio de negocios locales de España</div></Dialog.Content></Dialog.Portal></Dialog.Root>
+ </div></div>
+ {!isHome&&<div className="pb-3 max-w-3xl mx-auto"><SearchBar variant={isTransparent?"hero":"header"}/></div>}
+ </div></header></>
 }

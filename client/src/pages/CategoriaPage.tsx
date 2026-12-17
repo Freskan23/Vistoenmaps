@@ -15,7 +15,6 @@ import Breadcrumb from "@/components/Breadcrumb";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import NotFound from "./NotFound";
-import { motion } from "framer-motion";
 import SEOHead from "@/components/SEOHead";
 import AdSlot from "@/components/ads/AdSlot";
 
@@ -64,46 +63,8 @@ export default function CategoriaPage() {
       <Header />
 
       {/* Schema.org JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                name: "Inicio",
-                item: "https://vistoenmaps.com",
-              },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: cat.nombre,
-                item: `https://vistoenmaps.com/${cat.slug}`,
-              },
-            ],
-          }),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "ItemList",
-            name: `${cat.nombre} en España`,
-            description: cat.descripcion,
-            itemListElement: allCiudades.map((ciudad, i) => ({
-              "@type": "ListItem",
-              position: i + 1,
-              name: `${cat.nombre} en ${ciudad.nombre}`,
-              url: `https://vistoenmaps.com/${cat.slug}/${ciudad.slug}`,
-            })),
-          }),
-        }}
-      />
+      
+      
 
       {/* ===== CATEGORY HERO ===== */}
       <section className="relative overflow-hidden">
@@ -142,34 +103,21 @@ export default function CategoriaPage() {
             variant="dark"
           />
           <div className="flex items-center gap-5 mt-2">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5 }}
+            <div
               className="w-14 h-14 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center border border-white/10"
             >
               <CategoryIcon iconName={cat.icono} className="w-7 h-7 text-white" />
-            </motion.div>
+            </div>
             <div>
-              <motion.h1
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
+              <h1
                 className="text-3xl md:text-4xl font-extrabold text-white"
               >
                 {cat.nombre}{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-accent">
                   en España
                 </span>
-              </motion.h1>
-              <motion.p
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.2 }}
-                className="text-white/50 mt-1"
-              >
-                {cat.descripcion}
-              </motion.p>
+              </h1>
+              <p className="text-white/50 mt-1 text-sm">{cat.descripcion}</p>
             </div>
           </div>
         </div>
@@ -184,11 +132,8 @@ export default function CategoriaPage() {
 
       {/* ===== CITIES GRID ===== */}
       <section className="container py-10 md:py-14">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4 }}
+        <AdSlot slot="categoria-principal" className="mb-6" />
+        <div
           className="flex items-end justify-between mb-8"
         >
           <div>
@@ -200,7 +145,7 @@ export default function CategoriaPage() {
               Selecciona una ciudad
             </h2>
           </div>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {ciudadesConNegocios.map((ciudad, index) => {
@@ -208,11 +153,7 @@ export default function CategoriaPage() {
             const color = cardColors[index % cardColors.length];
             return (
               <React.Fragment key={ciudad.slug}>
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ duration: 0.4, delay: index * 0.06 }}
+                <div
                 >
                   <Link href={`/${cat.slug}/${ciudad.slug}`}>
                     <div className={`group relative bg-white border ${color.border} shadow-sm ${color.hover} hover:shadow-xl rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1 cursor-pointer`}>
@@ -226,7 +167,11 @@ export default function CategoriaPage() {
                             <img
                               src={ciudad.imagen}
                               alt={`${cat.nombre} en ${ciudad.nombre}`}
+                              width={640}
+                              height={144}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              loading="lazy"
+                              decoding="async"
                             />
                           </div>
                         ) : (
@@ -263,7 +208,7 @@ export default function CategoriaPage() {
                       </div>
                     </div>
                   </Link>
-                </motion.div>
+                </div>
                 {index === 5 && (
                   <AdSlot slot="categoria-grid-6" format="card" className="min-h-[200px]" />
                 )}

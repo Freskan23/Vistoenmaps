@@ -1,0 +1,43 @@
+# Destacados de pago
+
+Contratación online de una ficha destacada. La cobra PANOJITO LLC (EIN 98-1827093, 1001 S Main St Ste 600, Kalispell, MT 59901, USA) con Stripe Checkout, en euros, con tarjeta y Bizum. El precio es exactamente 100 €/año (sin IVA) en una comunidad o 1.100 €/año (sin IVA) en toda España. No se activa Stripe Tax y no se añade IVA: PANOJITO LLC es una entidad estadounidense no establecida en la UE y no repercute el IVA español. El cliente empresario cumple sus propias obligaciones, incluida la inversión del sujeto pasivo si le aplica.
+
+El pago es único (`mode: payment`), dura un año y no se renueva solo. Una vez activado no tiene devolución.
+
+## Exclusividad
+
+La base de datos impide dos contrataciones vivas (reservada, pagada o activa) en el mismo hueco:
+
+- Un regional es único por categoría y comunidad.
+- Un nacional es único por categoría.
+- Si hay un nacional vigente en una categoría, no se vende ningún regional de esa categoría.
+- Si hay un regional vigente, no se vende el nacional de esa categoría.
+
+El cupo de lanzamiento es de 10 regionales y 10 nacionales. Cuenta reservas vigentes, pagos, activos y ya vencidos. Las canceladas no cuentan. Los números están en `destacados_config`.
+
+Los destacados escritos a mano en el JSON siguen igual. Uno pagado se pinta en el navegador al leer `/api/destacados/activos`, sin un despliegue manual. El HTML estático lo recoge en el siguiente build.
+
+## Webhook
+
+Registrar en Stripe el endpoint `https://vistoenmaps.com/api/destacados/webhook` (entra en la función única `/api/destacado`) con estos eventos:
+
+- `checkout.session.completed`
+- `checkout.session.async_payment_succeeded` (Bizum puede confirmarse unos minutos después)
+- `checkout.session.async_payment_failed`
+- `checkout.session.expired`
+
+## Variables
+
+Si faltan `STRIPE_SECRET_KEY` o `SUPABASE_SERVICE_ROLE_KEY`, la página dice «Próximamente» y no cobra. Si falta `STRIPE_WEBHOOK_SECRET`, el webhook responde 503.
+
+| Variable | Uso |
+| --- | --- |
+| `STRIPE_SECRET_KEY` | Crear el Checkout. Aún no está en Vercel. |
+| `STRIPE_WEBHOOK_SECRET` | Verificar la firma. Aún no está en Vercel. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Leer y escribir las tablas, que no tienen acceso anónimo. Aún no está en Vercel. |
+| `DESTACADOS_EMAIL_ACTIVO` | Solo si vale `true` se escriben correos al cliente y al admin. Apagado por defecto. |
+| `CRON_SECRET` | El cron diario (`/api/destacados/cron`, 07:00 UTC) lo exige. Caduca reservas y, si el correo está activo, avisa 30 y 7 días antes. |
+| `RESEND_API_KEY` | Envío, ya presente. Remitente `Visto en Maps <hola@vistoenmaps.com>`. |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Comprobar la sesión del admin y del dueño. Ya presentes. |
+
+No pongas estas claves en el repositorio.

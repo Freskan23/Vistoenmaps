@@ -172,6 +172,28 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules")) {
+            if (id.includes("leaflet")) return "leaflet";
+            if (id.includes("framer-motion")) return "motion";
+            if (id.includes("@radix-ui")) return "radix";
+            if (id.includes("react-dom") || id.includes("react/") || id.includes("wouter")) return "react";
+            return;
+          }
+          if (
+            id.includes("/data/directorios") ||
+            id.includes("/data/ciudades.json") ||
+            id.includes("/data/barrios.json") ||
+            id.includes("/data/portada.json") ||
+            id.includes("/data/resumen.json")
+          ) {
+            return "datos";
+          }
+        },
+      },
+    },
   },
   server: {
     port: 3000,

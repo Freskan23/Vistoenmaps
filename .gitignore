@@ -6,6 +6,7 @@
 dist/
 build/
 *.dist
+client/public/datos/redir/s/
 
 # Environment variables
 .env

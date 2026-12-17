@@ -99,6 +99,7 @@ export interface Producto {
 
 export interface ServicioDetallado {
   nombre: string;
+  imagen?: string;
   descripcion?: string;
   precio?: string;
 }
@@ -112,6 +113,22 @@ export interface RedesSociales {
   tiktok?: string;
 }
 
+export interface FotoGaleria {
+  url: string;
+  alt: string;
+}
+
+/** Horario por día. El campo `horario` también admite el texto libre de siempre. */
+export interface HorarioSemana {
+  lunes?: string;
+  martes?: string;
+  miercoles?: string;
+  jueves?: string;
+  viernes?: string;
+  sabado?: string;
+  domingo?: string;
+}
+
 export interface Negocio {
   nombre: string;
   slug: string;
@@ -120,7 +137,8 @@ export interface Negocio {
   barrio_slug: string;
   direccion: string;
   telefono: string;
-  horario: string;
+  /** Texto libre, o horario partido por día. */
+  horario: string | HorarioSemana;
   coordenadas: { lat: number; lng: number };
   valoracion_media: number;
   num_resenas: number;
@@ -128,8 +146,19 @@ export interface Negocio {
   url_google_maps: string;
   // Campos extendidos (opcionales — negocios de Supabase)
   descripcion?: string;
+  /** Texto largo de una ficha destacada. Solo se pinta si viene relleno. */
+  descripcion_larga?: string;
   email?: string;
   web?: string;
+  /** Galería propia: cada foto con su texto alternativo. */
+  galeria?: FotoGaleria[];
+  /** Listado completo de servicios de una ficha destacada. */
+  servicios?: ServicioDetallado[];
+  whatsapp?: string;
+  redes?: RedesSociales;
+  /** Vídeo de YouTube. */
+  video?: string;
+  logo?: string;
   fotos?: string[];
   redes_sociales?: RedesSociales;
   youtube_videos?: string[];
@@ -144,7 +173,13 @@ export interface Negocio {
   certificaciones?: string[];
   // Fichas destacadas
   destacado?: boolean;
+  /** Por encima de `destacado` en el orden. */
   super_destacado?: boolean;
+  /**
+   * Dónde un destacado sale el primero.
+   * "comunidad" (por defecto) o "espana".
+   */
+  destacado_alcance?: "comunidad" | "espana";
   meta_descripcion?: string;
   /** El tipo que Google da a la ficha confirma la categoria. */
   categoria_ok?: boolean;

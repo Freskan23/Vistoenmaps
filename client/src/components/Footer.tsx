@@ -1,4 +1,5 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import AdSlot from "@/components/ads/AdSlot";
 import resumen from "@/data/resumen.json";
 import EyeLogo from "@/components/EyeLogo";
 import { ArrowRight } from "lucide-react";
@@ -32,7 +33,11 @@ const totalCiudades = resumen.totalCiudades;
 const formato = new Intl.NumberFormat("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions);
 
 export default function Footer() {
+  const [ruta]=useLocation();
+  const excluir=/^\/(publicidad|destacados|aviso-legal|privacidad|cookies|condiciones-contratacion|cancelaciones|404|admin|dashboard|login|register)(\/|$)/.test(ruta);
   return (
+    <>
+    {!excluir&&<div className="container pt-6 pb-8"><AdSlot slot="footer" /></div>}
     <footer className="bg-primary text-primary-foreground mt-auto relative overflow-hidden">
       {/* Halo suave de fondo */}
       <div className="absolute -bottom-32 -right-32 w-[400px] h-[400px] bg-accent/5 rounded-full blur-[100px]" />
@@ -71,7 +76,7 @@ export default function Footer() {
             </dl>
 
             <Link
-              href="/contacto"
+              href="/alta"
               className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm transition-transform hover:scale-[1.03]"
             >
               Destaca tu negocio
@@ -136,10 +141,17 @@ export default function Footer() {
                 { href: "/herramientas", label: "Herramientas" },
                 { href: "/criterios", label: "Cómo elegimos" },
                 { href: "/blog", label: "Blog" },
+                { href: "/blog/consultores-seo-local-espana", label: "Consultores SEO local" },
                 { href: "/eventos", label: "Eventos" },
                 { href: "/directorios", label: "Directorios" },
+                { href: "/publicidad", label: "Contratar publicidad" },
+                { href: "/destacados", label: "Destacar ficha" },
+                { href: "/comunidades", label: "Comunidades autónomas" },
+                { href: "/provincias", label: "Provincias" },
                 { href: "/contacto", label: "Contacto" },
                 { href: "/aviso-legal", label: "Aviso legal" },
+                { href: "/condiciones-contratacion", label: "Condiciones de contratación" },
+                { href: "/cancelaciones", label: "Cancelaciones" },
                 { href: "/privacidad", label: "Privacidad" },
                 { href: "/cookies", label: "Cookies" },
               ].map((item) => (
@@ -166,5 +178,6 @@ export default function Footer() {
         </div>
       </div>
     </footer>
+    </>
   );
 }

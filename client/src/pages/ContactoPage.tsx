@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { Mail, Send, MessageCircle, Heart, Loader2, CheckCircle2 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -6,6 +7,8 @@ import SEOHead from "@/components/SEOHead";
 import EyeLogo from "@/components/EyeLogo";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import PlanDestacado from "@/components/PlanDestacado";
+import { atribucionDeEnvio } from "@/lib/atribucion";
 
 export default function ContactoPage() {
   const [formData, setFormData] = useState({
@@ -51,7 +54,7 @@ export default function ContactoPage() {
       const r = await fetch("/api/contacto", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, ...atribucionDeEnvio() }),
       });
       const datos = await r.json().catch(() => ({}));
 
@@ -86,10 +89,7 @@ export default function ContactoPage() {
       />
       <Header />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
-      />
+      
 
       {/* Hero section with dramatic gradient, ambient orbs, and wave separator */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#0a1628] via-[#0f2035] to-[#142d45]">
@@ -140,6 +140,16 @@ export default function ContactoPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
           >
+            <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+              ¿Quieres salir en el directorio?{" "}
+              <Link href="/alta" className="font-semibold underline">
+                Añade o reclama tu negocio
+              </Link>
+              . Este formulario es solo para escribirnos.
+            </div>
+            <div className="mb-4">
+              <PlanDestacado />
+            </div>
             <div className="bg-white border border-gray-200/80 rounded-2xl shadow-sm p-6 md:p-8">
               {/*
                 CONFIRMACION. Antes, tras pulsar Enviar solo salia un aviso
@@ -210,6 +220,8 @@ export default function ContactoPage() {
                     <option value="Sugerencia">Sugerencia de mejora</option>
                     <option value="Reportar error">Reportar un error</option>
                     <option value="Colaboración">Propuesta de colaboración</option>
+                    <option value="Interés en leads">Recibir solicitudes de clientes</option>
+                    <option value="Patrocinio local">Patrocinar mi sector y ciudad</option>
                     <option value="Otro">Otro</option>
                   </select>
                   {formErrors.asunto && <p className="text-xs text-red-500 mt-1">{formErrors.asunto}</p>}

@@ -1,6 +1,11 @@
 import { Star, Phone, Clock, MapPin, ExternalLink, BadgeCheck } from "lucide-react";
 import { Link } from "wouter";
 import type { Negocio } from "@/data/types";
+import { textoHorario } from "@/lib/destacados";
+import { valoracionVisible } from "@/lib/seo";
+import MedirImpresion from "@/components/MedirImpresion";
+import { alternarComparar, leerComparar } from "@/lib/comparar";
+import { useEffect, useState } from "react";
 
 interface NegocioCardProps {
   negocio: Negocio;
@@ -8,6 +13,13 @@ interface NegocioCardProps {
 
 export default function NegocioCard({ negocio }: NegocioCardProps) {
   const negocioUrl = `/${negocio.categoria_slug}/${negocio.ciudad_slug}/${negocio.barrio_slug}/${negocio.slug}`;
+  const [enComparar, setEnComparar] = useState(false);
+  useEffect(() => {
+    const sync = () => setEnComparar(leerComparar().includes(negocio.slug));
+    sync();
+    window.addEventListener("vem-comparar", sync);
+    return () => window.removeEventListener("vem-comparar", sync);
+  }, [negocio.slug]);
   const superDestacado = negocio.super_destacado === true;
   const destacado = negocio.destacado === true || superDestacado;
 
@@ -33,6 +45,9 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
       />
 
       {/* Distintivo */}
+      {destacado && (
+        <MedirImpresion tipo="impresion_destacado" ruta={negocioUrl} slot={superDestacado ? "super" : "destacado"} />
+      )}
       {superDestacado ? (
         <div className="flex items-center gap-1.5 mb-2 mt-1">
           <span className="inline-flex items-center gap-1 bg-[#1B4965] text-white text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full">
@@ -51,12 +66,13 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
 
       {/* Header */}
       <div className="flex items-start justify-between gap-3 mb-3 mt-1">
+        <button type="button" className={`text-xs font-semibold ${enComparar ? "text-amber-700" : "text-[#1B4965]"}`} onClick={() => alternarComparar(negocio.slug)}>{enComparar ? "En la comparación" : "Comparar"}</button>
         <Link href={negocioUrl}>
           <h3 className="font-bold text-foreground text-lg leading-tight group-hover:text-primary transition-colors cursor-pointer hover:underline">
             {negocio.nombre}
           </h3>
         </Link>
-        {negocio.valoracion_media ? (
+        {valoracionVisible(negocio.valoracion_media, negocio.num_resenas) ? (
           <div className="flex items-center gap-1 bg-gradient-to-r from-amber-400 to-amber-500 text-white px-2.5 py-1 rounded-full shrink-0 shadow-sm">
             <Star className="w-3.5 h-3.5 fill-white" />
             <span className="text-sm font-bold">{negocio.valoracion_media}</span>
@@ -65,7 +81,7 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
       </div>
 
       {/* Rating details */}
-      {negocio.num_resenas ? (
+      {valoracionVisible(negocio.valoracion_media, negocio.num_resenas) ? (
         <p className="text-xs text-muted-foreground mb-3">
           {negocio.num_resenas} opiniones en Google
         </p>
@@ -88,7 +104,7 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
         {negocio.horario ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="w-4 h-4 shrink-0 text-accent" />
-            <span>{negocio.horario}</span>
+            <span className="whitespace-pre-line">{textoHorario(negocio.horario)}</span>
           </div>
         ) : null}
       </div>

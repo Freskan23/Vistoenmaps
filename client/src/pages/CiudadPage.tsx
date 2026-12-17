@@ -9,17 +9,19 @@ import { Link, useParams } from "wouter";
 import { MapPin, ArrowRight, Users } from "lucide-react";
 import {
   getCategoria,
-  ordenarNegocios,
 } from "@/data";
 import { useNegociosCategoria, useAllBarrios, useAllCiudades } from "@/hooks/useSupabaseNegocios";
-import CategoryIcon from "@/components/CategoryIcon";
+import { esDestacado, listadoEnCiudad } from "@/lib/destacados";
 import NegocioCard from "@/components/NegocioCard";
+import CompararBarra from "@/components/CompararBarra";
+import LeadForm from "@/components/LeadForm";
+import CategoryIcon from "@/components/CategoryIcon";
 import Breadcrumb from "@/components/Breadcrumb";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ParaAgencias from "@/components/ParaAgencias";
 import EventosCiudad from "@/components/EventosCiudad";
-import LimpitroPromo from "@/components/ads/LimpitroPromo";
+import AdSlot from "@/components/ads/AdSlot";
 import NotFound from "./NotFound";
 import { motion } from "framer-motion";
 import SEOHead from "@/components/SEOHead";
@@ -45,6 +47,11 @@ export default function CiudadPage() {
 
   if (!cat || !ciu) return <NotFound />;
 
+  const destacadosCiudad = listadoEnCiudad(
+    allNegocios.filter((n) => n.categoria_slug === cat.slug),
+    ciu.slug,
+  ).filter(esDestacado);
+
   // Solo barrios con negocios de esta categoria: nada de tarjetas con
   // "0 profesionales", que quedan rarisimas.
   const conteoPorBarrio: Record<string, number> = {};
@@ -59,17 +66,6 @@ export default function CiudadPage() {
     .filter((b) => b.ciudad_slug === ciu.slug && (conteoPorBarrio[b.slug] || 0) > 0)
     .sort((a, b) => (conteoPorBarrio[b.slug] || 0) - (conteoPorBarrio[a.slug] || 0));
 
-  // Mismo orden que el HTML prerenderizado: recomendados, luego fichas
-  // verificadas (destacado), luego el resto. Las primeras 30 se ven en la
-  // ciudad; el barrio sigue teniendo el listado completo.
-  const negociosCiudad = ordenarNegocios(
-    allNegocios.filter(
-      (n) => n.categoria_slug === cat.slug && n.ciudad_slug === ciu.slug
-    )
-  );
-  const listadoCiudad = negociosCiudad.slice(0, 30);
-
-
   return (
     <div className="min-h-screen flex flex-col bg-[#fafaf7]">
       <SEOHead
@@ -80,52 +76,8 @@ export default function CiudadPage() {
       <Header />
 
       {/* Schema.org JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                name: "Inicio",
-                item: "https://vistoenmaps.com",
-              },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: cat.nombre,
-                item: `https://vistoenmaps.com/${cat.slug}`,
-              },
-              {
-                "@type": "ListItem",
-                position: 3,
-                name: ciu.nombre,
-                item: `https://vistoenmaps.com/${cat.slug}/${ciu.slug}`,
-              },
-            ],
-          }),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "ItemList",
-            name: `${cat.nombre} en ${ciu.nombre}`,
-            description: `${totalNegocios} profesionales en ${barriosData.length} barrios de ${ciu.nombre}`,
-            itemListElement: barriosData.map((barrio, i) => ({
-              "@type": "ListItem",
-              position: i + 1,
-              name: `${cat.nombre} en ${barrio.nombre}`,
-              url: `https://vistoenmaps.com/${cat.slug}/${ciu.slug}/${barrio.slug}`,
-            })),
-          }),
-        }}
-      />
+      
+      
 
       {/* City Hero -- dramatic gradient with ambient orbs + dot grid */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#0a1628] via-[#0f2035] to-[#142d45]">
@@ -199,11 +151,20 @@ export default function CiudadPage() {
         </svg>
       </section>
 
+      {destacadosCiudad.length > 0 && (
+        <section className="container pt-8">
+          <h2 className="text-xl font-extrabold text-foreground mb-4">Recomendados</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {destacadosCiudad.map((negocio) => (
+              <NegocioCard key={negocio.slug} negocio={negocio} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Barrios Grid */}
       <section className="container py-10 md:py-14">
-        {categoria === "limpieza" && (
-          <LimpitroPromo ciudadSlug={ciudad} slot={`ciu-${categoria}-${ciudad}`} className="mb-6" />
-        )}
+        <AdSlot slot="ciudad-principal" className="mb-6" />
         <h2 className="text-xl font-bold text-foreground mb-6">
           Barrios de {ciu.nombre}
         </h2>
@@ -271,24 +232,6 @@ export default function CiudadPage() {
           </div>
         )}
 
-        {listadoCiudad.length > 0 && (
-          <div className="mt-12">
-            <h2 className="text-xl font-bold text-foreground mb-6">
-              Todos los {cat.nombre.toLowerCase()} en {ciu.nombre}
-            </h2>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              {listadoCiudad.map((negocio) => (
-                <NegocioCard key={negocio.slug} negocio={negocio} />
-              ))}
-            </div>
-            {negociosCiudad.length > listadoCiudad.length && (
-              <p className="text-sm text-muted-foreground mt-4">
-                {negociosCiudad.length - listadoCiudad.length} mas en los barrios de {ciu.nombre}.
-              </p>
-            )}
-          </div>
-        )}
-
         <ParaAgencias
           ciudadNombre={ciu.nombre}
           categoriaNombre={cat.nombre}
@@ -305,6 +248,10 @@ export default function CiudadPage() {
         categoriaSlug={cat.slug}
       />
 
+      <section className="container pb-10 max-w-xl">
+        <LeadForm ruta={`/${cat.slug}/${ciu.slug}`} categoria={cat.slug} ciudad={ciu.slug} />
+      </section>
+      <CompararBarra />
       <Footer />
     </div>
   );

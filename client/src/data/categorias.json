@@ -495,5 +495,40 @@
   "descripcion": "Fotógrafos y estudios de fotografía: fotografía para negocios, producto, eventos y retrato.",
   "icono": "Camera",
   "imagen": ""
+ },
+ {
+  "slug": "centros-estetica",
+  "nombre": "Centros de estética",
+  "descripcion": "Centros de estética, micropigmentación y micropigmentación capilar. Cejas, labios, párpados y tratamientos de belleza con las valoraciones de quien ya ha pasado por el centro.",
+  "icono": "Flower2",
+  "imagen": ""
+ },
+ {
+  "slug": "alquiler-de-coches",
+  "nombre": "Alquiler de coches",
+  "descripcion": "Empresas de alquiler de coches y vehículos con las valoraciones publicadas en Google Maps.",
+  "icono": "Car",
+  "imagen": ""
+ },
+ {
+  "slug": "funerarias",
+  "nombre": "Funerarias",
+  "descripcion": "Funerarias y tanatorios con la dirección y el teléfono publicados en Google Maps.",
+  "icono": "Church",
+  "imagen": ""
+ },
+ {
+  "slug": "terapias-infantiles",
+  "nombre": "Terapias infantiles",
+  "descripcion": "Logopedia y otras terapias infantiles con las fichas publicadas en Google Maps.",
+  "icono": "Baby",
+  "imagen": ""
+ },
+ {
+  "slug": "asesorias",
+  "nombre": "Asesorías",
+  "descripcion": "Asesorías fiscales, laborales y contables con las fichas publicadas en Google Maps.",
+  "icono": "Briefcase",
+  "imagen": ""
  }
 ]

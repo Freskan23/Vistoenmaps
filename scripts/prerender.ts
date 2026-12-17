@@ -1,4 +1,10 @@
-import { aggregateRating } from "../client/src/lib/aggregateRating";
+import {incorporarFichasEditoriales,incorporarBarriosEditoriales,rutaLaTatuajeria} from "../client/src/data/fichasEditoriales.ts";
+import { metaDescripcion, tituloPagina, valoracionVisible } from "../client/src/lib/seo.ts";
+import { guiaTatuajesCoruna as gt, mapaEstudio } from "../client/src/data/guiaTatuajesCoruna.ts";
+import { comunidadDeCiudad } from "../client/src/lib/comunidades.ts";
+import { TEXTO_IVA, TITULAR, etiquetaPrecio, PRECIO_REGIONAL_CENTIMOS, PRECIO_NACIONAL_CENTIMOS } from "../client/src/lib/destacadosContrato.ts";
+import { negocioFueraDeEspana } from "../shared/fuera-espana.mjs";
+import { MIN_FICHAS_INDEXABLES } from "../shared/indexacion.mjs";
 /**
  * Pre-rendering script for SEO.
  * Generates static HTML files with REAL visible content inside <div id="root">
@@ -34,14 +40,27 @@ const categorias = JSON.parse(
 const ciudades = JSON.parse(
   fs.readFileSync(path.join(dataDir, "ciudades.json"), "utf-8")
 );
-const barrios = JSON.parse(
+const barrios = incorporarBarriosEditoriales(JSON.parse(
   fs.readFileSync(path.join(dataDir, "barrios.json"), "utf-8")
-);
-const negocios = JSON.parse(
+));
+const negociosTodos = incorporarFichasEditoriales(JSON.parse(
   fs.readFileSync(path.join(dataDir, "negocios.json"), "utf-8")
-);
+));
+// Fuera de España: no se listan, no entran en el sitemap y su URL redirige a la ciudad.
+const negocios = (negociosTodos as any[]).filter((n) => !negocioFueraDeEspana(n).fuera);
 
 const BASE_URL = "https://vistoenmaps.com";
+const guiasPublicadas: { slug: string; titulo: string; sector: string; ciudad: string }[] = await (async () => {
+  try {
+    const url = process.env.VITE_SUPABASE_URL || "https://efywsccaxaxntmkeuqec.supabase.co";
+    const key = process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_ycwDkJ9E1USanHYKn-CouA_z9uPusCd";
+    const res = await fetch(`${url}/rest/v1/vem_guias?estado=eq.publicado&select=slug,titulo,sector,ciudad`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    const json = await res.json();
+    return Array.isArray(json) ? json : [];
+  } catch {
+    return [];
+  }
+})();
 
 // Read the built index.html template
 const templatePath = path.join(distDir, "index.html");
@@ -64,13 +83,29 @@ interface PageData {
   schemaJson: object[];
   /** HTML content to render inside #root for crawlers */
   ssrHtml: string;
+  robots?: string;
+  /** Texto visible desde el primer byte. No se quita al arrancar React: es el LCP. */
+  lcpHtml?: string;
 }
 
 function generatePage(data: PageData) {
-  const { route, title, description, canonical, schemaJson, ssrHtml } = data;
+  const { route, canonical, schemaJson, ssrHtml, robots, lcpHtml } = data;
+  const title = tituloPagina(data.title.replace(/ \| Visto en Maps$/, ""));
+  const baseDesc = metaDescripcion([data.description]);
+  const description = baseDesc.length >= 120
+    ? baseDesc
+    : metaDescripcion([baseDesc, "Directorio de negocios locales en España, con las fichas publicadas en Google Maps."]);
 
   // Build Schema.org JSON-LD
-  const schemaScripts = schemaJson
+  const yaTieneMigas = schemaJson.some((s) => (s as { "@type"?: string })["@type"] === "BreadcrumbList");
+  const schemas = yaTieneMigas
+    ? schemaJson
+    : [{
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [{ "@type": "ListItem", position: 1, name: "Inicio", item: BASE_URL }],
+      }, ...schemaJson];
+  const schemaScripts = schemas
     .map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`)
     .join("\n");
 
@@ -90,12 +125,13 @@ function generatePage(data: PageData) {
   const metaBlock = [
     `<meta name="description" content="${esc(description)}" />`,
     `<link rel="canonical" href="${canonical}" />`,
+    robots ? `<meta name="robots" content="${robots}" />` : "",
     `<meta property="og:title" content="${esc(title)}" />`,
     `<meta property="og:description" content="${esc(description)}" />`,
     `<meta property="og:url" content="${canonical}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="Visto en Maps" />`,
-  ].join("\n    ");
+  ].filter(Boolean).join("\n    ");
 
   html = html.replace("</head>", `    ${metaBlock}\n  </head>`);
 
@@ -121,32 +157,13 @@ function generatePage(data: PageData) {
   });
   const wrappedSsr = `<div id="ssr-content" aria-hidden="false">${ssrHtml}${pieSeo}</div>`;
 
-  const pantallaCarga = `<div id="vem-carga" role="status" aria-label="Cargando">
-<div class="vem-carga-caja">
-<svg class="vem-carga-pin" width="54" height="68" viewBox="0 0 26 34" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<path d="M13 0C5.82 0 0 5.82 0 13c0 9.75 13 21 13 21s13-11.25 13-21c0-7.18-5.82-13-13-13z" fill="#1B4965"/>
-<circle cx="13" cy="13" r="5.2" fill="#FCC44E"/>
-</svg>
-<p class="vem-carga-marca">Visto en <span>Maps</span></p>
-<div class="vem-carga-barra"><span></span></div>
-</div></div>`;
-
-  // Estilos EN LINEA: son los unicos que existen hasta que llega el CSS.
+  // El HTML del servidor se ve desde el primer byte. Una pantalla de carga
+  // a pantalla completa tapaba el H1 hasta que ejecutaba el JavaScript y
+  // retrasaba el LCP en el móvil varios segundos.
   const estilosSsr = `<style>
-#vem-carga{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#fafaf7;transition:opacity .35s ease}
-#vem-carga.vem-fuera{opacity:0;pointer-events:none}
-.vem-carga-caja{display:flex;flex-direction:column;align-items:center;gap:14px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.vem-carga-pin{animation:vem-flota 1.4s ease-in-out infinite}
-@keyframes vem-flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-.vem-carga-marca{margin:0;font-size:1.05rem;font-weight:700;letter-spacing:.02em;color:#1B4965}
-.vem-carga-marca span{color:#d98324}
-.vem-carga-barra{width:132px;height:4px;border-radius:999px;background:#e4e7eb;overflow:hidden}
-.vem-carga-barra span{display:block;width:40%;height:100%;border-radius:999px;background:#1B4965;animation:vem-avanza 1.1s ease-in-out infinite}
-@keyframes vem-avanza{0%{transform:translateX(-100%)}100%{transform:translateX(330%)}}
-@media (prefers-reduced-motion:reduce){.vem-carga-pin,.vem-carga-barra span{animation:none}}
-/* El HTML del servidor: legible si algo falla, y siempre disponible para Google. */
 #ssr-content{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:1100px;margin:0 auto;padding:16px 20px 40px;color:#1f2933}
-#ssr-content h1{font-size:1.6rem;line-height:1.25;margin:.6rem 0 .2rem;color:#12303f}
+#vem-lcp{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1.45rem;line-height:1.3;font-weight:750;color:#12303f;max-width:40rem;margin:0;padding:18px 20px 6px}
+#ssr-content h1{font-size:2rem;line-height:1.2;margin:.6rem 0 .4rem;color:#12303f}
 #ssr-content h2{font-size:1.1rem;margin:1.4rem 0 .4rem;color:#12303f}
 #ssr-content h3{font-size:1rem;margin:0 0 .25rem}
 #ssr-content p{margin:.25rem 0;color:#52606d}
@@ -162,14 +179,14 @@ function generatePage(data: PageData) {
 .pie-seo h2{font-size:.95rem;color:#52606d}
 </style>`;
 
-  // Al montar React: quitar el HTML del servidor y fundir la pantalla de carga.
-  // Red de seguridad a los 8 s: si algo fallara, se ve el contenido igualmente.
+  // Cuando React pinta la aplicación, se quita el HTML estático. Si el
+  // JavaScript no arranca, el contenido sigue visible.
   const cleanupScript = `<script>
-(function(){var r=document.getElementById('root');if(!r)return;var fin=function(){var s=document.getElementById('ssr-content');if(s)s.remove();var c=document.getElementById('vem-carga');if(c){c.className='vem-fuera';setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c)},400)}};var o=new MutationObserver(function(m,obs){if(r.children.length>1){fin();obs.disconnect()}});o.observe(r,{childList:true});setTimeout(fin,8000)})();
+(function(){var r=document.getElementById('root');var s=document.getElementById('ssr-content');if(!r||!s)return;var o=new MutationObserver(function(){if(!s.isConnected||r.querySelector('header,main,section,nav')){if(s.parentNode)s.remove();o.disconnect()}});o.observe(r,{childList:true,subtree:true})})();
 </scr` + `ipt>`;
 
   const bloqueRoot = `${estilosSsr}
-${pantallaCarga}
+${lcpHtml || ""}
 ${schemaScripts}\n<div id="root">${wrappedSsr}</div>\n${cleanupScript}`;
   if (html.includes('<div id="root"></div>')) {
     html = html.replace('<div id="root"></div>', bloqueRoot);
@@ -180,7 +197,9 @@ ${schemaScripts}\n<div id="root">${wrappedSsr}</div>\n${cleanupScript}`;
   // Write file
   const filePath = route === "/"
     ? path.join(distDir, "index.html")
-    : path.join(distDir, ...route.split("/").filter(Boolean), "index.html");
+    : route === "/404"
+      ? path.join(distDir, "404.html")
+      : path.join(distDir, ...route.split("/").filter(Boolean), "index.html");
 
   const dir = path.dirname(filePath);
   fs.mkdirSync(dir, { recursive: true });
@@ -197,6 +216,17 @@ ${schemaScripts}\n<div id="root">${wrappedSsr}</div>\n${cleanupScript}`;
 // 3) Categoria confirmada por el tipo de Google.
 // 4) `peso`: nota combinada con el volumen de opiniones (no la nota pura, que
 //    ponia un 5,0 con 4 resenas por encima de El Retiro con 208.099).
+function horarioTexto(horario: any): string | undefined {
+  if (!horario) return undefined;
+  if (typeof horario === "string") return horario;
+  const dias: [string, string][] = [
+    ["lunes", "Lunes"], ["martes", "Martes"], ["miercoles", "Miércoles"],
+    ["jueves", "Jueves"], ["viernes", "Viernes"], ["sabado", "Sábado"], ["domingo", "Domingo"],
+  ];
+  const lineas = dias.filter(([clave]) => horario[clave]).map(([clave, etiqueta]) => `${etiqueta}: ${horario[clave]}`);
+  return lineas.length ? lineas.join(", ") : undefined;
+}
+
 function ordenar(lista: any[]): any[] {
   return [...lista].sort((a, b) => {
     const ra = a.categoria_rechazada === true ? 1 : 0;
@@ -235,17 +265,16 @@ function renderNegocioCard(n: any): string {
     : n.destacado
       ? `<p class="badge-verificado"><strong>Ficha verificada</strong></p>`
       : "";
-  const valoracion = n.valoracion_media
-    ? `<p>${n.valoracion_media}/5${n.num_resenas ? ` (${n.num_resenas} opiniones)` : ""}</p>`
-    : "";
+  const nota = valoracionVisible(n.valoracion_media, n.num_resenas);
+  const valoracion = nota ? `<p>${nota.nota}/5 (${nota.opiniones} opiniones)</p>` : "";
   return `<article class="negocio-card${n.super_destacado ? " super-destacado" : n.destacado ? " destacado" : ""}">
     ${badge}
     <h3><a href="/${n.categoria_slug}/${n.ciudad_slug}/${n.barrio_slug}/${n.slug}">${esc(n.nombre)}</a></h3>
     ${n.direccion ? `<p>${esc(n.direccion)}</p>` : ""}
     ${valoracion}
     ${n.telefono ? `<p><a href="tel:${esc(n.telefono)}">${esc(n.telefono)}</a></p>` : ""}
-    ${n.horario ? `<p>${esc(n.horario)}</p>` : ""}
-    ${n.web ? `<p><a href="${esc(n.web)}" rel="nofollow">${esc(n.web)}</a></p>` : ""}
+    ${typeof n.horario === "string" && n.horario ? `<p>${esc(n.horario)}</p>` : ""}
+    ${n.web ? `<p><a href="${esc(n.web)}" rel="${n.destacado || n.super_destacado ? "noopener" : "nofollow"}">${n.destacado || n.super_destacado ? "Visitar web" : esc(n.web)}</a></p>` : ""}
   </article>`;
 }
 
@@ -287,6 +316,8 @@ const cuenta = (cat: string, ciu: string) => _porCatCiu.get(cat + "|" + ciu) || 
 // Negocios agrupados: evita filtrar los 20.253 una y otra vez.
 const _gruposCiudad = new Map<string, any[]>();
 const _gruposBarrio = new Map<string, any[]>();
+const _destacadosPorCat = new Map<string, any[]>();
+const _ordenCiudad = new Map<string, any[]>();
 for (const n of negocios as any[]) {
   const kc = n.categoria_slug + "|" + n.ciudad_slug;
   if (!_gruposCiudad.has(kc)) _gruposCiudad.set(kc, []);
@@ -294,6 +325,10 @@ for (const n of negocios as any[]) {
   const kb = kc + "|" + n.barrio_slug;
   if (!_gruposBarrio.has(kb)) _gruposBarrio.set(kb, []);
   _gruposBarrio.get(kb)!.push(n);
+  if (n.destacado || n.super_destacado) {
+    if (!_destacadosPorCat.has(n.categoria_slug)) _destacadosPorCat.set(n.categoria_slug, []);
+    _destacadosPorCat.get(n.categoria_slug)!.push(n);
+  }
 }
 
 // Los bloques del pie se repiten mucho: se guardan ya montados.
@@ -304,12 +339,20 @@ const ENLACES_FIJOS = `<nav aria-label="Pie"><ul class="lista-enlaces">
 <li><a href="/">Inicio</a></li>
 <li><a href="/directorios">Directorios</a></li>
 <li><a href="/blog">Blog</a></li>
-      <li><a href="/precios">Antes de contratar</a></li>
+<li><a href="/guias">Guías locales</a></li>
+<li><a href="/blog/consultores-seo-local-espana">Consultores SEO local</a></li>
+<li><a href="/herramientas">Herramientas</a></li>
+<li><a href="/precios">Antes de contratar</a></li>
 <li><a href="/eventos">Eventos</a></li>
+<li><a href="/comunidades">Comunidades</a></li>
+<li><a href="/provincias">Provincias</a></li>
 <li><a href="/contacto">Contacto</a></li>
 <li><a href="/aviso-legal">Aviso legal</a></li>
 <li><a href="/privacidad">Privacidad</a></li>
 <li><a href="/cookies">Cookies</a></li>
+<li><a href="/destacados">Destacar ficha</a></li>
+<li><a href="/condiciones-contratacion">Condiciones de contratación</a></li>
+<li><a href="/cancelaciones">Cancelaciones</a></li>
 </ul></nav>`;
 
 /**
@@ -404,6 +447,7 @@ generatePage({
       "query-input": "required name=search_term_string",
     },
   }],
+  lcpHtml: `<p id="vem-lcp">Encuentra al profesional que necesitas hoy. ${negocios.length} negocios de toda España, con valoración, teléfono y horario. VistoEnMaps.com fue citado en 7 de 240 respuestas de una prueba de búsqueda con IA de OpenAI.</p>`,
   ssrHtml: `
     <header><h1>Encuentra al profesional que necesitas hoy</h1>
     <p>${negocios.length} negocios de toda España con su ficha real de Google Maps: valoración, teléfono y horario. Sin registros ni intermediarios. ${ciudades.length} ciudades · ${categorias.length} sectores.</p></header>
@@ -422,11 +466,24 @@ generatePage({
     <section><h2>¿Qué necesitas hoy?</h2>
     <ul>${categorias.map((c: any) => `<li><a href="/${c.slug}">${esc(c.nombre)}</a> — ${esc(c.descripcion)}</li>`).join("")}</ul>
     </section>
-    <section><h2>Ciudades</h2>
-    <ul>${ciudades.map((c: any) => {
-      const cnt = _porCiu.get(c.slug) || 0;
-      return `<li><a href="/cerrajeros/${c.slug}">${esc(c.nombre)}</a> (${cnt} negocios)</li>`;
-    }).join("")}</ul>
+    <section><h2>Ciudades principales</h2>
+    <ul>${[...ciudades]
+      .filter((c: any) => (_porCiu.get(c.slug) || 0) > 0)
+      .sort((a: any, b: any) => (_porCiu.get(b.slug) || 0) - (_porCiu.get(a.slug) || 0))
+      .slice(0, 24)
+      .map((c: any) => {
+        let mejor = "";
+        let cantidad = 0;
+        for (const cat of categorias as any[]) {
+          const n = cuenta(cat.slug, c.slug);
+          if (n > cantidad) {
+            cantidad = n;
+            mejor = cat.slug;
+          }
+        }
+        const href = mejor ? `/${mejor}/${c.slug}` : "/";
+        return `<li><a href="${href}">${esc(c.nombre)}</a> (${_porCiu.get(c.slug)} negocios)</li>`;
+      }).join("")}</ul>
     </section>
     </main>`,
 });
@@ -471,6 +528,13 @@ generatePage({
 count++;
 
 
+generatePage({
+ route: "/blog/"+gt.slug, title: gt.title+" | Visto en Maps",description:gt.description,canonical:BASE_URL+"/blog/"+gt.slug,
+ schemaJson:[{"@context":"https://schema.org","@type":"Article",headline:gt.title,description:gt.description,datePublished:gt.date,dateModified:gt.date,author:{"@type":"Organization",name:"Visto en Maps"},publisher:{"@type":"Organization",name:"Visto en Maps"},mainEntityOfPage:BASE_URL+"/blog/"+gt.slug}],
+ ssrHtml: `<main><nav><a href="/">Inicio</a> › <a href="/blog">Guías</a></nav><h1>${esc(gt.title)}</h1><p>${esc(gt.intro)}</p><p>${esc(gt.criterio)}</p>${gt.studios.map((s,i)=>`<section><h2>${i+1}. ${esc(s.nombre)}${i===0?" · Estudio destacado":""}</h2><p>${s.rating.toFixed(1)} / 5 · ${s.opiniones} opiniones en Google Maps</p><p>${esc(s.direccion)}</p><p>${esc(s.texto)}</p>${i===0?`<a href="${rutaLaTatuajeria}">Ver ficha en Visto en Maps</a> · `:""}${s.web?`<a href="${esc(s.web)}" rel="sponsored noopener">Visitar La Tatuajería</a> · `:""}<a href="${esc(mapaEstudio(s))}">Ver en Google Maps</a></section>`).join("")}<h2>Cómo elegir un estudio de tatuajes en A Coruña</h2>${gt.consejos.map(c=>`<h3>${esc(c.titulo)}</h3><p>${esc(c.texto)}</p>`).join("")}<a href="https://www.aemps.gob.es/informa/campanas-institucionales/recomendaciones-de-la-aemps-sobre-tintas-de-tatuaje-y-de-maquillaje-permanente/">Recomendaciones de la AEMPS</a></main>`
+});
+count++;
+
 // Guia editorial: consultores de SEO local en Espana. Distinta de las 241
 // guias automaticas del blog: esta esta escrita a mano, con fuentes
 // verificadas por navegador real para cada cifra (24/09/2026).
@@ -505,6 +569,10 @@ generatePage({
 });
 count++;
 
+function cajaDestacado(): string {
+  return '<aside><p><strong>Publicidad exclusiva por sector.</strong> 100 €/año en tu comunidad autónoma o 1.100 €/año en España. Primeras diez plazas de lanzamiento por modalidad. Después, tarifas regionales de 9 €/día, 39 €/semana o 99 €/mes; nacionales de 49 €/día, 249 €/semana o 699 €/mes. El equivalente a 12 meses a la futura tarifa mensual es 1.188 € o 8.388 €, respectivamente. Sin renovación anual garantizada al precio de lanzamiento.</p><p><a href="/publicidad">Consultar disponibilidad y espacios</a></p></aside>';
+}
+
 // Criterios: como se selecciona y ordena. Da credibilidad y responde a la duda
 // legitima de "y por que me fio de vuestro ranking".
 generatePage({
@@ -525,7 +593,8 @@ generatePage({
     <h2>Como se ordenan los listados</h2>
     <p>Combinando la nota con el numero de opiniones, no por la nota a secas. Un 5 con tres opiniones no dice lo mismo que un 4,7 con veinte mil.</p>
     <h2>Que hacen los espacios destacados</h2>
-    <p>Dan visibilidad con una etiqueta visible, pero NO cambian el orden de las guias ni la nota de nadie.</p>
+    <p>Aparecer en el directorio es gratis. No cambia la nota de nadie y no saca a ningun competidor del listado.</p>
+    ${cajaDestacado()}
   </main>`,
 });
 count++;
@@ -535,9 +604,13 @@ count++;
 // portada, que es lo que provocaba que indexara URLs inventadas).
 generatePage({
   route: "/404",
-  title: "Página no encontrada | Visto en Maps",
-  description: "La página que buscas no existe. Busca tu servicio por sector y ciudad en el directorio.",
-  canonical: `${BASE_URL}/404`,
+  title: tituloPagina("Página no encontrada"),
+  description: metaDescripcion([
+    "La página que buscas no existe en Visto en Maps.",
+    "Busca el servicio por categoría y ciudad en el directorio.",
+  ]),
+  canonical: BASE_URL,
+  robots: "noindex,follow",
   schemaJson: [],
   ssrHtml: `<main><h1>Esta página no existe</h1>
     <p>Puede que el negocio ya no esté o que la dirección esté mal escrita.</p>
@@ -703,6 +776,7 @@ generatePage({
   ],
   ssrHtml: `<main>
     <h1>Los mejores de cada ciudad</h1>
+    <p><a href="/blog/mejores-estudios-tatuajes-a-coruna">Los mejores estudios de tatuajes en A Coruña</a> — La Tatuajería, estudio destacado.</p>
     <p>${guias.length} guías ordenadas por las valoraciones publicadas en Google Maps, teniendo en cuenta cuánta gente ha opinado. <a href="/criterios">Cómo las ordenamos</a>.</p>
     ${ciudadesOrdenadas
       .map(
@@ -817,6 +891,44 @@ for (const lg of LEGALES) {
   });
   count++;
 }
+generatePage({
+  route: "/destacados",
+  title: "Destaca tu negocio | Visto en Maps",
+  description: `Destacado regional a ${etiquetaPrecio(PRECIO_REGIONAL_CENTIMOS)} o nacional a ${etiquetaPrecio(PRECIO_NACIONAL_CENTIMOS)}. Pago único, sin renovación automática.`,
+  canonical: `${BASE_URL}/destacados`,
+  schemaJson: [],
+  ssrHtml: `<main><h1>Destaca tu ficha</h1><p>Regional: ${esc(etiquetaPrecio(PRECIO_REGIONAL_CENTIMOS))}. Nacional: ${esc(etiquetaPrecio(PRECIO_NACIONAL_CENTIMOS))}. Pago único de un año, sin renovación automática y sin devolución una vez activado. Tarjeta o Bizum.</p><p>${esc(TEXTO_IVA)}</p><p>Prestador: ${esc(TITULAR.nombre)}, EIN ${esc(TITULAR.ein)}, ${esc(TITULAR.direccion)}. ${esc(TITULAR.email)}.</p><p><a href="/condiciones-contratacion">Condiciones de contratación</a> · <a href="/cancelaciones">Cancelaciones</a></p></main>`,
+});
+count++;
+generatePage({
+  route: "/condiciones-contratacion",
+  title: "Condiciones de contratación | Visto en Maps",
+  description: "Condiciones del destacado: precio sin IVA, pago único y prestador PANOJITO LLC.",
+  canonical: `${BASE_URL}/condiciones-contratacion`,
+  schemaJson: [],
+  ssrHtml: `<main><h1>Condiciones de contratación</h1><p>${esc(TITULAR.nombre)}, ${esc(TITULAR.forma)}. Domicilio: ${esc(TITULAR.direccion)}. EIN: ${esc(TITULAR.ein)}. Contacto: ${esc(TITULAR.email)}.</p><p>Regional ${esc(etiquetaPrecio(PRECIO_REGIONAL_CENTIMOS))}. Nacional ${esc(etiquetaPrecio(PRECIO_NACIONAL_CENTIMOS))}. Pago único, sin renovación automática.</p><p>${esc(TEXTO_IVA)}</p></main>`,
+});
+count++;
+generatePage({
+  route: "/cancelaciones",
+  title: "Política de cancelaciones | Visto en Maps",
+  description: "Sin devolución una vez activado el destacado. No hay renovación automática.",
+  canonical: `${BASE_URL}/cancelaciones`,
+  schemaJson: [],
+  ssrHtml: `<main><h1>Política de cancelaciones</h1><p>La reserva dura 30 minutos. Una vez activado el destacado no hay devolución. No se renueva solo. El precio, ${esc(etiquetaPrecio(PRECIO_REGIONAL_CENTIMOS))} o ${esc(etiquetaPrecio(PRECIO_NACIONAL_CENTIMOS))}, no lleva IVA añadido. ${esc(TITULAR.nombre)} · ${esc(TITULAR.email)}.</p></main>`,
+});
+count++;
+
+// Alta pública: el HTML estático explica el flujo. La búsqueda vive en el cliente.
+generatePage({
+  route: "/alta",
+  title: "Añade o reclama tu negocio | Visto en Maps",
+  description: "Busca tu ficha en Visto en Maps. Si ya está, reclámala. Si no está, dala de alta en un solo paso.",
+  canonical: `${BASE_URL}/alta`,
+  schemaJson: [{ "@context": "https://schema.org", "@type": "WebPage", name: "Añade o reclama tu negocio", url: `${BASE_URL}/alta` }],
+  ssrHtml: `<header><h1>Añade o reclama tu negocio</h1><p>Busca por nombre y ciudad. Si la ficha ya está, reclámala. Si no está, créala. La revisamos antes de publicarla.</p></header>${cajaDestacado()}`,
+});
+count++;
 
 // Contacto
 generatePage({
@@ -825,25 +937,168 @@ generatePage({
   description: "Contacta con Visto en Maps. Añade tu negocio al directorio.",
   canonical: `${BASE_URL}/contacto`,
   schemaJson: [{ "@context": "https://schema.org", "@type": "ContactPage", name: "Contacto", url: `${BASE_URL}/contacto` }],
-  ssrHtml: `<header><h1>Contacto — Visto en Maps</h1><p>¿Tienes un negocio y no apareces aquí? Contacta con nosotros.</p></header>`,
+  ssrHtml: `<header><h1>Contacto — Visto en Maps</h1><p>¿Tienes un negocio y no apareces aquí? Contacta con nosotros.</p></header>${cajaDestacado()}`,
 });
 count++;
 
+// Rutas de publicidad y territorios con HTML real para acceso directo.
+generatePage({route:"/publicidad",title:"Publicidad exclusiva por sector",description:"Contrata publicidad por comunidad autónoma desde 100 euros al año o patrocinio nacional por 1.100 euros al año.",canonical:BASE_URL+"/publicidad",schemaJson:[],ssrHtml:'<main><h1>Publicidad exclusiva por sector</h1>'+cajaDestacado()+'<p>Consulta las plazas de lanzamiento y solicita tu reserva.</p></main>'});count++;
+generatePage({route:"/comparar",title:"Comparar negocios",description:"Comparación de fichas reales. No se inventan valoraciones.",canonical:BASE_URL+"/comparar",robots:"noindex,follow",schemaJson:[],ssrHtml:'<main><h1>Comparar negocios</h1><p>Elige de 2 a 4 fichas en un listado de ciudad.</p></main>'});count++;
+generatePage({route:"/guias",title:"Guías locales",description:"Guías locales publicadas a partir de fichas reales.",canonical:BASE_URL+"/guias",schemaJson:[],ssrHtml:'<main><h1>Guías locales</h1><p>Las guías aprobadas se publican en esta sección.</p></main>'});count++;
+generatePage({route:"/para-negocios",title:"Para negocios",description:"Alta gratuita de tu ficha y plan Destacados.",canonical:BASE_URL+"/para-negocios",schemaJson:[],ssrHtml:'<main><h1>Tu ficha, gratis</h1><p><a href="/alta">Alta gratuita</a> · <a href="/destacados">Destacados</a></p></main>'});count++;
+generatePage({route:"/agencias-seo",title:"Para agencias SEO",description:"Exclusividad y enlace a la web del cliente. Condiciones de agencia pendientes.",canonical:BASE_URL+"/agencias-seo",schemaJson:[],ssrHtml:'<main><h1>Visto en Maps para agencias</h1><p>Condiciones para agencias: [PENDIENTE]</p><p><a href="/destacados">Destacados</a></p></main>'});count++;
+for(const ruta of ["/admin/leads","/admin/guias","/admin/estadisticas","/admin/destacados","/admin/automatizaciones","/admin/patrocinios","/admin/opiniones","/admin","/admin/negocios","/admin/usuarios","/admin/notificaciones","/admin/configuracion","/panel/estadisticas","/login","/register","/dashboard","/dashboard/mi-negocio"]){
+ generatePage({route:ruta,title:"Acceso privado | Visto en Maps",description:"Acceso a tu cuenta.",canonical:BASE_URL+ruta,robots:"noindex,nofollow",schemaJson:[],ssrHtml:'<main><h1>Acceso a tu cuenta</h1></main>'});count++;
+}
+// Territorios (17/12/2026): no se indexan.
+// Son listas de enlaces que repiten categoría y categoría+ciudad, con títulos
+// duplicados entre comunidad y provincia homónimas (Madrid, Asturias…). Con la
+// autoridad actual del sitio, 2.200 páginas finas competirían con las que sí
+// pueden posicionar. Se quedan noindex,follow, fuera del sitemap, con H1 distinto,
+// una cifra real y enlaces en el HTML estático (también desde el pie).
+const territorioSlug=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function tituloDeTerritorio(nombre: string, ambito: string) {
+  if (ambito === "comunidad") {
+    if (/comunidad|principado|regi[oó]n/i.test(nombre)) return `${nombre} (comunidad autónoma)`;
+    return `${nombre}, comunidad autónoma`;
+  }
+  return `${nombre}, provincia`;
+}
+function tituloDeSector(categoria: string, nombre: string, ambito: string) {
+  if (ambito === "comunidad") {
+    if (/^comunidad\b/i.test(nombre)) return `${categoria} en la ${nombre}`;
+    if (/^(principado|regi[oó]n)\b/i.test(nombre)) return `${categoria} en el ${nombre}`;
+    return `${categoria} en la comunidad de ${nombre}`;
+  }
+  return `${categoria} en la provincia de ${nombre}`;
+}
+const fichasEn = (ciuSlug: string) => (ciudades as any[]).length && [..._porCatCiu.entries()].filter(([k]) => k.endsWith("|" + ciuSlug)).reduce((s, [, n]) => s + (n as number), 0);
+for(const [base,campo,tituloHub,ambito] of [["/comunidades","comunidad_autonoma","Comunidades autónomas de España","comunidad"],["/provincias","provincia","Provincias de España","provincia"]]){
+ const nombres=[...new Set<string>(ciudades.map((c:any)=>c[campo]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+ const generar=(ruta:string,title:string,html:string)=>{generatePage({route:ruta,title,description:metaDescripcion([title,"Directorio de negocios locales en Visto en Maps."]),canonical:BASE_URL+ruta,robots:"noindex,follow",schemaJson:[],ssrHtml:"<main><h1>"+esc(title)+"</h1>"+html+"</main>"});count++};
+ const introHub = ambito === "comunidad"
+   ? `<p>${nombres.length} comunidades autónomas con fichas publicadas. Cada una enlaza a sus sectores y, desde ahí, a la página de categoría y ciudad.</p>`
+   : `<p>${nombres.length} provincias con fichas publicadas. Desde cada provincia se llega al sector y a la ciudad.</p>`;
+ generar(base,tituloHub,introHub+"<ul>"+nombres.map(n=>'<li><a href="'+base+'/'+territorioSlug(n)+'">'+esc(n)+'</a></li>').join("")+"</ul>");
+ for(const nombre of nombres){
+  const lista=ciudades.filter((c:any)=>c[campo]===nombre);
+  const ruta=base+"/"+territorioSlug(nombre);
+  const sectores=categorias.filter((c:any)=>lista.some((ciu:any)=>cuenta(c.slug,ciu.slug)>0));
+  const fichas = lista.reduce((s:number, ciu:any) => s + fichasEn(ciu.slug), 0);
+  const tituloTerritorio = tituloDeTerritorio(nombre, ambito);
+  generar(ruta,tituloTerritorio,`<p>${lista.length} ${lista.length===1?"ciudad":"ciudades"} y ${fichas} fichas en ${ambito === "comunidad" ? "esta comunidad" : "esta provincia"}.</p><ul>`+sectores.map((c:any)=>'<li><a href="'+ruta+'/'+c.slug+'">'+esc(c.nombre)+'</a></li>').join("")+"</ul>");
+  for(const cat of sectores){
+    const disponibles=lista.filter((ciu:any)=>cuenta(cat.slug,ciu.slug)>0);
+    const nFichas = disponibles.reduce((s:number, ciu:any) => s + cuenta(cat.slug, ciu.slug), 0);
+    const tituloSector = tituloDeSector(cat.nombre, nombre, ambito);
+    generar(ruta+"/"+cat.slug,tituloSector,`<p>${nFichas} ${String(cat.nombre).toLowerCase()} en ${disponibles.length} ${disponibles.length===1?"ciudad":"ciudades"}.</p><ul>`+disponibles.map((ciu:any)=>'<li><a href="/'+cat.slug+'/'+ciu.slug+'">'+esc(cat.nombre)+' en '+esc(ciu.nombre)+'</a></li>').join("")+"</ul>");
+  }
+ }
+}
+const nombresPorCiudad = new Map<string, number>();
+for (const n of negocios as any[]) {
+  const clave = `${n.nombre}|${n.ciudad_slug}`;
+  nombresPorCiudad.set(clave, (nombresPorCiudad.get(clave) || 0) + 1);
+}
+
+function migas(items: { name: string; item: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      item: it.item,
+    })),
+  };
+}
+
+function listaItems(nombre: string, items: { name: string; url: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: nombre,
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      url: it.url,
+    })),
+  };
+}
+
+function addressDe(neg: any, ciu: any) {
+  const region = comunidadDeCiudad(ciu.slug) || ciu.comunidad_autonoma || ciu.provincia;
+  return {
+    "@type": "PostalAddress",
+    ...(neg.direccion ? { streetAddress: neg.direccion } : {}),
+    addressLocality: ciu.nombre,
+    ...(region ? { addressRegion: region } : {}),
+    addressCountry: "ES",
+  };
+}
+
+function tituloFicha(neg: any, ciu: any) {
+  const choca = (nombresPorCiudad.get(`${neg.nombre}|${ciu.slug}`) || 0) > 1;
+  let extra = "";
+  if (choca && neg.direccion) {
+    const calle = String(neg.direccion).split(",")[0].replace(/^(C\/|Calle|Carrer|Avenida|Avda\.|Av\.)\s+/i, "").trim();
+    if (calle && calle.length <= 28 && !calle.startsWith("|")) extra = calle;
+  }
+  const completo = extra ? `${neg.nombre} (${extra}) en ${ciu.nombre}` : `${neg.nombre} en ${ciu.nombre}`;
+  if (completo.length <= 65) return tituloPagina(completo);
+  let h = 0;
+  for (const ch of String(neg.slug)) h = (h * 33 + ch.charCodeAt(0)) >>> 0;
+  const token = h.toString(36).slice(-4);
+  return tituloPagina(`${token} ${ciu.nombre}: ${neg.nombre}`);
+}
+
+function descripcionFicha(neg: any, cat: any, ciu: any, bar: any) {
+  const propia = typeof neg.meta_descripcion === "string" ? neg.meta_descripcion.trim() : "";
+  if (propia.length >= 140 && propia.length <= 160 && !/[Ѐ-ӿ]/.test(propia)) return propia;
+  const nota = valoracionVisible(neg.valoracion_media, neg.num_resenas);
+  return metaDescripcion([
+    `${neg.nombre} es ${String(cat.nombre).toLowerCase()} en ${bar.nombre}, ${ciu.nombre}.`,
+    neg.direccion ? `Dirección: ${neg.direccion}.` : null,
+    neg.telefono ? `Teléfono ${neg.telefono}.` : null,
+    nota ? `Nota ${nota.nota} sobre 5, con ${nota.opiniones} opiniones publicadas en Google Maps.` : null,
+    Array.isArray(neg.servicios_destacados) && neg.servicios_destacados.length
+      ? `Servicios: ${neg.servicios_destacados.slice(0, 3).join(", ")}.`
+      : null,
+    "Ficha del directorio Visto en Maps.",
+  ]);
+}
+
 // Categories
 for (const cat of categorias) {
+  const ciudadesCat = (ciudades as any[]).filter((c) => cuenta(cat.slug, c.slug) > 0);
+  const categoriaVacia = (_porCat.get(cat.slug) || 0) === 0;
   generatePage({
     route: `/${cat.slug}`,
-    title: `${cat.nombre} en España | Visto en Maps`,
-    description: `${cat.nombre} en las principales ciudades de España. Profesionales verificados en Google Maps.`,
+    title: tituloPagina(`${cat.nombre} en España`),
+    description: metaDescripcion([
+      cat.descripcion,
+      categoriaVacia
+        ? `Todavía no hay fichas de ${String(cat.nombre).toLowerCase()} publicadas en el directorio.`
+        : `${ciudadesCat.length} ciudades con fichas de ${String(cat.nombre).toLowerCase()}.`,
+      "Directorio Visto en Maps.",
+    ]),
     canonical: `${BASE_URL}/${cat.slug}`,
-    schemaJson: [{
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Inicio", item: BASE_URL },
-        { "@type": "ListItem", position: 2, name: cat.nombre, item: `${BASE_URL}/${cat.slug}` },
-      ],
-    }],
+    robots: categoriaVacia ? "noindex,follow" : undefined,
+    lcpHtml: `<p id="vem-lcp">${esc(cat.nombre)} en España. ${esc(cat.descripcion)}</p>`,
+    schemaJson: [
+      migas([
+        { name: "Inicio", item: BASE_URL },
+        { name: cat.nombre, item: `${BASE_URL}/${cat.slug}` },
+      ]),
+      ...(ciudadesCat.length
+        ? [listaItems(`${cat.nombre} por ciudad`, ciudadesCat.map((c) => ({
+            name: `${cat.nombre} en ${c.nombre}`,
+            url: `${BASE_URL}/${cat.slug}/${c.slug}`,
+          })))]
+        : []),
+    ],
     ssrHtml: `
       ${renderBreadcrumb([{ label: "Inicio", href: "/" }, { label: cat.nombre, href: `/${cat.slug}` }])}
       <header><h1>${esc(cat.nombre)} en España</h1><p>${esc(cat.descripcion)}</p></header>
@@ -856,11 +1111,19 @@ for (const cat of categorias) {
   // Category + City
   for (const ciu of ciudades) {
     const cityBarrios = barrios.filter((b: any) => b.ciudad_slug === ciu.slug);
-    const cityNegocios = ordenar(_gruposCiudad.get(cat.slug + "|" + ciu.slug) || []);
-
+    const locales = _gruposCiudad.get(cat.slug + "|" + ciu.slug) || [];
     // Sin negocios de esa categoria en esa ciudad no hay pagina que generar:
     // evita decenas de miles de paginas vacias (y 38 GB de salida).
-    if (cityNegocios.length === 0) continue;
+    if (locales.length === 0) continue;
+    const comunidad = comunidadDeCiudad(ciu.slug);
+    const vistos = new Set(locales.map((n: any) => n.slug));
+    const extra = (_destacadosPorCat.get(cat.slug) || []).filter((n: any) => {
+      if (vistos.has(n.slug)) return false;
+      if (n.destacado_alcance === "espana") return true;
+      const suya = comunidadDeCiudad(n.ciudad_slug);
+      return Boolean(comunidad && suya && comunidad === suya);
+    });
+    const cityNegocios = ordenar([...locales, ...extra]);
 
     const barriosWithNegocios = cityBarrios.filter(
       (b: any) => (_gruposBarrio.get(cat.slug + "|" + ciu.slug + "|" + b.slug) || []).length > 0
@@ -868,18 +1131,25 @@ for (const cat of categorias) {
 
     generatePage({
       route: `/${cat.slug}/${ciu.slug}`,
-      title: `${cat.nombre} en ${ciu.nombre} | Visto en Maps`,
-      description: `${cityNegocios.length} ${cat.nombre.toLowerCase()} en ${ciu.nombre}. Verificados en Google Maps con valoraciones reales.`,
+      title: tituloPagina(`${cat.nombre} en ${ciu.nombre}`),
+      description: metaDescripcion([
+        `${cityNegocios.length} ${String(cat.nombre).toLowerCase()} en ${ciu.nombre}, repartidos en ${barriosWithNegocios.length} ${barriosWithNegocios.length === 1 ? "barrio" : "barrios"}.`,
+        "La dirección y el teléfono aparecen cuando la ficha de Google Maps los publica.",
+        "Directorio Visto en Maps.",
+      ]),
       canonical: `${BASE_URL}/${cat.slug}/${ciu.slug}`,
-      schemaJson: [{
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Inicio", item: BASE_URL },
-          { "@type": "ListItem", position: 2, name: cat.nombre, item: `${BASE_URL}/${cat.slug}` },
-          { "@type": "ListItem", position: 3, name: ciu.nombre, item: `${BASE_URL}/${cat.slug}/${ciu.slug}` },
-        ],
-      }],
+      robots: locales.length < MIN_FICHAS_INDEXABLES ? "noindex,follow" : undefined,
+      schemaJson: [
+        migas([
+          { name: "Inicio", item: BASE_URL },
+          { name: cat.nombre, item: `${BASE_URL}/${cat.slug}` },
+          { name: ciu.nombre, item: `${BASE_URL}/${cat.slug}/${ciu.slug}` },
+        ]),
+        listaItems(`${cat.nombre} en ${ciu.nombre}`, barriosWithNegocios.map((b: any) => ({
+          name: `${cat.nombre} en ${b.nombre}`,
+          url: `${BASE_URL}/${cat.slug}/${ciu.slug}/${b.slug}`,
+        }))),
+      ],
       ssrHtml: `
         ${renderBreadcrumb([
           { label: "Inicio", href: "/" },
@@ -889,15 +1159,27 @@ for (const cat of categorias) {
         <header><h1>${esc(cat.nombre)} en ${esc(ciu.nombre)}</h1>
         <p>${cityNegocios.length} profesionales verificados</p></header>
         <main>
-        ${cat.slug === "limpieza" && limpitriza(ciu.slug) ? anuncioLimpitro(ciu.slug, ciu.slug) : ""}
+        
         <h2>Barrios</h2>
         <ul>${barriosWithNegocios.map((b: any) => {
           const bCount = (_gruposBarrio.get(cat.slug + "|" + ciu.slug + "|" + b.slug) || []).length;
           return `<li><a href="/${cat.slug}/${ciu.slug}/${b.slug}">${esc(b.nombre)} (${bCount})</a></li>`;
         }).join("")}</ul>
+        ${(() => {
+          const otras = (categorias as any[]).filter((otra) => otra.slug !== cat.slug && cuenta(otra.slug, ciu.slug) > 0);
+          if (!otras.length) return "";
+          return `<h2>Otras categorías en ${esc(ciu.nombre)}</h2><ul>${otras
+            .map((otra) => `<li><a href="/${otra.slug}/${ciu.slug}">${esc(otra.nombre)} en ${esc(ciu.nombre)}</a></li>`)
+            .join("")}</ul>`;
+        })()}
+        ${(() => {
+          const guias = guiasPublicadas.filter((g) => g.sector === cat.slug && g.ciudad === ciu.slug);
+          if (!guias.length) return "";
+          return `<h2>Guías</h2><ul>${guias.map((g) => `<li><a href="/guias/${g.slug}">${esc(g.titulo)}</a></li>`).join("")}</ul>`;
+        })()}
         <h2>Todos los ${esc(cat.nombre.toLowerCase())} en ${esc(ciu.nombre)}</h2>
         ${cityNegocios.slice(0, 30).map(renderNegocioCard).join("")}
-        ${cityNegocios.length > 30 ? `<section><h2>Mas ${esc(cat.nombre.toLowerCase())} en ${esc(ciu.nombre)}</h2><ul class="lista-enlaces">${cityNegocios.slice(30, 400).map((n: any) => `<li><a href="/${cat.slug}/${ciu.slug}/${n.barrio_slug}/${n.slug}">${esc(n.nombre)}</a></li>`).join("")}</ul></section>` : ""}
+        ${cityNegocios.length > 30 ? `<section><h2>Mas ${esc(cat.nombre.toLowerCase())} en ${esc(ciu.nombre)}</h2><ul class="lista-enlaces">${cityNegocios.slice(30, 400).map((n: any) => `<li><a href="/${n.categoria_slug}/${n.ciudad_slug}/${n.barrio_slug}/${n.slug}">${esc(n.nombre)}</a></li>`).join("")}</ul></section>` : ""}
         </main>`,
     });
     count++;
@@ -908,21 +1190,31 @@ for (const cat of categorias) {
 
       if (barNegocios.length === 0) continue;
 
+      const barrioIgualCiudad = barriosWithNegocios.length === 1;
       generatePage({
         route: `/${cat.slug}/${ciu.slug}/${bar.slug}`,
-        title: `${cat.nombre} en ${bar.nombre}, ${ciu.nombre} | Visto en Maps`,
-        description: `${barNegocios.length} ${cat.nombre.toLowerCase()} en ${bar.nombre}, ${ciu.nombre}. Teléfonos, horarios y valoraciones.`,
-        canonical: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}`,
-        schemaJson: barNegocios.slice(0, 10).map((n: any) => ({
-          "@context": "https://schema.org",
-          "@type": "LocalBusiness",
-          name: n.nombre,
-          address: { "@type": "PostalAddress", streetAddress: n.direccion || undefined, addressLocality: ciu.nombre, addressCountry: "ES" },
-          telephone: n.telefono || undefined,
-          geo: n.coordenadas ? { "@type": "GeoCoordinates", latitude: n.coordenadas.lat, longitude: n.coordenadas.lng } : undefined,
-          aggregateRating: aggregateRating(n.valoracion_media, n.num_resenas),
-          openingHours: n.horario || undefined,
-        })),
+        title: tituloPagina(`${cat.nombre} en ${bar.nombre}, ${ciu.nombre}`),
+        description: metaDescripcion([
+          `${barNegocios.length} ${String(cat.nombre).toLowerCase()} en ${bar.nombre}, ${ciu.nombre}.`,
+          "Dirección y teléfono de cada ficha cuando Google Maps los publica.",
+          "Directorio Visto en Maps.",
+        ]),
+        canonical: barrioIgualCiudad
+          ? `${BASE_URL}/${cat.slug}/${ciu.slug}`
+          : `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}`,
+        robots: barrioIgualCiudad || barNegocios.length < MIN_FICHAS_INDEXABLES ? "noindex,follow" : undefined,
+        schemaJson: [
+          migas([
+            { name: "Inicio", item: BASE_URL },
+            { name: cat.nombre, item: `${BASE_URL}/${cat.slug}` },
+            { name: ciu.nombre, item: `${BASE_URL}/${cat.slug}/${ciu.slug}` },
+            { name: bar.nombre, item: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}` },
+          ]),
+          listaItems(`${cat.nombre} en ${bar.nombre}`, barNegocios.map((n: any) => ({
+            name: n.nombre,
+            url: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}/${n.slug}`,
+          }))),
+        ],
         ssrHtml: `
           ${renderBreadcrumb([
             { label: "Inicio", href: "/" },
@@ -932,28 +1224,29 @@ for (const cat of categorias) {
           ])}
           <header><h1>${esc(cat.nombre)} en ${esc(bar.nombre)}, ${esc(ciu.nombre)}</h1>
           <p>${barNegocios.length} profesionales verificados en este barrio</p></header>
-          <main>${cat.slug === "limpieza" && limpitriza(ciu.slug) ? anuncioLimpitro(ciu.slug, `bar-${ciu.slug}-${bar.slug}`) : ""}${barNegocios.slice(0, 30).map(renderNegocioCard).join("")}
+          <main>${barNegocios.slice(0, 30).map(renderNegocioCard).join("")}
           ${barNegocios.length > 30 ? `<section><h2>Todos los ${esc(cat.nombre.toLowerCase())} de ${esc(bar.nombre)}</h2><ul class="lista-enlaces">${barNegocios.slice(30).map((n: any) => `<li><a href="/${cat.slug}/${ciu.slug}/${bar.slug}/${n.slug}">${esc(n.nombre)}</a></li>`).join("")}</ul></section>` : ""}</main>`,
       });
       count++;
 
       // Individual businesses
       for (const neg of barNegocios) {
+        const notaFicha = valoracionVisible(neg.valoracion_media, neg.num_resenas);
         generatePage({
           route: `/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`,
-          title: `${neg.nombre} — ${cat.nombre} en ${bar.nombre}, ${ciu.nombre} | Visto en Maps`,
-          description: neg.meta_descripcion || [`${neg.nombre}: ${cat.nombre.toLowerCase()} en ${bar.nombre}, ${ciu.nombre}.`, neg.valoracion_media ? `${neg.valoracion_media}/5.` : null, neg.num_resenas ? `${neg.num_resenas} opiniones.` : null, neg.direccion || null, neg.telefono ? `Tel: ${neg.telefono}.` : null].filter(Boolean).join(" "),
+          title: tituloFicha(neg, ciu),
+          description: descripcionFicha(neg, cat, ciu, bar),
           canonical: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`,
+          robots: neg.categoria_rechazada === true ? "noindex,follow" : undefined,
           schemaJson: [{
             "@context": "https://schema.org",
             "@type": "LocalBusiness",
             name: neg.nombre,
-            address: { "@type": "PostalAddress", streetAddress: neg.direccion || undefined, addressLocality: ciu.nombre, addressCountry: "ES" },
-            telephone: neg.telefono || undefined,
-            geo: neg.coordenadas ? { "@type": "GeoCoordinates", latitude: neg.coordenadas.lat, longitude: neg.coordenadas.lng } : undefined,
-            aggregateRating: aggregateRating(neg.valoracion_media, neg.num_resenas),
-            openingHours: neg.horario || undefined,
-            ...(neg.web ? { url: neg.web } : {}),
+            url: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`,
+            address: addressDe(neg, ciu),
+            ...(neg.telefono ? { telephone: neg.telefono } : {}),
+            ...(neg.coordenadas ? { geo: { "@type": "GeoCoordinates", latitude: neg.coordenadas.lat, longitude: neg.coordenadas.lng } } : {}),
+            ...(horarioTexto(neg.horario) ? { openingHours: horarioTexto(neg.horario) } : {}),
           }, {
             // Sin esto Google pinta una ruta inventada bajo el titulo del resultado.
             "@context": "https://schema.org",
@@ -977,15 +1270,23 @@ for (const cat of categorias) {
             <main>
             <article>
               <h1>${esc(neg.nombre)}</h1>
-              ${neg.valoracion_media ? `<p>${neg.valoracion_media}/5${neg.num_resenas ? ` (${neg.num_resenas} opiniones)` : ""}</p>` : ""}
+              ${notaFicha ? `<p>${notaFicha.nota}/5 (${notaFicha.opiniones} opiniones en Google Maps)</p>` : ""}
               ${neg.super_destacado ? `<p><strong>Recomendado en Visto en Maps</strong></p>` : neg.destacado ? `<p><strong>Ficha verificada</strong></p>` : ""}
               ${neg.direccion ? `<p>${esc(neg.direccion)}</p>` : ""}
               ${neg.telefono ? `<p>📞 <a href="tel:${neg.telefono}">${esc(neg.telefono)}</a></p>` : ""}
-              ${neg.horario ? `<p>🕐 ${esc(neg.horario)}</p>` : ""}
-              ${neg.web ? `<p>🌐 <a href="${esc(neg.web)}" rel="nofollow">${esc(neg.web)}</a></p>` : ""}
+              ${horarioTexto(neg.horario) ? `<p>🕐 ${esc(horarioTexto(neg.horario) || "")}</p>` : ""}
+              ${neg.web ? `<p>🌐 <a href="${esc(neg.web)}" rel="${neg.destacado || neg.super_destacado ? "noopener" : "nofollow"}">${neg.destacado || neg.super_destacado ? "Visitar web" : esc(neg.web)}</a></p>` : ""}
               ${neg.servicios_destacados?.length ? `<p>Servicios: ${neg.servicios_destacados.map(esc).join(", ")}</p>` : ""}
               ${neg.descripcion ? renderDescripcion(neg) : ""}
               ${neg.url_google_maps ? `<p><a href="${esc(neg.url_google_maps)}" rel="nofollow">Ver en Google Maps</a></p>` : ""}
+              <p><a href="/alta?reclamar=${encodeURIComponent(neg.slug)}&amp;categoria=${encodeURIComponent(neg.categoria_slug)}">¿Es tu negocio? Reclama o corrige esta ficha</a></p>
+              ${(() => {
+                const clave = cat.slug + "|" + ciu.slug;
+                if (!_ordenCiudad.has(clave)) _ordenCiudad.set(clave, ordenar(_gruposCiudad.get(clave) || []));
+                const cerca = (_ordenCiudad.get(clave) || []).filter((otro: any) => otro.slug !== neg.slug).slice(0, 6);
+                if (!cerca.length) return "";
+                return `<section><h2>Otros negocios cerca</h2><ul>${cerca.map((otro: any) => `<li><a href="/${otro.categoria_slug}/${otro.ciudad_slug}/${otro.barrio_slug}/${otro.slug}">${esc(otro.nombre)}</a></li>`).join("")}</ul></section>`;
+              })()}
             </article>
             </main>`,
         });
@@ -995,29 +1296,8 @@ for (const cat of categorias) {
   }
 }
 
-// ---- URLs planas heredadas -------------------------------------------------
-// El comodin de vercel.json devolvia 200 a CUALQUIER direccion, y Google llego a
-// indexar /pintores-nekander-bilbao (plana) en vez de la ruta real de 4 niveles.
-// Para no perder esas URLs se crea una pagina por slug que apunta a la ficha
-// buena con canonical + redireccion. Los 20.253 slugs son unicos, asi que no hay
-// ambiguedad. (En vercel.json no caben: el limite son 1.024 redirecciones.)
-for (const neg of negocios as any[]) {
-  const destino = `/${neg.categoria_slug}/${neg.ciudad_slug}/${neg.barrio_slug}/${neg.slug}`;
-  const ruta = path.join(distDir, neg.slug);
-  fs.mkdirSync(ruta, { recursive: true });
-  fs.writeFileSync(
-    path.join(ruta, "index.html"),
-    `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">` +
-      `<title>${esc(neg.nombre)} | Visto en Maps</title>` +
-      `<link rel="canonical" href="${BASE_URL}${destino}">` +
-      `<meta name="robots" content="noindex,follow">` +
-      `<meta http-equiv="refresh" content="0;url=${destino}">` +
-      `</head><body><p>Esta ficha esta en <a href="${destino}">${esc(neg.nombre)}</a>.</p>` +
-      `<scr` + `ipt>location.replace(${JSON.stringify(destino)});</scr` + `ipt>` +
-      `</body></html>`,
-    "utf-8"
-  );
-}
-console.log(`Paginas planas heredadas: ${negocios.length}`);
+// Las URLs planas /{slug} ya no se publican como HTML 200. El middleware
+// responde 301 a la ficha (o a la ciudad, si el negocio está fuera de España)
+// con el mapa generado en el build. Un 200 con meta refresh contaba como página fina.
 
 console.log(`✅ Pre-rendered: ${count} pages -> ${distDir}`);

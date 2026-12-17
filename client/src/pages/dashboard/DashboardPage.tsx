@@ -13,8 +13,12 @@ import {
   Circle, Clock, XCircle
 } from 'lucide-react';
 import Header from '@/components/Header';
+import BusinessWorkspace from '@/components/BusinessWorkspace';
+import MailPreferences from '@/components/MailPreferences';
+import PlanDestacado from '@/components/PlanDestacado';
 import { getRecomendaciones, getResumenRecomendaciones, type Recomendacion } from '@/lib/recomendaciones';
 import { categorias, ciudades } from '@/data';
+import { supabase } from '@/lib/supabase';
 
 function PrioridadBadge({ prioridad }: { prioridad: Recomendacion['prioridad'] }) {
   const config = {
@@ -150,6 +154,7 @@ export default function DashboardPage() {
   const [seguimiento, setSeguimiento] = useState<DirectorioSeguimiento[]>([]);
   const [loadingSeg, setLoadingSeg] = useState(true);
   const [marking, setMarking] = useState<string | null>(null);
+  const [solicitud, setSolicitud] = useState<string | null>(null);
 
   // Get business info from user profile
   const categoriaNegocio = user?.categoria_negocio || '';
@@ -176,13 +181,36 @@ export default function DashboardPage() {
     const data = await getDirectoriosSeguimiento();
     setSeguimiento(data);
     setLoadingSeg(false);
-  }, [isAuthenticated, getDirectoriosSeguimiento]);
+  }, [isAuthenticated, user?.id]);
 
   useEffect(() => {
     if (isAuthenticated && !authLoading) {
       loadSeguimiento();
     }
   }, [isAuthenticated, authLoading, loadSeguimiento]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    let vivo = true;
+    Promise.all([
+      supabase.from('negocios').select('nombre, estado, origen').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1),
+      supabase.from('reclamaciones').select('ficha_nombre, estado').eq('user_id', user.id).order('created_at', { ascending: false }).limit(1),
+    ]).then(([neg, rec]) => {
+      if (!vivo) return;
+      const ficha = neg.data?.[0];
+      const claim = rec.data?.[0];
+      if (claim) {
+        const verbo = claim.estado === 'aprobada' ? 'aprobada' : claim.estado === 'rechazada' ? 'rechazada' : 'pendiente de revisión';
+        setSolicitud(`Reclamación de «${claim.ficha_nombre}»: ${verbo}. No se crea una ficha duplicada.`);
+      } else if (ficha) {
+        const verbo = ficha.estado === 'aprobado' ? 'aprobada y visible en el directorio' : ficha.estado === 'rechazado' ? 'rechazada' : 'pendiente de revisión';
+        setSolicitud(`Tu ficha «${ficha.nombre}» está ${verbo}.`);
+      }
+    }).catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [user?.id]);
 
   // Seguimiento map for quick lookup
   const seguimientoMap = useMemo(() => {
@@ -237,7 +265,9 @@ export default function DashboardPage() {
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles className="w-5 h-5 text-accent" />
-                <h1 className="text-2xl md:text-3xl font-bold text-white">Tu informe SEO Local</h1>
+                <h1 className="text-2xl md:text-3xl font-bold text-white">Mi negocio · Visto en Maps</h1>
+                <Link href="/panel/estadisticas" className="mt-2 inline-block text-sm font-semibold text-amber-200 hover:underline">Ver estadísticas de la ficha</Link>
+                <button type="button" className="mt-2 block text-sm font-semibold text-amber-200 hover:underline" onClick={async () => { const { data } = await supabase.auth.getSession(); const res = await fetch("/api/leads", { method: "POST", headers: { "content-type": "application/json", Authorization: `Bearer ${data.session?.access_token || ""}` }, body: JSON.stringify({ accion: "optin", acepta: true }) }); toast.success(res.ok ? "Autorizas recibir solicitudes. El correo al negocio sigue apagado." : "No se ha podido guardar."); }}>Autorizar solicitudes de presupuesto</button>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-sm text-white/50">
                 <span className="flex items-center gap-1">
@@ -257,9 +287,9 @@ export default function DashboardPage() {
               </div>
             </div>
             <div className="flex gap-2 self-start">
-              <Link href="/dashboard/mi-negocio">
+              <Link href="/alta">
                 <Button variant="default" className="gap-2 bg-accent hover:bg-accent/90 text-white">
-                  <Building2 className="w-4 h-4" /> Mi negocio
+                  <Building2 className="w-4 h-4" /> Añadir negocio
                 </Button>
               </Link>
               <Button variant="outline" onClick={logout} className="gap-2 border-white/20 text-white/70 hover:bg-white/10 hover:text-white">
@@ -276,6 +306,11 @@ export default function DashboardPage() {
       </section>
 
       <div className="container py-6 md:py-8 flex-1 max-w-6xl">
+        <BusinessWorkspace key={user?.id} />
+        <MailPreferences key={user?.id} />
+        <details className="mb-8 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+          <summary className="cursor-pointer font-extrabold text-lg text-[#102e45]">Informe SEO local · Directorios recomendados</summary>
+          <p className="mt-2 mb-6 text-sm text-slate-600">Consulta las recomendaciones de presencia digital y registra tus avances.</p>
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-8">
           <Card className="bg-white border-primary/20 shadow-sm">
@@ -319,7 +354,7 @@ export default function DashboardPage() {
             <Progress value={progressValue} className="h-2 mb-3" />
             <p className="text-sm text-muted-foreground">
               {completados === 0
-                ? <>Registrarte en estos directorios mejorara tu posicionamiento en Google Maps. Empieza por los de <strong>prioridad critica</strong>.</>
+                ? <>Mantener datos coherentes en directorios relevantes puede ayudar a tu presencia digital. Empieza por los de <strong>prioridad critica</strong>.</>
                 : completados < resumen.total
                 ? <>Buen progreso! Te faltan {resumen.total - completados} directorios. Sigue asi.</>
                 : <>Felicidades! Estas registrado en todos los directorios recomendados.</>
@@ -421,6 +456,7 @@ export default function DashboardPage() {
           </section>
         )}
 
+        </details>
         {/* CTA */}
         <div className="relative bg-gradient-to-br from-[#0a1628] via-[#0f2035] to-[#142d45] rounded-2xl p-8 overflow-hidden">
           <div className="absolute inset-0 overflow-hidden">

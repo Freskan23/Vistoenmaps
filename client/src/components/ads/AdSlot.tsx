@@ -1,55 +1,27 @@
-import { AD_CONFIG, getDestacadosForSlot } from "@/lib/adConfig";
-import type { AdFormat } from "@/lib/adConfig";
-import GoogleAd from "./GoogleAd";
-import DestacadoCard from "./DestacadoCard";
-import PromoPlaceholder from "./PromoPlaceholder";
-import HousePromo from "./HousePromo";
-
-interface AdSlotProps {
-  slot: string;
-  format?: AdFormat;
-  className?: string;
-}
-
-/**
- * Componente orquestador del sistema de monetización.
- *
- * Prioridad:
- * 1. Google Ads (si habilitado)
- * 2. Negocios Destacados de pago (si hay para este slot)
- * 3. Anuncio propio de Local Brain (casa) — sustituye al placeholder genérico
- *    para que los huecos vendan lo nuestro mientras no hay cliente de pago.
- * 4. PromoPlaceholder (queda como respaldo si se retira la marca).
- */
-export default function AdSlot({ slot, format, className = "" }: AdSlotProps) {
-  const slotConfig = AD_CONFIG.slots[slot];
-  const resolvedFormat = format || (slotConfig?.format as AdFormat) || "horizontal";
-
-  /* 1. Google Ads */
-  if (AD_CONFIG.googleAdsEnabled && slotConfig?.googleSlot) {
-    return (
-      <GoogleAd
-        slotId={slotConfig.googleSlot}
-        format={resolvedFormat}
-        className={className}
-      />
-    );
-  }
-
-  /* 2. Negocios Destacados de pago */
-  const destacados = getDestacadosForSlot(slot);
-  if (destacados.length > 0) {
-    return (
-      <DestacadoCard
-        destacado={destacados[0]}
-        format={resolvedFormat}
-        className={className}
-      />
-    );
-  }
-
-  /* 3. Anuncio propio: Local Brain en todos los huecos */
-  return <HousePromo slot={slot} format={resolvedFormat} className={className} />;
-
-  /* 4. PromoPlaceholder se conserva como componente para futuros usos. */
+import {useEffect,useState} from "react";
+import {useLocation} from "wouter";
+import {activo,leerPatrocinios,ubicacionPublicidad,precio,ahorro,enlacePublicidad,plazasLibres,type Patrocinio} from "@/lib/patrocinios";
+import {categorias} from "@/data";
+import type {AdFormat} from "@/lib/adConfig";
+import CreativeCard from "./CreativeCard";
+import {formatoHueco,type Creativo} from "./creative-types";
+import MedirImpresion from "@/components/MedirImpresion";
+import { registrar } from "@/lib/metricas";
+export default function AdSlot({slot,format="horizontal",className=""}:{slot:string;format?:AdFormat;className?:string}){
+ const [ruta]=useLocation();const [filas,setFilas]=useState<Patrocinio[]>([]);const [cargado,setCargado]=useState(false);
+ const ctx=ubicacionPublicidad(ruta);const card=format==="card";
+ useEffect(()=>{let mounted=true;leerPatrocinios().then(v=>{if(mounted){setFilas(v);setCargado(true)}}).catch(()=>{});return()=>{mounted=false}},[ruta]);
+ const candidatos=filas.filter(p=>activo(p)&&p.modalidad===ctx.modalidad&&(!ctx.sector||p.sector===ctx.sector)&&(ctx.modalidad==="nacional"|| (!!ctx.comunidad&&p.comunidad===ctx.comunidad))).sort((a,b)=>a.plaza-b.plaza);
+ const hash=[...ruta+slot].reduce((s,c)=>(s*31+c.charCodeAt(0))>>>0,0);
+ const patrocinador=candidatos.length?candidatos[hash%candidatos.length]:undefined;
+ const libre=plazasLibres(filas,ctx.modalidad);const agotado=cargado&&libre<=0;
+ const label=ctx.modalidad==="regional"?"Comunidad autónoma":"España";
+ const tipo=formatoHueco(slot,card);
+ const house:Creativo={tipo,tema:tipo==="promo"?"naranja":tipo==="doble"?"verde":tipo==="grande"?"claro":"marino",titular:agotado?"Oferta de lanzamiento agotada":tipo==="animada"?"Haz que te encuentren.":tipo==="doble"?"Tu sector. Tu escaparate.":tipo==="grande"?"Destaca donde te buscan.":"Tu negocio podría aparecer aquí",cta:agotado?"Consultar futuras tarifas":"Ver huecos y precios",gancho:agotado?"":precio(ctx.modalidad)+" €/año"};
+ useEffect(()=>{if(window.location.hash==="#publicidad-"+slot){const timer=window.setTimeout(()=>document.getElementById("publicidad-"+slot)?.scrollIntoView({block:"start"}),500);return()=>window.clearTimeout(timer)}},[slot,ruta]);
+ const rutaAnuncio=ruta||"/";
+ return <aside id={"publicidad-"+slot} aria-label="Publicidad" className={"scroll-mt-40 min-w-0 "+className} onClick={()=>registrar("clic_anuncio",rutaAnuncio,slot)}>
+ <MedirImpresion tipo="impresion_anuncio" ruta={rutaAnuncio} slot={slot}/>
+ {patrocinador?<CreativeCard creativo={patrocinador.creativo} nombre={patrocinador.anunciante} mensaje={patrocinador.mensaje||"Patrocinador exclusivo de "+(categorias.find(c=>c.slug===patrocinador.sector)?.nombre||patrocinador.sector)} etiqueta={"Publicidad · "+label} href={patrocinador.url} patrocinado compacto={card}/>:<CreativeCard creativo={house} nombre="Visto en Maps" mensaje={agotado?"Próximamente, contratación por días, semanas o meses.":"Un año de exclusividad. Ahorra un "+ahorro(ctx.modalidad)+" % frente a 12 meses a la futura tarifa mensual. "+(cargado?libre+" de 10 plazas de lanzamiento disponibles.":"Primeras 10 plazas de lanzamiento.")} etiqueta={"Publicidad · "+label} href={enlacePublicidad(ruta)} compacto={card} precio={agotado?undefined:precio(ctx.modalidad)+" €/año"}/>}
+ </aside>
 }

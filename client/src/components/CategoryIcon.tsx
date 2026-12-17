@@ -2,7 +2,7 @@ import {
   KeyRound, Wrench, Zap, Paintbrush, Sparkles, Hammer,
   HeartPulse, Ticket, UtensilsCrossed, Stethoscope, Dog,
   Pill, Brain, Dumbbell, Film, Drama, TreePine, Compass,
-  Coffee, Pizza, Beer,
+  Coffee, Pizza, Beer, Flower2, Car, Church, Baby, Briefcase,
 } from "lucide-react";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -27,6 +27,11 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Coffee,
   Pizza,
   Beer,
+  Flower2,
+  Car,
+  Church,
+  Baby,
+  Briefcase,
 };
 
 interface CategoryIconProps {

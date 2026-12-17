@@ -12,6 +12,7 @@ export default async function handler(req: any, res: any) {
   const allowedOrigins = [
     'https://vistoenmaps.vercel.app',
     'https://vistoenmaps.com',
+    'https://www.vistoenmaps.com',
     'http://localhost:5173',
   ];
 
@@ -31,7 +32,11 @@ export default async function handler(req: any, res: any) {
     return res.status(500).json({ error: 'Servicio de email no configurado' });
   }
 
-  const { nombre, categoria, ciudad, provincia, email, telefono, user_id } = req.body || {};
+  const { nombre, categoria, ciudad, provincia, email, telefono, user_id, pagina, referrer, utm_source, utm_medium, utm_campaign } = req.body || {};
+  const esc = (s: unknown) => String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 
   if (!nombre) {
     return res.status(400).json({ error: 'Datos incompletos' });
@@ -45,7 +50,7 @@ export default async function handler(req: any, res: any) {
         'Authorization': `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
-        from: 'Visto en Maps <onboarding@resend.dev>',
+        from: 'Visto en Maps <hola@vistoenmaps.com>',
         to: [ADMIN_EMAIL],
         subject: `Nuevo negocio registrado: ${nombre}`,
         html: `
@@ -76,6 +81,26 @@ export default async function handler(req: any, res: any) {
                 <tr>
                   <td style="padding: 8px 0; font-weight: bold; color: #666;">Telefono:</td>
                   <td style="padding: 8px 0; color: #1a1a1a;">${telefono || 'No proporcionado'}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; font-weight: bold; color: #666;">Pagina:</td>
+                  <td style="padding: 8px 0; color: #1a1a1a;">${esc(pagina) || '—'}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; font-weight: bold; color: #666;">Procedencia:</td>
+                  <td style="padding: 8px 0; color: #1a1a1a;">${esc(referrer) || '—'}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; font-weight: bold; color: #666;">utm_source:</td>
+                  <td style="padding: 8px 0; color: #1a1a1a;">${esc(utm_source) || '—'}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; font-weight: bold; color: #666;">utm_medium:</td>
+                  <td style="padding: 8px 0; color: #1a1a1a;">${esc(utm_medium) || '—'}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; font-weight: bold; color: #666;">utm_campaign:</td>
+                  <td style="padding: 8px 0; color: #1a1a1a;">${esc(utm_campaign) || '—'}</td>
                 </tr>
               </table>
             </div>

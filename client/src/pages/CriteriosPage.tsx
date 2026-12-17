@@ -116,14 +116,14 @@ export default function CriteriosPage() {
               Qué hacen los espacios destacados
             </h2>
             <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-              Un negocio puede verificar su ficha y aparecer marcado como verificado. Eso
-              le da visibilidad dentro de su listado, y lo decimos claramente con una
-              etiqueta.
+              Aparecer en el directorio es gratis. El orden habitual lo marcan la
+              categoría y las opiniones.
             </p>
             <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-              <strong>Lo que no hace:</strong> no cambia el orden de las guías ni la nota
-              de nadie, y no saca a ningún competidor del listado. Si alguna vez eso
-              cambiara, estaría escrito aquí antes que en ningún otro sitio.
+              La publicidad regional cuesta 100&nbsp;€/año; la nacional, 1.100&nbsp;€/año.
+              Son precios de lanzamiento para las primeras diez plazas de cada modalidad.
+              Solo un anunciante por sector en cada territorio o modalidad nacional.
+              Los anuncios se identifican como publicidad y no modifican las notas ni el orden orgánico.
             </p>
           </section>
 
@@ -164,7 +164,7 @@ export default function CriteriosPage() {
           </section>
 
           <p className="text-xs text-muted-foreground">
-            Última revisión de estos criterios: 13 de septiembre de 2026.
+            Última revisión de estos criterios: 14 de diciembre de 2026.
           </p>
         </article>
       </main>

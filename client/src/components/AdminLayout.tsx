@@ -4,6 +4,12 @@ import { supabase } from '@/lib/supabase';
 import { useEffect } from 'react';
 import {
   LayoutDashboard,
+  BarChart3,
+  Newspaper,
+  Inbox,
+  Mail,
+  Star,
+  BadgeCheck,
   Store,
   Users,
   Bell,
@@ -35,6 +41,13 @@ const menuItems = [
     icon: Store,
     badge: true,
   },
+  {label: 'Reseñas', href: '/admin/opiniones', icon: Star},
+  {label: 'Publicidad', href: '/admin/patrocinios', icon: Store},
+  {label: 'Destacados', href: '/admin/destacados', icon: BadgeCheck},
+  {label: 'Estadísticas', href: '/admin/estadisticas', icon: BarChart3},
+  {label: 'Guías', href: '/admin/guias', icon: Newspaper},
+  {label: 'Solicitudes', href: '/admin/leads', icon: Inbox},
+  {label: 'Automatizaciones', href: '/admin/automatizaciones', icon: Mail},
   {
     label: 'Usuarios',
     href: '/admin/usuarios',
@@ -60,19 +73,18 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   useEffect(() => {
     if (!loading && (!user || !isAdmin)) {
-      setLocation('/dashboard');
+      setLocation(user ? '/dashboard' : '/login');
     }
   }, [user, isAdmin, loading, setLocation]);
 
   useEffect(() => {
     if (!isAdmin) return;
-    supabase
-      .from('negocios')
-      .select('id', { count: 'exact', head: true })
-      .eq('estado', 'pendiente')
-      .then(({ count }) => {
-        setPendingCount(count || 0);
-      });
+    Promise.all([
+      supabase.from('negocios').select('id', { count: 'exact', head: true }).eq('estado', 'pendiente'),
+      supabase.from('reclamaciones').select('id', { count: 'exact', head: true }).eq('estado', 'pendiente'),
+    ]).then(([neg, rec]) => {
+      setPendingCount((neg.count || 0) + (rec.count || 0));
+    });
   }, [isAdmin]);
 
   if (loading) {

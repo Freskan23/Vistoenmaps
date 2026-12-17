@@ -1,13 +1,14 @@
 import categoriasData from "./categorias.json";
 import ciudadesData from "./ciudades.json";
 import barriosData from "./barrios.json";
+import {incorporarBarriosEditoriales} from "./fichasEditoriales";
 import type { Categoria, Ciudad, Barrio, Negocio } from "./types";
 import { distanceKm, type Coordinates } from "@/lib/location";
 export { superCategorias, getSuperCategoria, getSuperCategoriaForCategoria } from "./superCategorias";
 
 export const categorias: Categoria[] = categoriasData;
 export const ciudades: Ciudad[] = ciudadesData;
-export const barrios: Barrio[] = barriosData;
+export const barrios: Barrio[] = incorporarBarriosEditoriales(barriosData);
 /**
  * ⚠️ VACIO A PROPOSITO. NO importar aqui negocios.json: son 20 MB y acaban
  * dentro del codigo de TODAS las paginas (ha pasado dos veces; la web tardaba

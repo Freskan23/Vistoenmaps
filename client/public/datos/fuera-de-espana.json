@@ -1,0 +1,182 @@
+{
+  "total": 13,
+  "negocios": [
+    {
+      "slug": "cerrajeria-primo-valladolid",
+      "nombre": "Cerrajería Primo",
+      "categoria": "cerrajeros",
+      "ciudad": "valladolid",
+      "destino": "/cerrajeros/valladolid",
+      "motivos": [
+        "coordenadas",
+        "direccion",
+        "telefono"
+      ],
+      "direccion": "C. 35 entre 34 y 36 Col, Sta Ana, 97780 Valladolid, Yuc., México",
+      "telefono": "+52 985 808 6599"
+    },
+    {
+      "slug": "cine-universal-valladolid",
+      "nombre": "Cine Universal",
+      "categoria": "cines",
+      "ciudad": "valladolid",
+      "destino": "/cines/valladolid",
+      "motivos": [
+        "coordenadas",
+        "direccion",
+        "telefono"
+      ],
+      "direccion": "C. 51 248, San Juan, 97783 Valladolid, Yuc., México",
+      "telefono": "+52 999 749 1698"
+    },
+    {
+      "slug": "cinemex-valladolid-valladolid",
+      "nombre": "Cinemex Valladolid",
+      "categoria": "cines",
+      "ciudad": "valladolid",
+      "destino": "/cines/valladolid",
+      "motivos": [
+        "coordenadas",
+        "direccion",
+        "telefono"
+      ],
+      "direccion": "Módulo de ventas izzi Plaza Bella, Calle 42 Col, Sta Lucía, 97780 Valladolid, Yuc., México",
+      "telefono": "+52 55 5257 6969"
+    },
+    {
+      "slug": "regal-valencia-valencia",
+      "nombre": "Regal Valencia",
+      "categoria": "cines",
+      "ciudad": "valencia",
+      "destino": "/cines/valencia",
+      "motivos": [
+        "coordenadas",
+        "direccion",
+        "telefono"
+      ],
+      "direccion": "24435 Town Center Dr, Santa Clarita, CA 91355",
+      "telefono": "(844) 462-7342"
+    },
+    {
+      "slug": "regency-theatres-granada-hills-granada",
+      "nombre": "Regency Theatres Granada Hills",
+      "categoria": "cines",
+      "ciudad": "granada",
+      "destino": "/cines/granada",
+      "motivos": [
+        "coordenadas",
+        "direccion",
+        "telefono"
+      ],
+      "direccion": "16830 Devonshire St, Granada Hills, CA 91344",
+      "telefono": "(877) 628-5830"
+    },
+    {
+      "slug": "farmacia-del-ahorro-valladolid",
+      "nombre": "Farmacia Del Ahorro",
+      "categoria": "farmacias",
+      "ciudad": "valladolid",
+      "destino": "/farmacias/valladolid",
+      "motivos": [
+        "coordenadas",
+        "direccion",
+        "telefono"
+      ],
+      "direccion": "46 SM COL: 197-B, Centro, Valladolid, Yuc., México",
+      "telefono": "+52 998 892 7291"
+    },
+    {
+      "slug": "farmacia-farmatodo-valladolid",
+      "nombre": "Farmacia FARMATODO",
+      "categoria": "farmacias",
+      "ciudad": "valladolid",
+      "destino": "/farmacias/valladolid",
+      "motivos": [
+        "coordenadas",
+        "direccion"
+      ],
+      "direccion": "C. 39 42, Centro, 97780 Valladolid, Yuc., México",
+      "telefono": ""
+    },
+    {
+      "slug": "farmacia-prosalud-valladoldid-yuc-valladolid",
+      "nombre": "Farmacia Prosalud Valladoldid, Yuc.",
+      "categoria": "farmacias",
+      "ciudad": "valladolid",
+      "destino": "/farmacias/valladolid",
+      "motivos": [
+        "coordenadas",
+        "direccion",
+        "telefono"
+      ],
+      "direccion": "C. 39 numero 121A-Local 1, entre 20 y 22, Militar, 97782 Valladolid, Yuc., México",
+      "telefono": "+52 985 125 9740"
+    },
+    {
+      "slug": "farmacias-guadalajara-valladolid",
+      "nombre": "Farmacias Guadalajara",
+      "categoria": "farmacias",
+      "ciudad": "valladolid",
+      "destino": "/farmacias/valladolid",
+      "motivos": [
+        "coordenadas",
+        "direccion",
+        "telefono"
+      ],
+      "direccion": "C. 39, Bacalar, 97784 Valladolid, Yuc., México",
+      "telefono": "+52 985 856 3855"
+    },
+    {
+      "slug": "alma-eko-madrid",
+      "nombre": "Alma Eko",
+      "categoria": "moda-ropa",
+      "ciudad": "madrid",
+      "destino": "/moda-ropa/madrid",
+      "motivos": [
+        "coordenadas"
+      ],
+      "direccion": "",
+      "telefono": ""
+    },
+    {
+      "slug": "parque-central-de-valladolid-valladolid",
+      "nombre": "Parque central de Valladolid",
+      "categoria": "parques",
+      "ciudad": "valladolid",
+      "destino": "/parques/valladolid",
+      "motivos": [
+        "coordenadas",
+        "direccion"
+      ],
+      "direccion": "Bogotá, Colombia",
+      "telefono": ""
+    },
+    {
+      "slug": "parque-principal-francisco-canton-rosado-valladolid",
+      "nombre": "Parque Principal Francisco Cantón Rosado",
+      "categoria": "parques",
+      "ciudad": "valladolid",
+      "destino": "/parques/valladolid",
+      "motivos": [
+        "coordenadas",
+        "direccion"
+      ],
+      "direccion": "C. 41 204A, Centro, 97780 Valladolid, Yuc., México",
+      "telefono": ""
+    },
+    {
+      "slug": "casa-del-pintor-sevilla-sevilla",
+      "nombre": "Casa del pintor sevilla",
+      "categoria": "pintores",
+      "ciudad": "sevilla",
+      "destino": "/pintores/sevilla",
+      "motivos": [
+        "coordenadas",
+        "direccion",
+        "telefono"
+      ],
+      "direccion": "Cra. 51 #5276, Sevilla, Valle del Cauca, Colombia",
+      "telefono": "+57 322 4992723"
+    }
+  ]
+}

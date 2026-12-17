@@ -12,7 +12,7 @@ export const superCategorias: SuperCategoria[] = [
       border: "border-blue-500/20",
       hover: "hover:border-blue-500/40 hover:shadow-blue-500/10",
     },
-    categorias: ["cerrajeros", "fontaneros", "electricistas", "pintores", "limpieza", "reformas", "pavimentos-suelos", "taxis-transporte-pasajeros", "talleres-mecanicos", "tejados-impermeabilizacion", "control-plagas", "interiorismo-decoracion", "mudanzas-trasteros", "energia-solar", "aislamiento-eficiencia", "reparacion-electrodomesticos", "jardineria", "transporte-logistica", "ventanas-cerramientos", "carpinteria-muebles", "tapiceria-cortinas", "seguridad-alarmas", "piscinas", "informatica-moviles", "residencias-mayores", "ascensores", "mascotas-servicios"],
+    categorias: ["cerrajeros", "fontaneros", "electricistas", "pintores", "limpieza", "reformas", "pavimentos-suelos", "taxis-transporte-pasajeros", "talleres-mecanicos", "tejados-impermeabilizacion", "control-plagas", "interiorismo-decoracion", "mudanzas-trasteros", "alquiler-de-coches", "energia-solar", "aislamiento-eficiencia", "reparacion-electrodomesticos", "jardineria", "transporte-logistica", "ventanas-cerramientos", "carpinteria-muebles", "tapiceria-cortinas", "seguridad-alarmas", "piscinas", "informatica-moviles", "residencias-mayores", "ascensores", "mascotas-servicios"],
   },
   {
     slug: "salud",
@@ -25,7 +25,7 @@ export const superCategorias: SuperCategoria[] = [
       border: "border-emerald-500/20",
       hover: "hover:border-emerald-500/40 hover:shadow-emerald-500/10",
     },
-    categorias: ["dentistas", "fisioterapeutas", "veterinarios", "farmacias", "psicologos", "clinicas-medicas"],
+    categorias: ["dentistas", "fisioterapeutas", "veterinarios", "farmacias", "psicologos", "clinicas-medicas", "funerarias", "terapias-infantiles"],
   },
   {
     slug: "ocio",
@@ -64,7 +64,7 @@ export const superCategorias: SuperCategoria[] = [
       border: "border-indigo-500/20",
       hover: "hover:border-indigo-500/40 hover:shadow-indigo-500/10",
     },
-    categorias: ["marketing-diseno", "inmobiliarias", "servicios-empresa", "arquitectura", "imprenta-rotulacion", "fotografia-video", "seguros", "coworking-oficinas", "detectives"],
+    categorias: ["marketing-diseno", "inmobiliarias", "servicios-empresa", "arquitectura", "imprenta-rotulacion", "fotografia-video", "seguros", "coworking-oficinas", "detectives", "asesorias"],
   },
   {
     slug: "tiendas-comercio",
@@ -82,7 +82,7 @@ export const superCategorias: SuperCategoria[] = [
   {
     slug: "belleza",
     nombre: "Belleza y bienestar",
-    descripcion: "Peluquerías, estética, tatuajes y masaje. Cuidarse cerca de casa.",
+    descripcion: "Peluquerías, centros de estética, micropigmentación, tatuajes y masaje. Cuidarse cerca de casa.",
     icono: "Sparkles",
     color: {
       bg: "from-fuchsia-500/20 to-fuchsia-400/10",
@@ -90,7 +90,7 @@ export const superCategorias: SuperCategoria[] = [
       border: "border-fuchsia-500/20",
       hover: "hover:border-fuchsia-500/40 hover:shadow-fuchsia-500/10",
     },
-    categorias: ["tatuajes", "peluquerias-estetica", "masajes-bienestar"],
+    categorias: ["tatuajes", "peluquerias-estetica", "centros-estetica", "masajes-bienestar"],
   },
   {
     slug: "academias",

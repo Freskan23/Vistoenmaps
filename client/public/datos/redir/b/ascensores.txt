@@ -1,0 +1,14 @@
+bilbao/biscay
+cornella-de-llobregat/barcelona
+gava/carrer-de-la-ciencia
+jerez-de-la-frontera/avenida-jose-manuel-caballero-bonald
+molins-de-rei/barcelona
+quart-de-poblet/valencia
+reus/carrer-fusters
+san-cristobal-de-la-laguna/santa-cruz-de-tenerife
+terrassa/barcelona
+urnieta/gipuzkoa
+vilanova-i-la-geltru/barcelona
+vilanova-i-la-geltru/loc-2
+vitoria/alava
+vitoria/araba

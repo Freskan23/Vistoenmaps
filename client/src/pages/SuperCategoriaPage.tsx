@@ -48,35 +48,7 @@ export default function SuperCategoriaPage() {
       <Header />
 
       {/* Schema.org BreadcrumbList JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                name: "Inicio",
-                item: "https://vistoenmaps.com",
-              },
-              {
-                "@type": "ListItem",
-                position: 2,
-                name: "Directorio",
-                item: "https://vistoenmaps.com/directorio",
-              },
-              {
-                "@type": "ListItem",
-                position: 3,
-                name: superCat.nombre,
-                item: `https://vistoenmaps.com/directorio/${superCat.slug}`,
-              },
-            ],
-          }),
-        }}
-      />
+      
 
       {/* ===== HERO SECTION ===== */}
       <section className="relative overflow-hidden">

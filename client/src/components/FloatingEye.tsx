@@ -20,7 +20,8 @@ export default function FloatingEye() {
     location.startsWith("/dashboard") ||
     location === "/login" ||
     location === "/register" ||
-    location === "/contacto";
+    location === "/contacto" ||
+    location === "/alta";
 
   // En Home: detectar scroll para mostrar/ocultar
   useEffect(() => {

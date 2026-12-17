@@ -89,6 +89,8 @@ export default function DestacadoCard({ destacado, format, className = "" }: Des
           <img
             src={destacado.imagen}
             alt={destacado.negocio_nombre}
+            width={64}
+            height={64}
             className="w-16 h-16 rounded-xl object-cover shrink-0 border border-amber-200"
           />
         ) : (

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/context/AuthContext';
 import AdminLayout from '@/components/AdminLayout';
 import { toast } from 'sonner';
 import {
@@ -36,12 +37,22 @@ interface Negocio {
   web: string;
   horario: string;
   google_maps_url: string;
-  estado: 'pendiente' | 'aprobado' | 'rechazado';
+  url_google_maps?: string | null;
+  estado: 'pendiente' | 'aprobado' | 'rechazado' | 'aprobada' | 'rechazada';
   created_at: string;
   user_id: string;
+  origen?: string | null;
+  tipo?: string | null;
+  verificacion_dominio?: string | null;
+  kind?: 'negocio' | 'reclamacion';
+  ficha_nombre?: string | null;
+  ficha_slug?: string | null;
+  ficha_categoria_slug?: string | null;
+  ficha_ciudad_slug?: string | null;
+  ficha_barrio_slug?: string | null;
 }
 
-type FilterEstado = 'todos' | 'pendiente' | 'aprobado' | 'rechazado';
+type FilterEstado = 'todos' | 'pendiente' | 'aprobado' | 'rechazado' | 'altas' | 'reclamaciones';
 
 export default function AdminNegociosPage() {
   const [negocios, setNegocios] = useState<Negocio[]>([]);
@@ -50,6 +61,7 @@ export default function AdminNegociosPage() {
   const [search, setSearch] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [emailEstados,setEmailEstados]=useState<Record<string,string>>({});
 
   useEffect(() => {
     loadNegocios();
@@ -58,12 +70,30 @@ export default function AdminNegociosPage() {
   const loadNegocios = async () => {
     setLoading(true);
     try {
+      if (filter === 'reclamaciones') {
+        const { data, error } = await supabase
+          .from('reclamaciones')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        setNegocios((data || []).map((r) => ({
+          ...r,
+          kind: 'reclamacion' as const,
+          ciudad: r.ciudad_nombre,
+          google_maps_url: r.url_google_maps,
+        })));
+        setLoading(false);
+        return;
+      }
+
       let query = supabase
         .from('negocios')
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (filter !== 'todos') {
+      if (filter === 'altas') {
+        query = query.eq('origen', 'alta');
+      } else if (filter !== 'todos') {
         query = query.eq('estado', filter);
       }
 
@@ -71,6 +101,8 @@ export default function AdminNegociosPage() {
 
       if (error) throw error;
       setNegocios(data || []);
+      const {data:mailRows,error:mailError}=await supabase.from('emails_enviados').select('negocio_id,estado').eq('tipo','aprobacion');
+      if(!mailError)setEmailEstados(Object.fromEntries((mailRows||[]).map(r=>[r.negocio_id,r.estado])));
     } catch (err) {
       console.error('Error cargando negocios:', err);
       toast.error('Error cargando negocios');
@@ -79,24 +111,46 @@ export default function AdminNegociosPage() {
     }
   };
 
-  const updateEstado = async (id: string, nuevoEstado: 'aprobado' | 'rechazado') => {
+  const { session } = useAuth();
+
+  async function enviarAprobacion(id:string){
+    if(!session?.access_token){toast.error('Inicia sesión de nuevo para enviar el correo');return;}
+    try{const r=await fetch('/api/aprobacion-email',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({id})});const j=await r.json();if(j.estado)setEmailEstados(v=>({...v,[id]:j.estado}));if(r.ok&&j.estado==='enviado')toast.success('Correo de bienvenida aceptado por Resend');else toast.warning(j.error||'El correo sigue pendiente. Revisa el estado.');}catch{toast.warning('No se pudo confirmar el correo. Actualiza el listado antes de reintentar.');}
+  }
+  async function reintentarCorreo(id:string){setActionLoading(id);try{await enviarAprobacion(id);}finally{setActionLoading(null)}}
+  const updateEstado = async (id: string, nuevoEstado: 'aprobado' | 'rechazado', kind?: string) => {
+    const motivo=nuevoEstado==='rechazado'?window.prompt('Motivo del rechazo (se incluirá en el correo):',''):null;
+    if(nuevoEstado==='rechazado'&&motivo===null)return;
     setActionLoading(id);
     try {
-      const { error } = await supabase
-        .from('negocios')
-        .update({ estado: nuevoEstado })
-        .eq('id', id);
+      const esReclamacion = kind === 'reclamacion';
+      const valor = esReclamacion
+        ? (nuevoEstado === 'aprobado' ? 'aprobada' : 'rechazada')
+        : nuevoEstado;
+      const { data:actualizado,error } = await supabase
+        .from(esReclamacion ? 'reclamaciones' : 'negocios')
+        .update({ estado: valor,motivo_rechazo:nuevoEstado==='rechazado'?(motivo||'').trim().slice(0,500):null })
+        .eq('id', id).select('id').single();
 
-      if (error) throw error;
+      if (error||!actualizado) throw error||new Error('No se confirmó la actualización');
 
       setNegocios((prev) =>
-        prev.map((n) => (n.id === id ? { ...n, estado: nuevoEstado } : n))
+        prev.map((n) => (n.id === id ? { ...n, estado: valor } : n))
       );
 
+      if (!esReclamacion && nuevoEstado === 'aprobado') {
+        setEmailEstados(v=>({...v,[id]:"pendiente"}));
+        await enviarAprobacion(id);
+      }
+
       toast.success(
-        nuevoEstado === 'aprobado'
-          ? 'Negocio aprobado correctamente'
-          : 'Negocio rechazado'
+        esReclamacion
+          ? (nuevoEstado === 'aprobado'
+            ? 'Reclamación aprobada. La ficha que ya existía no se duplica.'
+            : 'Reclamación rechazada')
+          : (nuevoEstado === 'aprobado'
+            ? 'Negocio aprobado. Ya se ve en el directorio.'
+            : 'Negocio rechazado')
       );
     } catch (err) {
       console.error('Error actualizando estado:', err);
@@ -139,6 +193,7 @@ export default function AdminNegociosPage() {
           </span>
         );
       case 'aprobado':
+      case 'aprobada':
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-400">
             <CheckCircle2 className="w-3 h-3" />
@@ -146,6 +201,7 @@ export default function AdminNegociosPage() {
           </span>
         );
       case 'rechazado':
+      case 'rechazada':
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-red-500/15 text-red-400">
             <XCircle className="w-3 h-3" />
@@ -193,7 +249,7 @@ export default function AdminNegociosPage() {
 
           {/* Filter tabs */}
           <div className="flex bg-white/[0.04] border border-white/[0.08] rounded-xl p-1 gap-1 backdrop-blur-sm">
-            {(['pendiente', 'aprobado', 'rechazado', 'todos'] as FilterEstado[]).map((f) => (
+            {(['pendiente', 'altas', 'reclamaciones', 'aprobado', 'rechazado', 'todos'] as FilterEstado[]).map((f) => (
               <button
                 key={f}
                 onClick={() => setFilter(f)}
@@ -204,7 +260,7 @@ export default function AdminNegociosPage() {
                     : 'text-white/40 hover:text-white/70 hover:bg-white/[0.06]'
                 )}
               >
-                {f === 'todos' ? 'Todos' : f === 'pendiente' ? 'Pendientes' : f === 'aprobado' ? 'Aprobados' : 'Rechazados'}
+                {f === 'todos' ? 'Todos' : f === 'pendiente' ? 'Pendientes' : f === 'altas' ? 'Altas nuevas' : f === 'reclamaciones' ? 'Reclamaciones' : f === 'aprobado' ? 'Aprobados' : 'Rechazados'}
               </button>
             ))}
           </div>
@@ -251,16 +307,16 @@ export default function AdminNegociosPage() {
                       className={cn(
                         'w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0',
                         neg.estado === 'pendiente' && 'bg-amber-500/15',
-                        neg.estado === 'aprobado' && 'bg-emerald-500/15',
-                        neg.estado === 'rechazado' && 'bg-red-500/15'
+                        (neg.estado === 'aprobado' || neg.estado === 'aprobada') && 'bg-emerald-500/15',
+                        (neg.estado === 'rechazado' || neg.estado === 'rechazada') && 'bg-red-500/15'
                       )}
                     >
                       <Store
                         className={cn(
                           'w-5 h-5',
                           neg.estado === 'pendiente' && 'text-amber-400',
-                          neg.estado === 'aprobado' && 'text-emerald-400',
-                          neg.estado === 'rechazado' && 'text-red-400'
+                          (neg.estado === 'aprobado' || neg.estado === 'aprobada') && 'text-emerald-400',
+                          (neg.estado === 'rechazado' || neg.estado === 'rechazada') && 'text-red-400'
                         )}
                       />
                     </div>
@@ -269,6 +325,11 @@ export default function AdminNegociosPage() {
                       <div className="flex items-center gap-2">
                         <p className="font-semibold text-white/90 truncate">{neg.nombre}</p>
                         {estadoBadge(neg.estado)}
+                        {neg.kind === 'reclamacion' ? (
+                          <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-300">Reclamación</span>
+                        ) : neg.origen === 'alta' ? (
+                          <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-fuchsia-500/15 text-fuchsia-300">Alta nueva</span>
+                        ) : null}
                       </div>
                       <p className="text-sm text-white/40 mt-0.5 truncate">
                         {[neg.categoria_slug, neg.ciudad_nombre || neg.ciudad, neg.provincia]
@@ -285,7 +346,7 @@ export default function AdminNegociosPage() {
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            updateEstado(neg.id, 'aprobado');
+                            updateEstado(neg.id, 'aprobado', neg.kind);
                           }}
                           disabled={actionLoading === neg.id}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/20 text-emerald-400 text-xs font-medium rounded-lg hover:bg-emerald-500/30 transition-colors disabled:opacity-50 border border-emerald-500/20"
@@ -296,7 +357,7 @@ export default function AdminNegociosPage() {
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            updateEstado(neg.id, 'rechazado');
+                            updateEstado(neg.id, 'rechazado', neg.kind);
                           }}
                           disabled={actionLoading === neg.id}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-medium rounded-lg hover:bg-red-500/20 transition-colors disabled:opacity-50"
@@ -308,11 +369,11 @@ export default function AdminNegociosPage() {
                     )}
 
                     {/* Cambiar estado si ya fue aprobado/rechazado */}
-                    {neg.estado === 'aprobado' && (
+                    {(neg.estado === 'aprobado' || neg.estado === 'aprobada') && (
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          updateEstado(neg.id, 'rechazado');
+                          updateEstado(neg.id, 'rechazado', neg.kind);
                         }}
                         disabled={actionLoading === neg.id}
                         className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/[0.06] border border-white/[0.08] text-white/50 text-xs font-medium rounded-lg hover:bg-white/[0.1] hover:text-white/70 transition-colors disabled:opacity-50"
@@ -322,11 +383,11 @@ export default function AdminNegociosPage() {
                       </button>
                     )}
 
-                    {neg.estado === 'rechazado' && (
+                    {(neg.estado === 'rechazado' || neg.estado === 'rechazada') && (
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          updateEstado(neg.id, 'aprobado');
+                          updateEstado(neg.id, 'aprobado', neg.kind);
                         }}
                         disabled={actionLoading === neg.id}
                         className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/[0.06] border border-white/[0.08] text-white/50 text-xs font-medium rounded-lg hover:bg-white/[0.1] hover:text-white/70 transition-colors disabled:opacity-50"
@@ -350,6 +411,24 @@ export default function AdminNegociosPage() {
                           <h3 className="text-[11px] font-semibold text-white/30 uppercase tracking-widest">
                             Datos del negocio
                           </h3>
+                          {neg.kind === 'reclamacion' && neg.ficha_slug && (
+                            <p className="text-sm text-sky-200">
+                              Ficha reclamada:{" "}
+                              <a
+                                className="underline"
+                                href={`/${neg.ficha_categoria_slug}/${neg.ficha_ciudad_slug}/${neg.ficha_barrio_slug || "centro"}/${neg.ficha_slug}`}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                {neg.ficha_nombre || neg.ficha_slug}
+                              </a>
+                            </p>
+                          )}
+                          {neg.verificacion_dominio && (
+                            <p className="text-sm text-white/60">
+                              Email y web: {neg.verificacion_dominio === "coincide" ? "el dominio coincide" : neg.verificacion_dominio === "no_coincide" ? "el dominio no coincide" : "sin web"}
+                            </p>
+                          )}
                           {neg.descripcion && (
                             <p className="text-sm text-white/60">{neg.descripcion}</p>
                           )}
@@ -423,11 +502,12 @@ export default function AdminNegociosPage() {
                         </div>
                       </div>
 
+                      {neg.kind!=='reclamacion'&&neg.estado==='aprobado'&&<div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-3 flex flex-wrap items-center justify-between gap-3"><div><p className="flex items-center gap-2 text-sm font-bold text-white"><Mail size={16}/> Correo de bienvenida</p><p className="mt-1 text-xs text-white/60">{({enviado:'Aceptado por el proveedor de correo',pendiente:'Pendiente de envío',error:'Error de envío · puede reintentarse',enviando:'En proceso · comprueba el registro antes de reenviar',incierto:'Envío sin confirmar · comprobar en Resend',sin_email:'Sin dirección válida',historico:'Alta histórica · sin envío programado'} as Record<string,string>)[emailEstados[neg.id]||'historico']||'Estado no disponible'}</p></div>{['pendiente','error'].includes(emailEstados[neg.id])&&<button type="button" disabled={actionLoading===neg.id} onClick={()=>reintentarCorreo(neg.id)} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/10 text-white text-sm font-semibold"><RefreshCw size={15}/> Reintentar envío</button>}</div>}
                       {/* Acciones mobile */}
                       {neg.estado === 'pendiente' && (
                         <div className="flex items-center gap-2 mt-4 pt-4 border-t border-white/[0.06] sm:hidden">
                           <button
-                            onClick={() => updateEstado(neg.id, 'aprobado')}
+                            onClick={() => updateEstado(neg.id, 'aprobado', neg.kind)}
                             disabled={actionLoading === neg.id}
                             className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-500/20 text-emerald-400 text-sm font-medium rounded-xl hover:bg-emerald-500/30 transition-colors disabled:opacity-50 border border-emerald-500/20"
                           >
@@ -435,7 +515,7 @@ export default function AdminNegociosPage() {
                             Aprobar
                           </button>
                           <button
-                            onClick={() => updateEstado(neg.id, 'rechazado')}
+                            onClick={() => updateEstado(neg.id, 'rechazado', neg.kind)}
                             disabled={actionLoading === neg.id}
                             className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-red-500/10 border border-red-500/20 text-red-400 text-sm font-medium rounded-xl hover:bg-red-500/20 transition-colors disabled:opacity-50"
                           >

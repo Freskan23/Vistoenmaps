@@ -1,0 +1,12 @@
+arganda-del-rey/c-bilbao
+barcelona/baixos
+barcelona/cami-ral
+cadiz/paseo-del
+leganes/madrid
+madrid/loc-6
+marbella/amarre-200
+marbella/amarre-216
+marbella/pantalan-2
+premia-de-mar/cami-ral
+salou/tarragona
+san-sebastian/gipuzkoa
