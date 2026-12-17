@@ -148,6 +148,5 @@
     }
   ],
   "crons": [{ "path": "/api/destacado?accion=cron", "schedule": "0 7 * * *" }],
-  "cleanUrls": true,
-  "trailingSlash": false
+  "cleanUrls": true
 }
