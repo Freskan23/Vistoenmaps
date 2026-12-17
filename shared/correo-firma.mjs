@@ -2,8 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 const TOLERANCIA_MS = 5 * 60 * 1000;
 
-function claveSvix(secret: string): Buffer | null {
-  const limpio = secret.trim();
+function claveSvix(secret) {
+  const limpio = String(secret || "").trim();
   if (!limpio) return null;
   const base64 = limpio.startsWith("whsec_") ? limpio.slice("whsec_".length) : limpio;
   const decodificada = Buffer.from(base64, "base64");
@@ -14,16 +14,11 @@ function claveSvix(secret: string): Buffer | null {
   return decodificada;
 }
 
-export function verificarFirmaSvix(
-  cuerpo: string,
-  cabeceras: { id?: string; timestamp?: string; signature?: string },
-  secret: string,
-  ahora = Date.now(),
-): boolean {
+export function verificarFirmaSvix(cuerpo, cabeceras, secret, ahora = Date.now()) {
   const id = cabeceras.id?.trim() || "";
   const timestamp = cabeceras.timestamp?.trim() || "";
   const signature = cabeceras.signature?.trim() || "";
-  if (!id || !timestamp || !signature || !secret.trim()) return false;
+  if (!id || !timestamp || !signature || !String(secret || "").trim()) return false;
   if (!/^[0-9]{1,20}$/.test(timestamp)) return false;
   const marca = Number(timestamp) * 1000;
   if (!Number.isFinite(marca) || Math.abs(ahora - marca) > TOLERANCIA_MS) return false;

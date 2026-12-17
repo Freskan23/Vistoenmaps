@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { asuntoRespuesta, htmlDeTexto, snippetCorreo, variantesMessageId } from "../../shared/correo";
+import { asuntoRespuesta, htmlDeTexto, snippetCorreo, variantesMessageId } from "../../shared/correo.mjs";
 
 const URL = process.env.VITE_SUPABASE_URL || "";
 const ANON = process.env.VITE_SUPABASE_ANON_KEY || "";

@@ -11,8 +11,8 @@ import {
   textoDesdeHtml,
   valorCabecera,
   variantesMessageId,
-} from "../../shared/correo";
-import { verificarFirmaSvix } from "../../shared/correo-firma";
+} from "../../shared/correo.mjs";
+import { verificarFirmaSvix } from "../../shared/correo-firma.mjs";
 
 export const config = { api: { bodyParser: false } };
 
