@@ -1652,11 +1652,11 @@ export default async function handler(req: any, res: any) {
       await limpiar(db);
       const { data } = await db.from("destacados_contrataciones").select("tipo,categoria,comunidad,negocio_id").eq("estado", "activo");
       const ids = Array.from(new Set((data || []).map((fila: { negocio_id: string }) => fila.negocio_id).filter(Boolean)));
-      const encontrados = ids.length ? (await db.from("negocios").select("id,slug").in("id", ids)).data || [] : [];
-      const slugs = new Map(encontrados.map((negocio: { id: string; slug: string }) => [negocio.id, negocio.slug]));
+      const encontrados = ids.length ? (await db.from("negocios").select("id,slug,nombre,ciudad_slug,barrio_slug,fotos,activo").in("id", ids).eq("estado","aprobado")).data || [] : [];
+      const slugs = new Map(encontrados.filter(n=>n.activo!==false).map(n=>[n.id,n]));
       const activos = (data || []).flatMap((fila: { negocio_id: string; categoria: string; tipo: string; comunidad: string | null }) => {
-        const slug = slugs.get(fila.negocio_id);
-        return slug ? [{ slug, categoria: fila.categoria, tipo: fila.tipo, comunidad: fila.comunidad }] : [];
+        const n = slugs.get(fila.negocio_id);
+        return n ? [{ slug:n.slug, categoria: fila.categoria, tipo: fila.tipo, comunidad: fila.comunidad, nombre:n.nombre, ciudad_slug:n.ciudad_slug, barrio_slug:n.barrio_slug||"centro", foto:Array.isArray(n.fotos)?n.fotos.find((f:unknown)=>typeof f==="string"&&/^https:\/\//.test(f)):undefined }] : [];
       });
       return res.status(200).json({ activos });
     }
