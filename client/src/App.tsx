@@ -46,6 +46,7 @@ const CompararPage = lazy(() => import("./pages/CompararPage"));
 const GuiasPage = lazy(() => import("./pages/GuiasPage"));
 const AdminGuiasPage = lazy(() => import("./pages/admin/AdminGuiasPage"));
 const AdminLeadsPage = lazy(() => import("./pages/admin/AdminLeadsPage"));
+const AdminCorreoPage = lazy(() => import("./pages/admin/AdminCorreoPage"));
 const ParaNegociosPage = lazy(() => import("./pages/ParaNegociosPage"));
 const AgenciasSeoPage = lazy(() => import("./pages/AgenciasSeoPage"));
 import { AuthProvider } from "./context/AuthContext";
@@ -87,6 +88,7 @@ function Router() {
       <Route path="/admin/estadisticas" component={AdminEstadisticasPage} />
       <Route path="/admin/guias" component={AdminGuiasPage} />
       <Route path="/admin/leads" component={AdminLeadsPage} />
+      <Route path="/admin/correo" component={AdminCorreoPage} />
       <Route path="/panel/estadisticas" component={PaginaEstadisticas} />
       <Route path="/comparar" component={CompararPage} />
       <Route path="/guias" component={GuiasPage} />

@@ -29,17 +29,30 @@ interface AdminLayoutProps {
   children: React.ReactNode;
 }
 
-const menuItems = [
+type ItemNav = {
+  label: string;
+  href: string;
+  icon: typeof Mail;
+  badge?: 'pendientes' | 'correo';
+};
+
+const menuItems: ItemNav[] = [
   {
     label: 'Dashboard',
     href: '/admin',
     icon: LayoutDashboard,
   },
   {
+    label: 'Correo',
+    href: '/admin/correo',
+    icon: Mail,
+    badge: 'correo' as const,
+  },
+  {
     label: 'Negocios',
     href: '/admin/negocios',
     icon: Store,
-    badge: true,
+    badge: 'pendientes' as const,
   },
   {label: 'Reseñas', href: '/admin/opiniones', icon: Star},
   {label: 'Publicidad', href: '/admin/patrocinios', icon: Store},
@@ -65,11 +78,21 @@ const menuItems = [
   },
 ];
 
+const navMovil: ItemNav[] = [
+  { label: 'Correo', href: '/admin/correo', icon: Mail, badge: 'correo' },
+  { label: 'Negocios', href: '/admin/negocios', icon: Store, badge: 'pendientes' },
+  { label: 'Leads', href: '/admin/leads', icon: Inbox },
+  { label: 'Destacados', href: '/admin/destacados', icon: BadgeCheck },
+  { label: 'Estadísticas', href: '/admin/estadisticas', icon: BarChart3 },
+  { label: 'Guías', href: '/admin/guias', icon: Newspaper },
+];
+
 export default function AdminLayout({ children }: AdminLayoutProps) {
   const { user, isAdmin, loading, logout } = useAuth();
   const [location, setLocation] = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
+  const [correoSinLeer, setCorreoSinLeer] = useState(0);
 
   useEffect(() => {
     if (!loading && (!user || !isAdmin)) {
@@ -87,6 +110,26 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     });
   }, [isAdmin]);
 
+  useEffect(() => {
+    if (!isAdmin) return;
+    let vivo = true;
+    const cargar = async () => {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) return;
+      const respuesta = await fetch('/api/admin/correo?badge=1', { headers: { Authorization: `Bearer ${token}` } });
+      if (!respuesta.ok) return;
+      const json = await respuesta.json().catch(() => ({}));
+      if (vivo) setCorreoSinLeer(Number(json.noLeidos) || 0);
+    };
+    void cargar();
+    const id = window.setInterval(() => void cargar(), 45000);
+    return () => {
+      vivo = false;
+      window.clearInterval(id);
+    };
+  }, [isAdmin, location]);
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0a1628]">
@@ -102,8 +145,15 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     return location.startsWith(href);
   };
 
+  const cuenta = (badge?: 'pendientes' | 'correo') => {
+    if (badge === 'pendientes') return pendingCount;
+    if (badge === 'correo') return correoSinLeer;
+    return 0;
+  };
+  const seccion = menuItems.find((item) => item.href !== '/admin' && isActive(item.href))?.label || 'Admin';
+
   return (
-    <div className="min-h-screen flex bg-[#0c1929]">
+    <div className="min-h-screen flex overflow-x-hidden bg-[#0c1929] [--admin-nav:calc(4.5rem+env(safe-area-inset-bottom))] lg:[--admin-nav:0px] max-lg:pb-[var(--admin-nav)]">
       {/* Ambient gradient orbs */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-[600px] h-[600px] bg-accent/8 rounded-full blur-[120px]" />
@@ -163,7 +213,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                 href={item.href}
                 onClick={() => setSidebarOpen(false)}
                 className={cn(
-                  'flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-200 group relative',
+                  'flex min-h-11 items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-200 group relative',
                   active
                     ? 'bg-accent/15 text-accent shadow-[0_0_20px_rgba(196,91,40,0.1)]'
                     : 'text-white/50 hover:text-white/80 hover:bg-white/[0.06]'
@@ -177,9 +227,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                   active ? 'text-accent' : 'text-white/40 group-hover:text-white/60'
                 )} />
                 <span className="flex-1">{item.label}</span>
-                {item.badge && pendingCount > 0 && (
+                {cuenta(item.badge) > 0 && (
                   <span className="bg-accent text-white text-[10px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center leading-none shadow-lg shadow-accent/30">
-                    {pendingCount}
+                    {cuenta(item.badge) > 99 ? '99+' : cuenta(item.badge)}
                   </span>
                 )}
                 {active && <ChevronRight className="w-3.5 h-3.5 text-accent/50" />}
@@ -224,23 +274,54 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col min-h-screen relative z-10">
         {/* Top bar mobile */}
-        <header className="lg:hidden bg-white/[0.04] backdrop-blur-xl border-b border-white/[0.08] px-4 py-3 flex items-center gap-3 sticky top-0 z-30">
+        <header className="lg:hidden sticky top-0 z-30 flex items-center gap-3 border-b border-white/[0.08] bg-[#0c1929]/95 px-3 pb-2.5 backdrop-blur-xl pt-[max(0.625rem,env(safe-area-inset-top))]">
           <button
             onClick={() => setSidebarOpen(true)}
             aria-label="Abrir menú de administración"
-            className="p-2 hover:bg-white/10 rounded-xl transition-colors"
+            className="min-h-11 min-w-11 rounded-xl p-2 hover:bg-white/10 transition-colors"
           >
             <Menu className="w-5 h-5 text-white/70" />
           </button>
           <EyeLogo size={28} />
-          <span className="text-xs text-orange-300 font-bold uppercase tracking-[0.15em]">Admin</span>
+          <span className="min-w-0 truncate text-sm font-bold text-white">{seccion}</span>
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-4 md:p-6 lg:p-8">
+        <main className="flex-1 min-w-0 p-4 md:p-6 lg:p-8">
           {children}
         </main>
       </div>
+
+      <nav
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#0b1728]/95 backdrop-blur-xl lg:hidden pb-[env(safe-area-inset-bottom)]"
+        aria-label="Secciones del panel"
+      >
+        <div className="grid grid-cols-6">
+          {navMovil.map((item) => {
+            const active = isActive(item.href);
+            const numero = cuenta(item.badge);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-[9px] font-semibold leading-tight',
+                  active ? 'text-accent' : 'text-white/50'
+                )}
+              >
+                <item.icon className="h-5 w-5" />
+                <span className="w-full truncate text-center">{item.label}</span>
+                {numero > 0 && (
+                  <span className="absolute right-1 top-1 min-w-[16px] rounded-full bg-accent px-1 text-center text-[9px] font-bold leading-4 text-white">
+                    {numero > 99 ? '99+' : numero}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
