@@ -16,3 +16,31 @@
 @media(max-width:420px){.vem-comet-icons{gap:2px;padding:0 1px;}.vem-comet-icon{flex-basis:25px;}.vem-ai-comet{height:44px;}}
 @media(max-width:360px){.vem-header-brand{gap:4px!important;}.vem-header-brand>span{font-size:17px!important;}.vem-comet-claude{display:none;}.vem-comet-icon{flex-basis:22px;}.vem-ai-comet{height:40px;}}
 @media(prefers-reduced-motion:no-preference){.vem-comet-trail{animation:vemCometReveal .85s ease-out both;}.vem-comet-icons{animation:vemCometAppear .65s ease-out both;}@keyframes vemCometReveal{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}@keyframes vemCometAppear{from{opacity:0;transform:translateX(-7px)}to{opacity:1;transform:translateX(0)}}}
+
+/* A single shooting star delivers one AI brand at a time. */
+.vem-shooting-star{position:relative;isolation:isolate;display:block;flex:1 1 130px;min-width:0;max-width:180px;height:48px;overflow:hidden;border-radius:14px;outline-offset:2px;text-decoration:none}
+.vem-shooting-star:focus-visible{outline:2px solid #e87500}
+.vem-star-pass{position:absolute;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none}
+.vem-star-head{position:relative;display:grid;place-items:center;width:32px;height:32px;z-index:1}
+.vem-star-streak{position:absolute;right:50%;top:50%;width:clamp(44px,7vw,100px);height:3px;transform-origin:right center;transform:translateY(-50%) rotate(-12deg);border-radius:100%;background:linear-gradient(90deg,transparent,#ff8a0044 20%,#ff9900 66%,#ffe3b6 90%,#fff);box-shadow:0 0 7px #ff9a0088;opacity:0}
+.vem-star-streak::after{content:"";position:absolute;inset:5px 12px auto 12px;height:1px;border-radius:100%;background:linear-gradient(90deg,transparent,#289fe8aa,white)}
+.vem-star-spark{position:absolute;inset:2px;display:grid;place-items:center;filter:drop-shadow(0 0 5px #ff9a00);opacity:0}
+.vem-star-spark svg{width:100%;height:100%}
+.vem-star-brand{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #ffbd7355,0 0 14px #ff9a0038;opacity:0;transform:scale(.25)}
+.vem-star-brand img{width:23px;height:23px;object-fit:contain;display:block}
+.vem-star-pass:first-child{opacity:1}
+.vem-star-pass:first-child .vem-star-brand{opacity:1;transform:scale(1)}
+@media(prefers-reduced-motion:no-preference){
+ .vem-star-pass{animation:vemStarFlight 14.4s linear infinite both}
+ .vem-star-streak{animation:vemStarTail 14.4s linear infinite both}
+ .vem-star-spark{animation:vemStarSpark 14.4s linear infinite both}
+ .vem-star-brand{animation:vemStarLogo 14.4s linear infinite both}
+ .vem-star-pass:nth-child(2),.vem-star-pass:nth-child(2) .vem-star-streak,.vem-star-pass:nth-child(2) .vem-star-spark,.vem-star-pass:nth-child(2) .vem-star-brand{animation-delay:3.6s}
+ .vem-star-pass:nth-child(3),.vem-star-pass:nth-child(3) .vem-star-streak,.vem-star-pass:nth-child(3) .vem-star-spark,.vem-star-pass:nth-child(3) .vem-star-brand{animation-delay:7.2s}
+ .vem-star-pass:nth-child(4),.vem-star-pass:nth-child(4) .vem-star-streak,.vem-star-pass:nth-child(4) .vem-star-spark,.vem-star-pass:nth-child(4) .vem-star-brand{animation-delay:10.8s}
+ @keyframes vemStarFlight{0%{opacity:0;transform:translate(-105%,12px)}1%{opacity:1}5%{opacity:1;transform:translate(0,0);animation-timing-function:ease-out}18%{opacity:1;transform:translate(0,0);animation-timing-function:ease-in}23%{opacity:1;transform:translate(105%,-12px)}24%,100%{opacity:0;transform:translate(105%,-12px)}}
+ @keyframes vemStarTail{0%{opacity:0;scale:.3 1}2%,4%{opacity:1;scale:1 1}7%,17%{opacity:0;scale:.25 1}19%,22%{opacity:1;scale:1 1}24%,100%{opacity:0;scale:.3 1}}
+ @keyframes vemStarSpark{0%{opacity:0;transform:scale(.5) rotate(-30deg)}2%,4%{opacity:1;transform:scale(.8) rotate(0deg)}5%{opacity:1;transform:scale(1.35) rotate(30deg)}7%,17%{opacity:0;transform:scale(.5) rotate(60deg)}19%,22%{opacity:1;transform:scale(.8) rotate(90deg)}24%,100%{opacity:0;transform:scale(.5)}}
+ @keyframes vemStarLogo{0%,4%{opacity:0;transform:scale(.25) rotate(-12deg)}6.5%{opacity:1;transform:scale(1.15) rotate(0)}8%,16%{opacity:1;transform:scale(1) rotate(0)}18%{opacity:0;transform:scale(.4) rotate(12deg)}19%,100%{opacity:0;transform:scale(.25)}}
+}
+@media(max-width:420px){.vem-shooting-star{height:42px}.vem-star-head{width:29px;height:29px}.vem-star-brand img{width:21px;height:21px}}
