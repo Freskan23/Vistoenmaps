@@ -1,9 +1,8 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { aplicarEventoStripe, eventoFirmado, servicio } from "./comun";
 
 export const config = { api: { bodyParser: false } };
 
-function cuerpo(req: VercelRequest): Promise<Buffer> {
+function cuerpo(req: any): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const trozos: Buffer[] = [];
     req.on("data", (parte: Buffer) => trozos.push(Buffer.isBuffer(parte) ? parte : Buffer.from(parte)));
@@ -12,7 +11,7 @@ function cuerpo(req: VercelRequest): Promise<Buffer> {
   });
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: any, res: any) {
   if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido" });
   if (!process.env.STRIPE_WEBHOOK_SECRET || !servicio()) return res.status(503).json({ error: "Webhook no configurado" });
   const raw = await cuerpo(req);

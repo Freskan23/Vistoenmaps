@@ -1,7 +1,6 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { servicio, usuarioDe } from "./comun";
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: any, res: any) {
   if (req.method !== "GET") return res.status(405).json({ error: "Método no permitido" });
   const user = await usuarioDe(req.headers.authorization);
   if (!user?.admin) return res.status(403).json({ error: "No autorizado" });

@@ -1,7 +1,6 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { limpiar, servicio } from "./comun";
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: any, res: any) {
   res.setHeader("Cache-Control", "public, max-age=60");
   if (req.method !== "GET") return res.status(405).json({ error: "Método no permitido" });
   const db = servicio();

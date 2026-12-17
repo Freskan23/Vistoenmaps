@@ -1,7 +1,6 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { pagosListos, reservarYCobrar, servicio, usuarioDe } from "./comun";
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: any, res: any) {
   if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido" });
   if (!pagosListos()) return res.status(200).json({ proximamente: true });
   const db = servicio();

@@ -1,7 +1,6 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { avisosDeVencimiento, servicio } from "./comun";
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+export default async function handler(req: any, res: any) {
   const secreto = process.env.CRON_SECRET;
   const auth = String(req.headers.authorization || "");
   if (!secreto || auth !== `Bearer ${secreto}`) return res.status(401).json({ error: "No autorizado" });
