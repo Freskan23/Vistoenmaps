@@ -1,0 +1,35 @@
+import PaginaLegal from "./PaginaLegal";
+import { TITULAR } from "@/lib/destacadosContrato";
+
+export default function CancelacionesPage() {
+  return (
+    <PaginaLegal
+      titulo="Política de cancelaciones"
+      descripcion="El destacado es un pago único, sin renovación automática y sin devolución una vez activado."
+      ruta="cancelaciones"
+      actualizado="17 de diciembre de 2026"
+      secciones={[
+        {
+          titulo: "Antes de pagar",
+          parrafos: [
+            "La plaza se reserva 30 minutos al abrir el pago. Si no se completa, la reserva caduca y otra ficha puede ocuparla. Cerrar la página de pago no genera ningún cargo.",
+          ],
+        },
+        {
+          titulo: "Una vez activado",
+          parrafos: [
+            "No hay devolución cuando el destacado ya está activo. El año contratado sigue hasta su fecha de fin. No se cancela a mitad de periodo ni se cambia por otra categoría o comunidad.",
+            `${TITULAR.nombre} no acepta reembolsos de destacados activados. Para cualquier duda: ${TITULAR.email}.`,
+          ],
+        },
+        {
+          titulo: "No se renueva solo",
+          parrafos: [
+            "Al terminar el año el destacado pasa a expirado y la ficha deja de ir la primera. No se vuelve a cobrar. Si se quiere otro año, hay que contratarlo otra vez al precio vigente, que se muestra sin IVA.",
+            "Unos 30 días y 7 días antes del fin se avisa por correo, cuando ese aviso está activado, con un enlace para recontratar.",
+          ],
+        },
+      ]}
+    />
+  );
+}

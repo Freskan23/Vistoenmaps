@@ -34,7 +34,7 @@ const formato = new Intl.NumberFormat("es-ES", { useGrouping: "always" } as Intl
 
 export default function Footer() {
   const [ruta]=useLocation();
-  const excluir=/^\/(publicidad|aviso-legal|privacidad|cookies|404|admin|dashboard|login|register)(\/|$)/.test(ruta);
+  const excluir=/^\/(publicidad|destacados|aviso-legal|privacidad|cookies|condiciones-contratacion|cancelaciones|404|admin|dashboard|login|register)(\/|$)/.test(ruta);
   return (
     <>
     {!excluir&&<div className="container pt-6 pb-8"><AdSlot slot="footer" /></div>}
@@ -144,10 +144,13 @@ export default function Footer() {
                 { href: "/eventos", label: "Eventos" },
                 { href: "/directorios", label: "Directorios" },
                 { href: "/publicidad", label: "Contratar publicidad" },
+                { href: "/destacados", label: "Destacar ficha" },
                 { href: "/comunidades", label: "Comunidades autónomas" },
                 { href: "/provincias", label: "Provincias" },
                 { href: "/contacto", label: "Contacto" },
                 { href: "/aviso-legal", label: "Aviso legal" },
+                { href: "/condiciones-contratacion", label: "Condiciones de contratación" },
+                { href: "/cancelaciones", label: "Cancelaciones" },
                 { href: "/privacidad", label: "Privacidad" },
                 { href: "/cookies", label: "Cookies" },
               ].map((item) => (

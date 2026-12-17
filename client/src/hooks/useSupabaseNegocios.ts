@@ -6,6 +6,7 @@ import resumen from '@/data/resumen.json';
 import type { Negocio, Barrio, Ciudad } from '@/data/types';
 import { fusionarNegocios } from '@/lib/alta';
 import { direccionPublica } from '@/lib/direccionPublica';
+import { aplicarContratados, type ContratadoActivo } from '@/lib/destacadosContrato';
 
 /**
  * Publicación de altas aprobadas.
@@ -111,6 +112,17 @@ function mapFila(sn: Record<string, any>): Negocio {
   };
 }
 
+let _contratados: Promise<ContratadoActivo[]> | null = null;
+function destacadosDePago(): Promise<ContratadoActivo[]> {
+  if (!_contratados) {
+    _contratados = fetch("/api/destacados/activos")
+      .then((r) => (r.ok ? r.json() : { activos: [] }))
+      .then((json) => (Array.isArray(json?.activos) ? json.activos : []))
+      .catch(() => [] as ContratadoActivo[]);
+  }
+  return _contratados;
+}
+
 async function fetchAndMerge(): Promise<CachedData> {
   try {
     const data = await filasAprobadas();
@@ -203,20 +215,22 @@ export function useNegociosCategoria(categoriaSlug: string | undefined) {
       setLoaded(true);
       return;
     }
-    cargarCategoria(categoriaSlug).then((datos) => {
+    cargarCategoria(categoriaSlug).then(async (datos) => {
       if (!vivo) return;
-      setLista(datos);
-      filasAprobadas()
-        .then((filas) => {
-          if (!vivo) return;
-          const extra = filas
-            .filter((sn) => sn.categoria_slug === categoriaSlug)
-            .map(mapFila);
-          setLista(fusionarNegocios(datos, extra));
-        })
-        .finally(() => {
-          if (vivo) setLoaded(true);
-        });
+      let base = datos;
+      try {
+        const filas = await filasAprobadas();
+        if (!vivo) return;
+        const extra = filas.filter((sn) => sn.categoria_slug === categoriaSlug).map(mapFila);
+        base = fusionarNegocios(datos, extra);
+      } catch { /* el JSON sigue valiendo */ }
+      try {
+        base = aplicarContratados(base, await destacadosDePago());
+      } catch { /* sin destacados de pago */ }
+      if (vivo) {
+        setLista(base);
+        setLoaded(true);
+      }
     });
     return () => {
       vivo = false;

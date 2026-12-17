@@ -14,7 +14,7 @@ export default function LoginPage(){
  const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [confirm,setConfirm]=useState("");const [show,setShow]=useState(false);
  const [mode,setMode]=useState<"login"|"forgot">(()=>new URLSearchParams(window.location.search).get("recuperar")==="1"?"forgot":"login");
  const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [error,setError]=useState("");const [,setLocation]=useLocation();
- useEffect(()=>{if(isAuthenticated&&user&&!authLoading&&!passwordRecovery&&mode==="login")setLocation(isAdmin?"/admin":"/dashboard",{replace:true});},[isAuthenticated,user,authLoading,passwordRecovery,mode,isAdmin,setLocation]);
+ useEffect(()=>{if(!(isAuthenticated&&user&&!authLoading&&!passwordRecovery&&mode==="login"))return;const volver=new URLSearchParams(window.location.search).get("volver")||"";setLocation(/^\/destacados(\?[\w=&%.-]*)?$/.test(volver)?volver:isAdmin?"/admin":"/dashboard",{replace:true});},[isAuthenticated,user,authLoading,passwordRecovery,mode,isAdmin,setLocation]);
  async function submit(e:React.FormEvent){e.preventDefault();if(busy)return;setBusy(true);setError("");setMessage("");
  try{
  if(passwordRecovery){
