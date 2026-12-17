@@ -267,6 +267,7 @@ export default function DashboardPage() {
                 <Sparkles className="w-5 h-5 text-accent" />
                 <h1 className="text-2xl md:text-3xl font-bold text-white">Mi negocio · Visto en Maps</h1>
                 <Link href="/panel/estadisticas" className="mt-2 inline-block text-sm font-semibold text-amber-200 hover:underline">Ver estadísticas de la ficha</Link>
+                <button type="button" className="mt-2 block text-sm font-semibold text-amber-200 hover:underline" onClick={async () => { const { data } = await supabase.auth.getSession(); const res = await fetch("/api/leads", { method: "POST", headers: { "content-type": "application/json", Authorization: `Bearer ${data.session?.access_token || ""}` }, body: JSON.stringify({ accion: "optin", acepta: true }) }); toast.success(res.ok ? "Autorizas recibir solicitudes. El correo al negocio sigue apagado." : "No se ha podido guardar."); }}>Autorizar solicitudes de presupuesto</button>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-sm text-white/50">
                 <span className="flex items-center gap-1">

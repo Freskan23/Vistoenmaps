@@ -45,6 +45,9 @@ const EstadisticasPage = lazy(() => import("./pages/panel/EstadisticasPage"));
 const CompararPage = lazy(() => import("./pages/CompararPage"));
 const GuiasPage = lazy(() => import("./pages/GuiasPage"));
 const AdminGuiasPage = lazy(() => import("./pages/admin/AdminGuiasPage"));
+const AdminLeadsPage = lazy(() => import("./pages/admin/AdminLeadsPage"));
+const ParaNegociosPage = lazy(() => import("./pages/ParaNegociosPage"));
+const AgenciasSeoPage = lazy(() => import("./pages/AgenciasSeoPage"));
 import { AuthProvider } from "./context/AuthContext";
 import FloatingEye from "./components/FloatingEye";
 const SuperCategoriaPage = lazy(() => import("./pages/SuperCategoriaPage"));
@@ -79,9 +82,12 @@ function Router() {
       <Route path="/admin/destacados" component={AdminDestacadosPage} />
       <Route path="/admin/estadisticas" component={AdminEstadisticasPage} />
       <Route path="/admin/guias" component={AdminGuiasPage} />
+      <Route path="/admin/leads" component={AdminLeadsPage} />
       <Route path="/panel/estadisticas" component={EstadisticasPage} />
       <Route path="/comparar" component={CompararPage} />
       <Route path="/guias" component={GuiasPage} />
+      <Route path="/para-negocios" component={ParaNegociosPage} />
+      <Route path="/agencias-seo" component={AgenciasSeoPage} />
       <Route path="/admin/usuarios" component={AdminUsuariosPage} />
       <Route path="/admin/notificaciones" component={AdminNotificacionesPage} />
       <Route path="/admin/configuracion" component={AdminConfiguracionPage} />

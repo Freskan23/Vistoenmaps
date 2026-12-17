@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   BarChart3,
   Newspaper,
+  Inbox,
   Mail,
   Star,
   BadgeCheck,
@@ -45,6 +46,7 @@ const menuItems = [
   {label: 'Destacados', href: '/admin/destacados', icon: BadgeCheck},
   {label: 'Estadísticas', href: '/admin/estadisticas', icon: BarChart3},
   {label: 'Guías', href: '/admin/guias', icon: Newspaper},
+  {label: 'Solicitudes', href: '/admin/leads', icon: Inbox},
   {label: 'Automatizaciones', href: '/admin/automatizaciones', icon: Mail},
   {
     label: 'Usuarios',

@@ -10,6 +10,7 @@ export const TIPOS = [
   "alta_busqueda",
   "alta_enviada",
   "reclamacion_enviada",
+  "lead_solicitud",
 ];
 
 const TIPOS_CLIC = new Set(["clic_anuncio", "clic_telefono", "clic_whatsapp", "clic_web"]);

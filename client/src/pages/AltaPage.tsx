@@ -30,6 +30,7 @@ import {
 } from "@/lib/alta";
 import { toast } from "sonner";
 import PlanDestacado from "@/components/PlanDestacado";
+import { registrar } from "@/lib/metricas";
 
 type Paso = "buscar" | "formulario" | "listo";
 
@@ -122,12 +123,15 @@ export default function AltaPage() {
     return porNombre?.slug || slugify(escrito);
   }, [ciudad]);
 
+  useEffect(() => { registrar("alta_vista", "/alta"); }, []);
+
   function abrirAlta() {
     setModo("alta");
     setFicha(null);
     setNombre(qNombre.trim());
     setCiudad(qCiudad.trim());
     setPaso("formulario");
+    registrar("alta_busqueda", "/alta", "alta");
   }
 
   function abrirReclamacion(item: FichaIndice) {
@@ -159,6 +163,10 @@ export default function AltaPage() {
     e.preventDefault();
     if (!nombre.trim() || !categoria || !ciudad.trim() || !direccion.trim() || !telefono.trim()) {
       toast.error("Nombre, categoría, ciudad, dirección y teléfono son obligatorios");
+      return;
+    }
+    if (telefono.replace(/\D/g, "").length < 9) {
+      toast.error("El teléfono necesita al menos 9 dígitos");
       return;
     }
     if (!isAuthenticated && (!email.trim() || password.length < 6)) {
@@ -201,6 +209,7 @@ export default function AltaPage() {
         await guardarConSesion(user.id, user.email, solicitud);
         toast.success("Solicitud enviada. La revisamos antes de publicarla.");
         setPaso("listo");
+        registrar(modo === "reclamacion" ? "reclamacion_enviada" : "alta_enviada", "/alta");
         return;
       }
 
@@ -224,10 +233,12 @@ export default function AltaPage() {
       }
       if (data.session) {
         toast.success("Cuenta creada y solicitud enviada. La revisamos antes de publicarla.");
+        registrar(modo === "reclamacion" ? "reclamacion_enviada" : "alta_enviada", "/alta");
         setLocation("/dashboard");
         return;
       }
       setAvisoEmail(true);
+      registrar(modo === "reclamacion" ? "reclamacion_enviada" : "alta_enviada", "/alta");
       setPaso("listo");
     } finally {
       setEnviando(false);

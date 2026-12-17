@@ -1,6 +1,7 @@
 import { valoracionVisible, tituloPagina, metaDescripcion } from "@/lib/seo";
 import { useState, useCallback, useRef, useMemo, useEffect } from "react";
 import { registrar } from "@/lib/metricas";
+import LeadForm from "@/components/LeadForm";
 import { useParams, Link } from "wouter";
 import {
   Star,
@@ -937,6 +938,7 @@ export default function NegocioPage() {
                   <p className="uppercase tracking-[.15em] text-[10px] font-medium text-slate-500">{specialty}</p>
                 </div>
                 <div className="grid gap-2">
+                <LeadForm ruta={rutaFicha} categoria={neg.categoria_slug} ciudad={neg.ciudad_slug} negocio={neg.slug} />
                   {phone && <a href={`tel:${phone}`} onClick={() => registrar("clic_telefono", rutaFicha)} className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl p-3 font-semibold text-sm"><Phone className="w-4 h-4" /> Llamar ahora <span className="ml-auto text-xs">{neg.telefono}</span></a>}
                   {canWhatsApp && <a href={`https://wa.me/${whatsappPhone}`} onClick={() => registrar("clic_whatsapp", rutaFicha)} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl p-3 font-semibold text-sm"><MessageCircle className="w-4 h-4" /> Contactar por WhatsApp</a>}
                   {neg.web && <a href={neg.web} onClick={() => registrar("clic_web", rutaFicha)} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 rounded-xl p-3 font-semibold text-sm text-slate-800"><Globe className="w-4 h-4" /> {esDestacado(neg) ? "Visitar web" : "Visitar página web"} <ExternalLink className="ml-auto w-4 h-4" /></a>}

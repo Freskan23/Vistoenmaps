@@ -14,6 +14,7 @@ import { useNegociosCategoria, useAllBarrios, useAllCiudades } from "@/hooks/use
 import { esDestacado, listadoEnCiudad } from "@/lib/destacados";
 import NegocioCard from "@/components/NegocioCard";
 import CompararBarra from "@/components/CompararBarra";
+import LeadForm from "@/components/LeadForm";
 import CategoryIcon from "@/components/CategoryIcon";
 import Breadcrumb from "@/components/Breadcrumb";
 import Header from "@/components/Header";
@@ -247,6 +248,9 @@ export default function CiudadPage() {
         categoriaSlug={cat.slug}
       />
 
+      <section className="container pb-10 max-w-xl">
+        <LeadForm ruta={`/${cat.slug}/${ciu.slug}`} categoria={cat.slug} ciudad={ciu.slug} />
+      </section>
       <CompararBarra />
       <Footer />
     </div>
