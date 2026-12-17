@@ -8,8 +8,8 @@ import {
   normAsunto,
   parsearDireccion,
   variantesMessageId,
-} from "../shared/correo";
-import { verificarFirmaSvix } from "../shared/correo-firma";
+} from "../shared/correo.mjs";
+import { verificarFirmaSvix } from "../shared/correo-firma.mjs";
 
 assert.equal(normAsunto("Re: RV: Fwd: Factura de marzo"), "factura de marzo");
 assert.equal(normAsunto("  Fw:   Hola   mundo "), "hola mundo");

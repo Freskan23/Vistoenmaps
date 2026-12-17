@@ -1,9 +1,12 @@
-/** Utilidades del buzón manual. Sin Node ni secretos: las usa la API y la interfaz. */
+/** Utilidades del buzón manual.
+ * Archivo .mjs a propósito: en Vercel (`"type": "module"`) los imports de `api/*.js`
+ * tienen que llevar extensión, igual que `shared/metricas.mjs`.
+ */
 
 const PREFIJO_ASUNTO = /^(re|rv|fwd|fw|enc|aw|wg|rif|tr|antw)\s*:\s*/i;
 
-export function normAsunto(asunto: string): string {
-  let texto = asunto.replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+export function normAsunto(asunto) {
+  let texto = String(asunto || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
   let previo = "";
   while (texto && texto !== previo) {
     previo = texto;
@@ -12,14 +15,14 @@ export function normAsunto(asunto: string): string {
   return texto.toLowerCase();
 }
 
-export function asuntoRespuesta(asunto: string): string {
-  const limpio = asunto.replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+export function asuntoRespuesta(asunto) {
+  const limpio = String(asunto || "").replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
   if (/^(re|rv)\s*:/i.test(limpio)) return limpio.slice(0, 180);
   return `Re: ${limpio}`.slice(0, 180);
 }
 
-export function parsearDireccion(raw: string): { email: string; nombre: string } {
-  const texto = raw.replace(/[\r\n]+/g, " ").trim();
+export function parsearDireccion(raw) {
+  const texto = String(raw || "").replace(/[\r\n]+/g, " ").trim();
   const conNombre = texto.match(/^(.*?)<\s*([^<>\s]+@[^<>\s]+)\s*>\s*$/);
   if (conNombre) {
     const nombre = conNombre[1].replace(/^["'\s]+|["'\s]+$/g, "").trim();
@@ -29,13 +32,13 @@ export function parsearDireccion(raw: string): { email: string; nombre: string }
   return { email: (suelto ? suelto[0] : "").toLowerCase(), nombre: "" };
 }
 
-export function esCorreoVisto(email: string): boolean {
-  return email.trim().toLowerCase().endsWith("@vistoenmaps.com");
+export function esCorreoVisto(email) {
+  return String(email || "").trim().toLowerCase().endsWith("@vistoenmaps.com");
 }
 
-export function listaEmails(valor: unknown): string[] {
+export function listaEmails(valor) {
   const partes = Array.isArray(valor) ? valor : typeof valor === "string" ? valor.split(",") : [];
-  const salida: string[] = [];
+  const salida = [];
   for (const parte of partes) {
     const { email } = parsearDireccion(String(parte ?? ""));
     if (email.includes("@") && email.length <= 320) salida.push(email);
@@ -43,11 +46,11 @@ export function listaEmails(valor: unknown): string[] {
   return salida;
 }
 
-export function dirigidoAVisto(direcciones: string[]): boolean {
+export function dirigidoAVisto(direcciones) {
   return direcciones.some((email) => esCorreoVisto(email));
 }
 
-export function idsMensaje(valor: unknown): string[] {
+export function idsMensaje(valor) {
   if (Array.isArray(valor)) return valor.flatMap((item) => idsMensaje(item));
   if (typeof valor !== "string") return [];
   const entreAngulos = valor.match(/<[^<>\s]+>/g);
@@ -59,40 +62,39 @@ export function idsMensaje(valor: unknown): string[] {
     .slice(0, 50);
 }
 
-export function variantesMessageId(id: string): string[] {
-  const texto = id.trim();
+export function variantesMessageId(id) {
+  const texto = String(id || "").trim();
   if (!texto) return [];
   const interior = texto.replace(/^<|>$/g, "");
   return [...new Set([texto, `<${interior}>`, interior])];
 }
 
-export function valorCabecera(headers: unknown, nombre: string): string {
+export function valorCabecera(headers, nombre) {
   if (!headers) return "";
   if (Array.isArray(headers)) {
     const encontrada = headers.find((item) => {
       if (!item || typeof item !== "object") return false;
-      return String((item as { name?: string }).name || "").toLowerCase() === nombre.toLowerCase();
-    }) as { value?: unknown } | undefined;
+      return String(item.name || "").toLowerCase() === nombre.toLowerCase();
+    });
     return encontrada ? String(encontrada.value || "") : "";
   }
   if (typeof headers === "object") {
-    const registro = headers as Record<string, unknown>;
-    const clave = Object.keys(registro).find((key) => key.toLowerCase() === nombre.toLowerCase());
-    const valor = clave ? registro[clave] : "";
+    const clave = Object.keys(headers).find((key) => key.toLowerCase() === nombre.toLowerCase());
+    const valor = clave ? headers[clave] : "";
     if (typeof valor === "string") return valor;
     if (Array.isArray(valor)) return valor.map(String).join(" ");
   }
   return "";
 }
 
-export function hiloPorAsunto(hilos: { id: string; asunto: string | null }[], asunto: string): string | null {
+export function hiloPorAsunto(hilos, asunto) {
   const normalizado = normAsunto(asunto);
   if (!normalizado) return null;
   return hilos.find((hilo) => normAsunto(hilo.asunto || "") === normalizado)?.id || null;
 }
 
-export function escaparHtml(valor: string): string {
-  return valor
+export function escaparHtml(valor) {
+  return String(valor || "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -100,13 +102,13 @@ export function escaparHtml(valor: string): string {
     .replace(/'/g, "&#39;");
 }
 
-export function htmlDeTexto(texto: string): string {
+export function htmlDeTexto(texto) {
   const cuerpo = escaparHtml(texto).replace(/\n/g, "<br>");
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#102d43">${cuerpo}</div><p style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#64788a">Visto en Maps<br>hola@vistoenmaps.com</p>`;
 }
 
-export function textoDesdeHtml(html: string): string {
-  return html
+export function textoDesdeHtml(html) {
+  return String(html || "")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<br\s*\/?>/gi, "\n")
@@ -124,6 +126,6 @@ export function textoDesdeHtml(html: string): string {
     .trim();
 }
 
-export function snippetCorreo(texto: string): string {
-  return texto.replace(/\s+/g, " ").trim().slice(0, 140);
+export function snippetCorreo(texto) {
+  return String(texto || "").replace(/\s+/g, " ").trim().slice(0, 140);
 }
