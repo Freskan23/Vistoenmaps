@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import OpinionShowcase from "@/components/OpinionShowcase";
 import { MapPin, ArrowRight, CheckCircle2, Clock, Shield, Star, Eye, Calendar, Newspaper, Store, Layers, Home as House, Wrench, KeyRound, Building2, Sparkles, PaintRoller, UtensilsCrossed, Phone, Users } from "lucide-react";
 import "./home-mockup.css";
 import { cityPhotos } from "./home-city-illustrations";
@@ -123,56 +124,7 @@ export default function Home() {
         </section>
       </div>
       <div className="border-t border-slate-100 mt-5" id="mas-directorio">
-      {/*
-        PRUEBA SOCIAL. Yelp y Habitissimo enseñan opiniones reales con nombre;
-        nosotros teniamos 7,9 millones de opiniones y no mostrabamos ninguna.
-        Aqui van negocios reales con MUCHAS opiniones y nota alta, de sectores y
-        ciudades distintas, enlazados a su ficha.
-      */}
-      <section className="container py-10 md:py-14">
-        <div className="flex items-end justify-between gap-4 mb-5">
-          <div>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-foreground">
-              Negocios con miles de opiniones detrás
-            </h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Ordenamos por valoración teniendo en cuenta cuánta gente ha opinado.{" "}
-              <Link href="/criterios" className="text-primary font-semibold hover:underline">
-                Cómo lo hacemos
-              </Link>
-            </p>
-          </div>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {portada.destacados.map((n: any) => (
-            <Link
-              key={n.slug}
-              href={`/${n.categoria_slug}/${n.ciudad_slug}/${n.barrio_slug}/${n.slug}`}
-              className="group rounded-2xl border border-border/60 bg-white p-4 hover:border-primary/40 hover:shadow-sm transition-all"
-            >
-              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-accent">
-                <MapPin className="w-3 h-3" />
-                {n.ciudad_nombre}
-              </div>
-              <p className="mt-1.5 font-bold text-foreground leading-snug group-hover:text-primary transition-colors">
-                {n.nombre}
-              </p>
-              {valoracionVisible(n.valoracion_media, n.num_resenas) && (
-              <div className="mt-2 flex items-center gap-2 text-sm">
-                <span className="inline-flex items-center gap-1 font-semibold text-foreground">
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                  {String(n.valoracion_media).replace(".", ",")}
-                </span>
-                <span className="text-muted-foreground text-xs">
-                  {new Intl.NumberFormat("es-ES", { useGrouping: "always" } as Intl.NumberFormatOptions).format(n.num_resenas)} opiniones en Google Maps
-                </span>
-              </div>
-              )}
-              <p className="mt-2 text-xs text-muted-foreground">{n.categoria_nombre}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <OpinionShowcase />
 
       {/*
         ANTES DE CONTRATAR. Las 105 guias nuevas no se enlazaban desde la

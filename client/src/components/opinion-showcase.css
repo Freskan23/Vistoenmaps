@@ -1,0 +1,43 @@
+.vem-opinions{padding-top:28px;padding-bottom:30px;color:#0b253c}
+.vem-opinions-hero{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:145px;background:linear-gradient(120deg,#102d43,#0a3854);border-radius:20px;padding:24px;color:#fff}
+.vem-opinions-map{position:absolute;inset:0 0 0 auto;height:100%;width:48%;opacity:.55;z-index:-1}
+.vem-opinions-copy{border-left:5px solid #ff8a00;padding-left:15px;min-width:0}
+.vem-opinions-copy h2{color:#fff;font-size:clamp(23px,3.8vw,40px);line-height:1.12;letter-spacing:-.04em;font-weight:850;margin:0}
+.vem-opinions-copy h2 span{display:block;color:#ff981c}
+.vem-opinions-copy p{color:#e1edf6;font-size:clamp(12px,1.8vw,16px);line-height:1.5;margin:10px 0 0}
+.vem-opinions-copy a{color:white;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.vem-opinions-pin{position:relative;width:90px;height:90px;flex:none;display:grid;place-items:center;color:#ff981c;filter:drop-shadow(0 0 13px #ff8a0066)}
+.vem-opinions-pin>svg:first-child{width:100%;height:100%;stroke:#ffc15a;fill:#ff8a00;stroke-width:1.4}
+.vem-opinions-pin>svg:last-child{position:absolute;width:37%;height:37%;top:20%;left:31.5%;color:white;fill:white;stroke-width:1.5}
+.vem-opinions-filters{display:flex;gap:8px;overflow-x:auto;padding:16px 2px 18px;scrollbar-width:thin}
+.vem-opinions-filters button{display:inline-flex;align-items:center;gap:6px;flex:none;border:1px solid #dfe7ef;border-radius:999px;background:#f6f9fc;padding:9px 14px;font-size:13px;font-weight:750;color:#102d43;cursor:pointer;min-height:40px}
+.vem-opinions-filters button[aria-pressed=true]{background:#ff8a00;border-color:#ff8a00;color:#102d43}
+.vem-opinions-filters svg{width:17px;height:17px;flex:none}
+.vem-opinions-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.vem-opinion-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;text-decoration:none;color:#0b253c;background:white;border:1px solid #dfe7ef;border-radius:16px;box-shadow:0 4px 10px #102f4412;transition:box-shadow .15s,transform .15s}
+.vem-opinion-card:hover{box-shadow:0 7px 17px #102f4426;transform:translateY(-2px)}
+.vem-opinion-cover{position:relative;isolation:isolate;aspect-ratio:1.65;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 70% 20%,#2d6c8c,#102d43);color:#ffc15a}
+.vem-opinion-placeholder{width:45%;height:45%;stroke-width:1.2}
+.vem-opinion-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vem-opinion-city{position:absolute;top:8px;left:8px;max-width:calc(100% - 16px);display:inline-flex;align-items:center;gap:4px;padding:4px 7px;background:#102d43e8;border:1px solid #ffffff80;border-radius:999px;color:#fff;font-weight:800;font-size:10px;line-height:1.2;text-transform:uppercase}
+.vem-opinion-city svg{width:13px;height:13px;flex:none}
+.vem-opinion-illustration{position:absolute;bottom:5px;right:5px;font-size:9px;line-height:1.25;color:#fff;background:#102d43dd;padding:3px 5px;border-radius:4px}
+.vem-opinion-body{padding:12px;display:flex;flex-direction:column;flex:1;gap:10px}
+.vem-opinion-body h3{margin:0;color:#0b253c;font-size:clamp(14px,1.65vw,19px);font-weight:850;line-height:1.25;overflow-wrap:anywhere;letter-spacing:-.02em}
+.vem-opinion-rating{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;color:#526477;margin-top:auto}
+.vem-opinion-rating strong{display:flex;align-items:center;gap:4px;color:#102d43;font-size:19px;line-height:1;font-weight:850}
+.vem-opinion-rating svg{width:19px;height:19px;fill:#ffb000;color:#ffb000}
+.vem-opinion-actions{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.vem-opinion-category{display:inline-flex;align-items:center;gap:5px;background:#eaf0f6;color:#153e58;border-radius:999px;padding:5px 8px;font-size:11px;font-weight:650;line-height:1.25}
+.vem-opinion-category svg,.vem-opinion-view svg{width:14px;height:14px;flex:none}
+.vem-opinion-view{border:1px solid #e87500;color:#a64b00;border-radius:999px;min-height:35px;padding:6px 10px;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;font-weight:800;font-size:12px}
+.vem-opinion-card:hover .vem-opinion-view{background:#ff920e;color:#102d43}
+.vem-opinion-credits{font-size:11px;color:#667988;margin-top:12px}
+.vem-opinion-credits summary{cursor:pointer;width:fit-content}
+.vem-opinion-credits p{margin:6px 0}
+.vem-opinion-credits div{display:flex;flex-wrap:wrap;gap:8px 14px}
+.vem-opinion-credits a{text-decoration:underline}
+.vem-opinions a:focus-visible,.vem-opinions button:focus-visible{outline:2px solid #e87500;outline-offset:3px}
+@media(max-width:850px){.vem-opinions-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:480px){.vem-opinions{padding-top:18px;padding-bottom:22px}.vem-opinions-hero{padding:17px 13px;min-height:130px;gap:6px;border-radius:16px}.vem-opinions-copy{padding-left:10px;border-left-width:4px}.vem-opinions-copy h2{font-size:22px}.vem-opinions-pin{width:55px;height:55px}.vem-opinions-filters{padding:12px 1px 14px}.vem-opinions-filters button{font-size:12px;padding:8px 11px}.vem-opinion-body{padding:9px;gap:8px}.vem-opinion-cover{aspect-ratio:1.5}.vem-opinion-body h3{font-size:14px}.vem-opinion-rating{font-size:11px;gap:5px}.vem-opinion-rating strong{font-size:17px}.vem-opinion-rating svg{width:17px;height:17px}.vem-opinion-city{font-size:9px;top:6px;left:6px}.vem-opinion-illustration{font-size:8px}.vem-opinion-card{border-radius:12px}}
+@media(prefers-reduced-motion:reduce){.vem-opinion-card{transition:none}}
