@@ -84,12 +84,10 @@ interface PageData {
   /** HTML content to render inside #root for crawlers */
   ssrHtml: string;
   robots?: string;
-  /** Texto visible desde el primer byte. No se quita al arrancar React: es el LCP. */
-  lcpHtml?: string;
 }
 
 function generatePage(data: PageData) {
-  const { route, canonical, schemaJson, ssrHtml, robots, lcpHtml } = data;
+  const { route, canonical, schemaJson, ssrHtml, robots } = data;
   const title = tituloPagina(data.title.replace(/ \| Visto en Maps$/, ""));
   const baseDesc = metaDescripcion([data.description]);
   const description = baseDesc.length >= 120
@@ -162,7 +160,6 @@ function generatePage(data: PageData) {
   // retrasaba el LCP en el móvil varios segundos.
   const estilosSsr = `<style>
 #ssr-content{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:1100px;margin:0 auto;padding:16px 20px 40px;color:#1f2933}
-#vem-lcp{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:1.45rem;line-height:1.3;font-weight:750;color:#12303f;max-width:40rem;margin:0;padding:18px 20px 6px}
 #ssr-content h1{font-size:2rem;line-height:1.2;margin:.6rem 0 .4rem;color:#12303f}
 #ssr-content h2{font-size:1.1rem;margin:1.4rem 0 .4rem;color:#12303f}
 #ssr-content h3{font-size:1rem;margin:0 0 .25rem}
@@ -186,7 +183,6 @@ function generatePage(data: PageData) {
 </scr` + `ipt>`;
 
   const bloqueRoot = `${estilosSsr}
-${lcpHtml || ""}
 ${schemaScripts}\n<div id="root">${wrappedSsr}</div>\n${cleanupScript}`;
   if (html.includes('<div id="root"></div>')) {
     html = html.replace('<div id="root"></div>', bloqueRoot);
@@ -447,7 +443,6 @@ generatePage({
       "query-input": "required name=search_term_string",
     },
   }],
-  lcpHtml: `<p id="vem-lcp">Encuentra al profesional que necesitas hoy. ${negocios.length} negocios de toda España, con valoración, teléfono y horario. VistoEnMaps.com fue citado en 7 de 240 respuestas de una prueba de búsqueda con IA de OpenAI.</p>`,
   ssrHtml: `
     <header><h1>Encuentra al profesional que necesitas hoy</h1>
     <p>${negocios.length} negocios de toda España con su ficha real de Google Maps: valoración, teléfono y horario. Sin registros ni intermediarios. ${ciudades.length} ciudades · ${categorias.length} sectores.</p></header>
@@ -1086,7 +1081,6 @@ for (const cat of categorias) {
     ]),
     canonical: `${BASE_URL}/${cat.slug}`,
     robots: categoriaVacia ? "noindex,follow" : undefined,
-    lcpHtml: `<p id="vem-lcp">${esc(cat.nombre)} en España. ${esc(cat.descripcion)}</p>`,
     schemaJson: [
       migas([
         { name: "Inicio", item: BASE_URL },
