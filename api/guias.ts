@@ -60,6 +60,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ guias: data || [] });
   }
   if (req.method !== "POST") return res.status(405).end();
+  res.setHeader("Cache-Control", "no-store");
   const token = String(req.headers.authorization || "").replace(/^Bearer /, "");
   if (!(await esAdmin(token))) return res.status(401).json({ error: "admin" });
   const servicio = db();
@@ -120,9 +121,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ guia: data });
   }
 
+  if (accion === "obtener") {
+    const id = String(req.body?.id || "");
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).json({ error: "datos" });
+    const { data, error } = await servicio.from("vem_guias").select("id,slug,titulo,entradilla,cuerpo,sector,ciudad,estado,actualizado_at").eq("id", id).maybeSingle();
+    if (error || !data) return res.status(404).json({ error: "fichas" });
+    return res.status(200).json({ guia: data });
+  }
   if (accion === "listar") {
-    const { data } = await servicio.from("vem_guias").select("id,slug,titulo,sector,ciudad,estado,actualizado_at").order("actualizado_at", { ascending: false }).limit(50);
-    return res.status(200).json({ guias: data || [] });
+    const { data, error } = await servicio.from("vem_guias").select("id,slug,titulo,sector,ciudad,estado,actualizado_at").order("actualizado_at", { ascending: false }).limit(50);
+    if (error) return res.status(503).json({ error: "listar" });
+    return res.status(200).json({ guias: data || [], iaConfigurada: Boolean(process.env.OPENAI_API_KEY) });
   }
 
   return res.status(400).json({ error: "accion" });

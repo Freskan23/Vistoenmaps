@@ -1,87 +1,78 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Map, MapPin, Store, Sparkles, ShieldCheck, Zap, Plus, ChevronDown, ChevronRight, FileText, Pencil, ExternalLink, RefreshCw, Search, CheckCircle2, AlertCircle, Loader2, Eye, Save, Send, Settings2, Bot, ArrowRight } from "lucide-react";
 import AdminLayout from "@/components/AdminLayout";
-import { categorias } from "@/data";
+import { categorias, ciudades as catalogoCiudades, ordenarNegocios } from "@/data";
 import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/context/AuthContext";
 import type { Negocio } from "@/data/types";
 
-type Guia = { id: string; slug: string; titulo: string; entradilla: string; cuerpo: string; estado: string; sector?: string; ciudad?: string };
-
-export default function AdminGuiasPage() {
-  const [sector, setSector] = useState("cerrajeros");
-  const [ciudad, setCiudad] = useState("");
-  const [lista, setLista] = useState<Negocio[]>([]);
-  const [elegidos, setElegidos] = useState<string[]>([]);
-  const [guia, setGuia] = useState<Guia | null>(null);
-  const [archivo, setArchivo] = useState<Guia[]>([]);
-  const [aviso, setAviso] = useState("");
-
-  const ciudades = useMemo(() => [...new Set(lista.map((n) => n.ciudad_slug))].sort(), [lista]);
-  const delLugar = lista.filter((n) => n.ciudad_slug === ciudad).sort((a, b) => Number(b.destacado || b.super_destacado) - Number(a.destacado || a.super_destacado));
-
-  async function token() {
-    const { data } = await supabase.auth.getSession();
-    return data.session?.access_token || "";
-  }
-  async function pedir(body: Record<string, unknown>) {
-    const res = await fetch("/api/guias", { method: "POST", headers: { "content-type": "application/json", Authorization: `Bearer ${await token()}` }, body: JSON.stringify(body) });
-    return res.json();
-  }
-
-  useEffect(() => {
-    void fetch(`/datos/${sector}.json`).then((r) => r.json()).then((j) => setLista(Array.isArray(j) ? j : [])).catch(() => setLista([]));
-  }, [sector]);
-  useEffect(() => { void pedir({ accion: "listar" }).then((j) => setArchivo(j.guias || [])); }, []);
-
-  return (
-    <AdminLayout>
-      <div className="max-w-3xl space-y-4">
-        <h1 className="text-2xl font-extrabold">Guías locales</h1>
-        <p className="text-sm text-slate-600">El borrador solo usa datos de las fichas. No se publica hasta que pulses Publicar. Si falta la clave de OpenAI, el botón lo dice.</p>
-        <label className="block text-sm">Sector
-          <select className="mt-1 w-full border rounded-lg p-2" value={sector} onChange={(e) => { setSector(e.target.value); setCiudad(""); setElegidos([]); }}>
-            {categorias.map((c) => <option key={c.slug} value={c.slug}>{c.nombre}</option>)}
-          </select>
-        </label>
-        <label className="block text-sm">Ciudad
-          <select className="mt-1 w-full border rounded-lg p-2" value={ciudad} onChange={(e) => { setCiudad(e.target.value); setElegidos([]); }}>
-            <option value="">Elige</option>
-            {ciudades.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        </label>
-        <ul className="max-h-64 overflow-auto rounded-xl border bg-white p-2 text-sm">
-          {delLugar.map((n) => (
-            <li key={n.slug}>
-              <label className="flex gap-2 py-1"><input type="checkbox" checked={elegidos.includes(n.slug)} onChange={() => setElegidos((v) => v.includes(n.slug) ? v.filter((s) => s !== n.slug) : [...v, n.slug].slice(0, 8))} />{n.nombre}{n.destacado || n.super_destacado ? " · destacado" : ""}</label>
-            </li>
-          ))}
-        </ul>
-        <button type="button" className="rounded-full bg-[#1B4965] text-white px-4 py-2 text-sm" onClick={async () => {
-          setAviso("Generando…");
-          const json = await pedir({ accion: "generar", sector, ciudad, slugs: elegidos });
-          if (json.error === "falta OPENAI_API_KEY") setAviso("Falta OPENAI_API_KEY en Vercel.");
-          else if (json.guia) { setGuia(json.guia); setAviso("Borrador creado."); }
-          else setAviso(json.error || "No se ha podido generar.");
-        }}>Generar borrador</button>
-        {aviso && <p className="text-sm">{aviso}</p>}
-        {guia && (
-          <form className="space-y-2 rounded-2xl bg-white p-4" onSubmit={(e) => e.preventDefault()}>
-            <input className="w-full border rounded-lg p-2" value={guia.titulo} onChange={(e) => setGuia({ ...guia, titulo: e.target.value })} />
-            <textarea className="w-full border rounded-lg p-2" rows={3} value={guia.entradilla} onChange={(e) => setGuia({ ...guia, entradilla: e.target.value })} />
-            <textarea className="w-full border rounded-lg p-2" rows={12} value={guia.cuerpo} onChange={(e) => setGuia({ ...guia, cuerpo: e.target.value })} />
-            <div className="flex gap-2">
-              {(["borrador", "aprobado", "publicado"] as const).map((estado) => (
-                <button key={estado} type="button" className="rounded-full border px-3 py-1 text-sm" onClick={async () => {
-                  const json = await pedir({ accion: "guardar", id: guia.id, titulo: guia.titulo, entradilla: guia.entradilla, cuerpo: guia.cuerpo, estado });
-                  if (json.guia) { setGuia({ ...guia, ...json.guia }); setAviso(estado === "publicado" ? `Publicada en /guias/${json.guia.slug}` : `Estado: ${estado}`); }
-                }}>{estado === "publicado" ? "Publicar" : estado === "aprobado" ? "Aprobar" : "Guardar borrador"}</button>
-              ))}
-            </div>
-          </form>
-        )}
-        <ul className="text-sm space-y-1">
-          {archivo.map((g) => <li key={g.id}>{g.estado}: {g.estado === "publicado" ? <a href={`/guias/${g.slug}`}>{g.titulo}</a> : g.titulo}</li>)}
-        </ul>
-      </div>
-    </AdminLayout>
-  );
+type Guia = { id: string; slug: string; titulo: string; entradilla: string; cuerpo: string; estado: string; sector?: string; ciudad?: string; actualizado_at?: string };
+type Resultado = { guias?: Guia[]; guia?: Guia; iaConfigurada?: boolean; error?: string };
+const campo = "w-full min-h-12 rounded-xl border border-[#3b506e] bg-[#192b45] px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-400 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/30 disabled:opacity-50";
+const panel = "rounded-2xl border border-[#2d405b] bg-[#14243a] shadow-lg shadow-black/10";
+const boton = "inline-flex items-center justify-center gap-2 min-h-11 rounded-xl border border-[#3b506e] bg-[#1a2e49] px-4 py-2 text-sm font-bold text-slate-100 hover:bg-[#263f5e] disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-sky-400";
+const principal = "inline-flex items-center justify-center gap-2 min-h-12 rounded-xl bg-gradient-to-r from-[#ffb126] to-[#ff850b] px-4 py-3 font-extrabold text-[#14243a] shadow-md hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-orange-300";
+const normaliza = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const nombreCiudad = (slug: string) => catalogoCiudades.find(c=>c.slug===slug)?.nombre || slug.replace(/-/g," ").replace(/^./, c=>c.toUpperCase());
+const nombreSector = (slug: string) => categorias.find(c=>c.slug===slug)?.nombre || slug;
+const estadoTexto = (s: string) => s==="publicado"?"Publicado":s==="aprobado"?"Listo para publicar":"Borrador";
+function Estado({estado}:{estado:string}){return <span className={"inline-flex w-fit whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold border "+(estado==="publicado"?"bg-sky-900/70 text-sky-200 border-sky-700":estado==="aprobado"?"bg-emerald-900/50 text-emerald-200 border-emerald-700":"bg-[#263b58] text-slate-200 border-[#49617f]")}>{estadoTexto(estado)}</span>}
+const errores:Record<string,string>={admin:"Tu sesión ha caducado o no tienes permisos. Inicia sesión de nuevo.",datos:"Revisa el sector, la ciudad y los negocios elegidos.",fichas:"No se han encontrado las fichas seleccionadas.",guardar:"No se han podido guardar los cambios. Revisa si ya existe una guía con ese título.",openai:"No se ha podido generar el texto. Inténtalo de nuevo.",formato:"La respuesta no tiene el formato esperado. Inténtalo de nuevo.","falta OPENAI_API_KEY":"La generación con IA necesita configurarse desde el servidor.","falta SUPABASE_SERVICE_ROLE_KEY":"El servicio de guías necesita configuración del servidor.",listar:"No se ha podido cargar el archivo de guías."};
+export default function AdminGuiasPage(){
+ const {isAdmin}=useAuth();
+ const [sector,setSector]=useState("cerrajeros"),[comunidad,setComunidad]=useState(""),[ciudad,setCiudad]=useState("");
+ const [lista,setLista]=useState<Negocio[]>([]),[elegidos,setElegidos]=useState<string[]>([]),[busqueda,setBusqueda]=useState("");
+ const [guia,setGuia]=useState<Guia|null>(null),[archivo,setArchivo]=useState<Guia[]>([]);
+ const [aviso,setAviso]=useState<{texto:string;error:boolean}|null>(null),[busy,setBusy]=useState("");
+ const [ia,setIA]=useState<boolean|null>(null),[cargando,setCargando]=useState(true),[errorLista,setErrorLista]=useState(false),[cargandoArchivo,setCargandoArchivo]=useState(true),[errorArchivo,setErrorArchivo]=useState(false);
+ const [avanzado,setAvanzado]=useState(false),[verTodas,setVerTodas]=useState(false),[preview,setPreview]=useState(false);
+ const [retry,setRetry]=useState(0);
+ const editor=useRef<HTMLElement>(null);
+ const ciudades=useMemo(()=>[...new Set(lista.map(n=>n.ciudad_slug))].sort((a,b)=>nombreCiudad(a).localeCompare(nombreCiudad(b),"es")),[lista]);
+ const comunidades=useMemo(()=>[...new Set(ciudades.map(s=>catalogoCiudades.find(c=>c.slug===s)?.comunidad_autonoma).filter((s):s is string=>!!s))].sort((a,b)=>a.localeCompare(b,"es")),[ciudades]);
+ const ciudadesFiltradas=ciudades.filter(s=>!comunidad||catalogoCiudades.find(c=>c.slug===s)?.comunidad_autonoma===comunidad);
+ const delLugar=useMemo(()=>ordenarNegocios(lista.filter(n=>n.ciudad_slug===ciudad&&n.categoria_rechazada!==true)),[lista,ciudad]);
+ const visibles=delLugar.filter(n=>normaliza(n.nombre+" "+(n.direccion||"")).includes(normaliza(busqueda)));
+ const cat=nombreSector(sector);
+ const selectedCount=elegidos.length;
+ async function pedir(body:Record<string,unknown>):Promise<Resultado>{
+  const {data}=await supabase.auth.getSession();
+  const t=data.session?.access_token;if(!t)throw Error(errores.admin);
+  const r=await fetch("/api/guias",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(body)});
+  const j:Resultado=await r.json().catch(()=>({error:"servicio"}));if(!r.ok||j.error)throw Error(errores[j.error||""]||"No se ha podido completar la operación. Inténtalo de nuevo.");return j;
+ }
+ async function cargarArchivo(){setCargandoArchivo(true);setErrorArchivo(false);try{const j=await pedir({accion:"listar"});setArchivo(j.guias||[]);setIA(typeof j.iaConfigurada==="boolean"?j.iaConfigurada:null);}catch{setErrorArchivo(true);setIA(null);}finally{setCargandoArchivo(false)}}
+ useEffect(()=>{if(isAdmin)void cargarArchivo()},[isAdmin]);
+ useEffect(()=>{let live=true;setLista([]);setCargando(true);setErrorLista(false);void fetch("/datos/"+encodeURIComponent(sector)+".json").then(r=>{if(!r.ok)throw Error();return r.json()}).then(j=>{if(live)setLista(Array.isArray(j)?j:[])}).catch(()=>{if(live)setErrorLista(true)}).finally(()=>{if(live)setCargando(false)});return()=>{live=false}},[sector,retry]);
+ function resetCiudad(){setCiudad("");setElegidos([]);setBusqueda("")}
+ function seleccionarCiudad(v:string){setCiudad(v);setBusqueda("");setElegidos(ordenarNegocios(lista.filter(n=>n.ciudad_slug===v&&n.categoria_rechazada!==true)).slice(0,5).map(n=>n.slug))}
+ function informar(texto:string,error=false){setAviso({texto,error})}
+ function abrirEditor(g:Guia){setGuia(g);setPreview(false);requestAnimationFrame(()=>editor.current?.scrollIntoView({behavior:"smooth",block:"start"}))}
+ async function generar(){if(!ciudad||!selectedCount||busy)return;setBusy("generar");setAviso(null);try{const j=await pedir({accion:"generar",sector,ciudad,slugs:elegidos});if(!j.guia)throw Error("No se recibió el borrador.");abrirEditor({...j.guia,sector,ciudad});informar("Borrador creado. Revisa y edita el contenido antes de publicar.");await cargarArchivo()}catch(e){informar(e instanceof Error?e.message:"No se ha podido generar.",true)}finally{setBusy("")}}
+ async function abrir(id:string){if(busy)return;setBusy("abrir:"+id);setAviso(null);try{const j=await pedir({accion:"obtener",id});if(!j.guia)throw Error("No se ha podido abrir la guía.");abrirEditor(j.guia)}catch(e){informar(e instanceof Error?e.message:"No se ha podido abrir.",true)}finally{setBusy("")}}
+ async function guardar(estado:string){if(!guia||busy||!guia.titulo.trim()||!guia.entradilla.trim()||!guia.cuerpo.trim())return;if(estado==="publicado"&&guia.estado!=="publicado"&&!window.confirm("¿Publicar esta guía en el directorio?"))return;setBusy("guardar");setAviso(null);try{const j=await pedir({accion:"guardar",id:guia.id,titulo:guia.titulo,entradilla:guia.entradilla,cuerpo:guia.cuerpo,estado});if(!j.guia)throw Error("No se han podido guardar los cambios.");setGuia({...guia,...j.guia});informar(estado==="publicado"?"Guía publicada.":"Cambios guardados.");await cargarArchivo()}catch(e){informar(e instanceof Error?e.message:"No se han podido guardar.",true)}finally{setBusy("")}}
+ const puedeGenerar=!!ciudad&&selectedCount>0&&!cargando&&!busy&&ia!==false;
+ return <AdminLayout><div className="mx-auto max-w-[1160px] min-w-0 space-y-5 text-slate-100 pb-10 [color-scheme:dark]">
+ <header className="relative overflow-hidden rounded-2xl border border-[#273b54] bg-gradient-to-br from-[#12223b] to-[#0c192c] p-5 sm:p-7">
+ <div className="relative z-10 max-w-2xl"><div className="flex items-center gap-3"><Map className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 text-orange-400"/><h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">Guías locales</h1></div><p className="mt-3 text-sm sm:text-base leading-relaxed text-slate-300 max-w-xl">Crea guías por sector y ciudad con ayuda de IA. Revisa, edita y publica las que te interesen.</p></div>
+ <div aria-hidden="true" className="hidden xl:flex absolute right-8 top-6 w-40 h-32 items-center justify-center rounded-full bg-sky-700/10"><Map className="w-32 h-32 text-sky-400/25 rotate-[-12deg]"/><MapPin className="absolute w-16 h-16 text-orange-400 fill-orange-400/20 drop-shadow-lg top-3 right-8"/></div>
+ <div className="relative z-10 grid grid-cols-1 min-[460px]:grid-cols-3 gap-2.5 mt-5">{[{icon:Zap,color:"text-amber-400",titulo:"Rápido",sub:"Crea tus borradores"},{icon:Sparkles,color:"text-sky-400",titulo:"Con IA",sub:"Basado en tus fichas"},{icon:ShieldCheck,color:"text-cyan-400",titulo:"Tú decides",sub:"Revisa y publica"}].map(v=><div key={v.titulo} className="flex items-center gap-3 rounded-xl border border-[#263c5a] bg-[#152842] px-3 py-3"><v.icon className={"w-6 h-6 shrink-0 "+v.color}/><div><p className="font-bold text-sm text-white">{v.titulo}</p><p className="text-xs text-slate-300">{v.sub}</p></div></div>)}</div></header>
+ <section className={panel+" p-4 sm:p-6 space-y-5"}><div className="flex flex-wrap justify-between items-center gap-3"><div className="flex items-center gap-3"><span className="grid place-items-center w-10 h-10 rounded-full bg-sky-500 text-[#092039]"><Plus size={23}/></span><h2 className="text-xl sm:text-2xl font-black text-white">Generar borrador</h2></div><span className="inline-flex items-center gap-2 rounded-xl border border-[#405675] bg-[#20334e] px-3 py-2 text-xs font-bold"><Bot size={17}/> IA (OpenAI) <span className={"inline-flex items-center gap-1.5 "+(ia===true?"text-emerald-300":ia===false?"text-amber-300":"text-slate-300")}><span className={"h-2 w-2 rounded-full "+(ia===true?"bg-emerald-400":ia===false?"bg-amber-400":"bg-slate-400")}/>{ia===true?"Configurada":ia===false?"Configurar IA":"Comprobando"}</span></span></div>
+ <div className="grid sm:grid-cols-2 gap-4">
+ <label className="block text-sm font-semibold text-slate-100">Sector<div className="relative mt-2"><Store className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"/><select disabled={!!busy} className={campo+" appearance-none pl-10 pr-9"} value={sector} onChange={e=>{setSector(e.target.value);setComunidad("");resetCiudad()}}>{categorias.map(c=><option key={c.slug} value={c.slug}>{c.nombre}</option>)}</select><ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300"/></div></label>
+ <label className="block text-sm font-semibold text-slate-100">Comunidad autónoma <span className="font-normal text-slate-400">(opcional)</span><div className="relative mt-2"><MapPin className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"/><select disabled={cargando||!!busy} className={campo+" appearance-none pl-10 pr-9"} value={comunidad} onChange={e=>{setComunidad(e.target.value);resetCiudad()}}><option value="">Todas las comunidades</option>{comunidades.map(c=><option key={c}>{c}</option>)}</select><ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300"/></div></label>
+ <label className="sm:col-span-2 block text-sm font-semibold text-slate-100">Ciudad<div className="relative mt-2"><MapPin className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"/><select disabled={cargando||!!busy||!ciudadesFiltradas.length} className={campo+" appearance-none pl-10 pr-9"} value={ciudad} onChange={e=>seleccionarCiudad(e.target.value)}><option value="">{cargando?"Cargando ciudades…":"Selecciona una ciudad"}</option>{ciudadesFiltradas.map(c=><option value={c} key={c}>{nombreCiudad(c)}</option>)}</select><ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300"/></div></label>
+ </div>
+ {errorLista&&<div className="flex flex-wrap items-center gap-3 text-amber-200 text-sm"><AlertCircle size={18}/> No se han podido cargar los negocios.<button onClick={()=>setRetry(v=>v+1)} className={boton}>Reintentar</button></div>}
+ {ciudad&&<div className="rounded-xl border border-[#355577] bg-[#102e49] p-3 flex flex-wrap items-center justify-between gap-2"><span className="text-sm text-sky-100"><strong>{delLugar.length}</strong> negocios disponibles · <strong>{selectedCount}</strong> seleccionados</span><button type="button" className="text-sm font-bold text-sky-200 underline underline-offset-4" onClick={()=>setAvanzado(v=>!v)}>Cambiar selección</button></div>}
+ <div className="rounded-xl border border-[#2d4463] bg-[#192b45] overflow-hidden"><button type="button" onClick={()=>setAvanzado(v=>!v)} aria-expanded={avanzado} className="w-full flex items-center justify-between gap-3 p-3.5 text-left text-sm font-bold text-white"><span className="flex items-center gap-2"><Settings2 size={19}/> Opciones avanzadas</span><ChevronDown size={18} className={avanzado?"rotate-180":""}/></button>{avanzado&&<div className="border-t border-[#344c6c] p-3 sm:p-4 space-y-3">{!ciudad?<p className="text-sm text-slate-300">Selecciona una ciudad para elegir los negocios de la guía.</p>:<><div className="flex flex-wrap gap-2"><button disabled={!!busy} className={boton} onClick={()=>setElegidos(delLugar.slice(0,5).map(n=>n.slug))}>Seleccionar 5</button><button disabled={!!busy} className={boton} onClick={()=>setElegidos([])}>Limpiar</button></div><div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"/><input className={campo+" pl-10"} value={busqueda} onChange={e=>setBusqueda(e.target.value)} placeholder="Buscar negocio…" aria-label="Buscar negocio"/></div><p className="text-xs text-slate-300">Máximo 8 negocios. La selección inicial incluye hasta 5 fichas del listado.</p><div className="max-h-72 overflow-y-auto rounded-lg border border-[#344c6c] divide-y divide-[#304560]">{visibles.map(n=><label key={n.slug} className="flex gap-3 items-center p-3 cursor-pointer hover:bg-[#253c58]"><input type="checkbox" className="w-5 h-5 shrink-0 accent-orange-400" disabled={!!busy||(!elegidos.includes(n.slug)&&selectedCount>=8)} checked={elegidos.includes(n.slug)} onChange={()=>setElegidos(v=>v.includes(n.slug)?v.filter(s=>s!==n.slug):[...v,n.slug].slice(0,8))}/><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-white break-words">{n.nombre}</span><span className="block text-xs text-slate-400 break-words">{n.direccion}</span></span>{(n.destacado||n.super_destacado)&&<span className="text-[10px] font-bold text-orange-200">Destacado</span>}</label>)}{!visibles.length&&<p className="p-3 text-sm text-slate-300">No hay negocios que coincidan.</p>}</div></>}</div>}</div>
+ <button type="button" disabled={!puedeGenerar} onClick={generar} className={principal+" w-full text-base"}>{busy==="generar"?<Loader2 className="animate-spin w-5 h-5"/>:<Sparkles className="w-5 h-5"/>}{busy==="generar"?"Generando borrador…":"Generar borrador"}</button>
+ <div className="flex gap-3 rounded-xl border border-[#285b86] bg-[#133b60] p-3.5 text-sky-100"><ShieldCheck className="w-6 h-6 shrink-0 text-sky-300"/><div><p className="font-bold text-sm">Tus guías se basan en fichas existentes.</p><p className="text-xs sm:text-sm mt-1 text-sky-200">El contenido no se publica hasta que confirmes la publicación.</p></div></div>
+ {aviso&&<div role={aviso.error?"alert":"status"} className={"flex items-start gap-2 rounded-xl p-3 text-sm border "+(aviso.error?"bg-red-950/60 border-red-800 text-red-100":"bg-emerald-950/60 border-emerald-800 text-emerald-100")}>{aviso.error?<AlertCircle className="shrink-0 w-5 h-5"/>:<CheckCircle2 className="shrink-0 w-5 h-5"/>}{aviso.texto}</div>}</section>
+ {guia&&<section ref={editor} className={panel+" p-4 sm:p-6 space-y-4 scroll-mt-24"}><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-black text-white flex items-center gap-2"><Pencil size={20} className="text-orange-400"/> Editor de la guía</h2><Estado estado={guia.estado}/></div><div className="flex gap-2"><button className={boton} onClick={()=>setPreview(false)}><Pencil size={16}/> Editar</button><button className={boton} onClick={()=>setPreview(true)}><Eye size={16}/> Vista previa</button></div>{preview?<article className="bg-white text-slate-900 rounded-xl p-5 sm:p-8 [color-scheme:light]"><p className="text-xs text-orange-700 font-bold uppercase">Vista previa editorial</p><h3 className="mt-2 text-2xl sm:text-3xl font-black">{guia.titulo}</h3><p className="mt-4 text-lg text-slate-600">{guia.entradilla}</p><div className="mt-5 space-y-3 leading-relaxed">{guia.cuerpo.split(/\n\s*\n/).map((p,i)=><p key={i} className="whitespace-pre-line">{p}</p>)}</div></article>:<><label className="block font-bold text-sm">Título<input className={campo+" mt-2"} maxLength={140} value={guia.titulo} onChange={e=>setGuia({...guia,titulo:e.target.value})}/><span className="text-xs text-slate-400">{guia.titulo.length}/140</span></label><label className="block font-bold text-sm">Entradilla<textarea rows={3} className={campo+" mt-2 resize-y"} maxLength={300} value={guia.entradilla} onChange={e=>setGuia({...guia,entradilla:e.target.value})}/></label><label className="block font-bold text-sm">Contenido<textarea rows={12} className={campo+" mt-2 resize-y leading-relaxed"} maxLength={8000} value={guia.cuerpo} onChange={e=>setGuia({...guia,cuerpo:e.target.value})}/></label></>}
+ <div className="flex flex-col sm:flex-row gap-2 flex-wrap">{guia.estado!=="publicado"&&<><button className={boton} disabled={!!busy} onClick={()=>guardar("borrador")}><Save size={16}/> Guardar borrador</button><button className={boton} disabled={!!busy} onClick={()=>guardar("aprobado")}><CheckCircle2 size={16}/> Aprobar</button></>}<button className={principal} disabled={!!busy||!guia.titulo.trim()||!guia.entradilla.trim()||!guia.cuerpo.trim()} onClick={()=>guardar("publicado")}><Send size={17}/>{busy==="guardar"?"Guardando…":guia.estado==="publicado"?"Actualizar publicación":"Publicar"}</button>{guia.estado==="publicado"&&<a href={"/guias/"+guia.slug} target="_blank" rel="noopener noreferrer" className={boton}><ExternalLink size={16}/> Ver guía</a>}</div>{aviso&&<p role="status" className={aviso.error?"text-red-200 text-sm":"text-emerald-200 text-sm"}>{aviso.texto}</p>}</section>}
+ <section className={panel+" p-4 sm:p-6"}><h2 className="text-lg font-black text-white mb-4">Cómo funciona</h2><div className="grid md:grid-cols-3 gap-4">{[{titulo:"Elige sector y ciudad",sub:"Selecciona los negocios de la guía."},{titulo:"Genera el borrador",sub:"Crea el texto a partir de sus fichas."},{titulo:"Revisa y publica",sub:"Edita y aprueba el contenido final."}].map((v,i)=><div key={i} className="flex items-start gap-3"><span className="grid place-items-center shrink-0 w-9 h-9 rounded-full border border-sky-500 bg-[#174f7e] text-white font-black">{i+1}</span><div className="min-w-0"><p className="font-bold text-sm text-white">{v.titulo}</p><p className="text-xs text-slate-300 mt-1">{v.sub}</p></div>{i<2&&<ChevronRight className="hidden md:block ml-auto shrink-0 text-slate-400 w-4 h-4 mt-2"/>}</div>)}</div></section>
+ <section className={panel+" overflow-hidden"}><div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5 border-b border-[#2d405b]"><h2 className="text-xl font-black flex items-center gap-2 text-white"><FileText className="w-5 h-5 text-sky-200"/> Borradores recientes</h2><div className="flex flex-wrap gap-2"><button className={boton} onClick={cargarArchivo} disabled={cargandoArchivo||!!busy} aria-label="Actualizar archivo"><RefreshCw size={16} className={cargandoArchivo?"animate-spin":""}/></button>{archivo.length>5&&<button className={boton} onClick={()=>setVerTodas(v=>!v)}>{verTodas?"Ver recientes":"Ver todos"}<ArrowRight size={15}/></button>}</div></div>
+ {cargandoArchivo?<p className="p-5 text-sm text-slate-300">Cargando guías…</p>:errorArchivo?<div className="p-5 text-sm text-amber-200">No se ha podido cargar el archivo. <button className="underline" onClick={cargarArchivo}>Reintentar</button></div>:!archivo.length?<div className="p-6 sm:p-9 text-center"><FileText className="w-10 h-10 text-sky-300 mx-auto"/><p className="mt-3 font-bold text-white">Crea tu primera guía</p><p className="mt-1 text-sm text-slate-300">Tus borradores y publicaciones aparecerán aquí.</p></div>:<div className="divide-y divide-[#2d405b]">{archivo.slice(0,verTodas?50:5).map(g=><article key={g.id} className="p-4 flex flex-wrap sm:flex-nowrap items-center gap-3"><div className="grid place-items-center w-12 h-12 rounded-xl bg-[#1e3958] text-sky-200 shrink-0"><MapPin size={22}/></div><div className="flex-1 min-w-[145px]"><p className="font-bold text-sm text-white break-words">{g.titulo}</p><p className="mt-1 text-xs text-slate-300">{nombreSector(g.sector||"")} · {nombreCiudad(g.ciudad||"")}</p></div><Estado estado={g.estado}/><div className="flex items-center gap-2"><button disabled={!!busy} className={boton+" !px-3"} onClick={()=>abrir(g.id)} aria-label={"Editar "+g.titulo}>{busy==="abrir:"+g.id?<Loader2 size={17} className="animate-spin"/>:<Pencil size={17}/>}</button>{g.estado==="publicado"&&<a className={boton+" !px-3"} href={"/guias/"+g.slug} target="_blank" rel="noopener noreferrer" aria-label="Ver publicación"><ExternalLink size={17}/></a>}</div></article>)}</div>}</section>
+ </div></AdminLayout>
 }

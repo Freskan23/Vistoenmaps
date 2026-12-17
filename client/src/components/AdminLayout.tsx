@@ -45,7 +45,7 @@ const menuItems = [
   {label: 'Publicidad', href: '/admin/patrocinios', icon: Store},
   {label: 'Destacados', href: '/admin/destacados', icon: BadgeCheck},
   {label: 'Estadísticas', href: '/admin/estadisticas', icon: BarChart3},
-  {label: 'Guías', href: '/admin/guias', icon: Newspaper},
+  {label: 'Guías locales', href: '/admin/guias', icon: Newspaper},
   {label: 'Solicitudes', href: '/admin/leads', icon: Inbox},
   {label: 'Automatizaciones', href: '/admin/automatizaciones', icon: Mail},
   {
@@ -143,6 +143,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             <button
               className="lg:hidden p-1.5 hover:bg-white/10 rounded-lg transition-colors"
               onClick={() => setSidebarOpen(false)}
+              aria-label="Cerrar menú de administración"
             >
               <X className="w-4 h-4 text-white/60" />
             </button>
@@ -221,17 +222,18 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-h-screen relative z-10">
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen relative z-10">
         {/* Top bar mobile */}
         <header className="lg:hidden bg-white/[0.04] backdrop-blur-xl border-b border-white/[0.08] px-4 py-3 flex items-center gap-3 sticky top-0 z-30">
           <button
             onClick={() => setSidebarOpen(true)}
+            aria-label="Abrir menú de administración"
             className="p-2 hover:bg-white/10 rounded-xl transition-colors"
           >
             <Menu className="w-5 h-5 text-white/70" />
           </button>
           <EyeLogo size={28} />
-          <span className="text-[10px] text-accent/60 font-semibold uppercase tracking-[0.15em]">Admin</span>
+          <span className="text-xs text-orange-300 font-bold uppercase tracking-[0.15em]">Admin</span>
         </header>
 
         {/* Page content */}
