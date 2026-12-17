@@ -17,9 +17,17 @@ import {
   type FilaHueco,
   type TipoDestacado,
 } from "./reglas";
-import { firmaStripeValida } from "./firma";
 
-const COMUNIDADES = [...new Set(Object.values(COMUNIDAD_POR_CIUDAD))];
+function comunidadesUnicas() {
+  const vistas: Record<string, true> = {};
+  const lista: string[] = [];
+  for (const nombre of Object.values(COMUNIDAD_POR_CIUDAD)) {
+    if (vistas[nombre]) continue;
+    vistas[nombre] = true;
+    lista.push(nombre);
+  }
+  return lista;
+}
 function plano(valor: string) {
   return valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
@@ -27,7 +35,7 @@ function comunidadDe(slug: string | null | undefined, cruda: string | null | und
   if (slug && COMUNIDAD_POR_CIUDAD[slug]) return COMUNIDAD_POR_CIUDAD[slug];
   if (!cruda) return null;
   const buscada = plano(cruda);
-  return COMUNIDADES.find((nombre) => plano(nombre) === buscada || plano(nombre).endsWith(buscada)) || null;
+  return comunidadesUnicas().find((nombre) => plano(nombre) === buscada || plano(nombre).endsWith(buscada)) || null;
 }
 
 const URL = process.env.VITE_SUPABASE_URL || "https://efywsccaxaxntmkeuqec.supabase.co";
@@ -335,9 +343,10 @@ async function enviarUna(db: SupabaseClient, contratacionId: string, tipo: strin
   return !error && respuesta.ok;
 }
 
-export function eventoFirmado(payload: string, header: string | undefined) {
+export async function eventoFirmado(payload: string, header: string | undefined) {
   const secreto = process.env.STRIPE_WEBHOOK_SECRET;
   if (!secreto) return { error: "sin_secreto" as const };
+  const { firmaStripeValida } = await import("./firma");
   if (!firmaStripeValida(payload, header, secreto, Math.floor(Date.now() / 1000))) return { error: "firma" as const };
   try {
     return { evento: JSON.parse(payload) };
