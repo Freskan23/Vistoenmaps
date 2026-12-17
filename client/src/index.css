@@ -154,6 +154,11 @@
   100% { background-position: -200% 0; }
 }
 
+.prose-correo a { color: #fdba74; text-decoration: underline; word-break: break-all; }
+.prose-correo p, .prose-correo div, .prose-correo li, .prose-correo blockquote { margin: 0.35rem 0; }
+.prose-correo table { width: 100%; border-collapse: collapse; }
+.prose-correo pre, .prose-correo code { white-space: pre-wrap; word-break: break-word; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

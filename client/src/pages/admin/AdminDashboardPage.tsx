@@ -5,6 +5,7 @@ import AdminLayout from '@/components/AdminLayout';
 import {
   Store,
   Users,
+  Mail,
   Clock,
   CheckCircle2,
   XCircle,
@@ -198,7 +199,8 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Quick Links */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <QuickLink href="/admin/correo" icon={Mail} label="Correo" description="Bandeja de hola@vistoenmaps.com" />
           <QuickLink href="/admin/negocios" icon={Store} label="Gestionar Negocios" description="Aprobar, rechazar o editar negocios" />
           <QuickLink href="/admin/usuarios" icon={Users} label="Gestionar Usuarios" description="Ver todos los usuarios registrados" />
           <QuickLink href="/admin/notificaciones" icon={TrendingUp} label="Notificaciones" description="Ver alertas y notificaciones" />
