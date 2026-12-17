@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo, type FormEvent } from "react";
 import { Search, MapPin, Tag, Building2, Store, LocateFixed, LoaderCircle, LayoutGrid, ChevronDown } from "lucide-react";
-import { Link } from "wouter";
-import { searchDirectory, type SearchResult } from "@/data";
+import { Link, useLocation, useSearch } from "wouter";
+import { rutaDeBusqueda, searchDirectory, type SearchResult } from "@/data";
 import { useSearchNegocios } from "@/hooks/useSupabaseNegocios";
 import { useUserLocation } from "@/context/UserLocationContext";
 
@@ -23,6 +23,11 @@ function distanceLabel(km?: number): string {
 }
 
 export default function SearchBar({ variant = "header" }: SearchBarProps) {
+  const search = useSearch();
+  const [, navigate] = useLocation();
+  const urlQuery = useMemo(() => new URLSearchParams(search.replace(/^\?/, "")).get("q") ?? "", [search]);
+  // Vacío en el primer render: la portada prerenderizada no lleva `?q=` y el
+  // valor tiene que coincidir al hidratar. La consulta de la URL entra después.
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -31,9 +36,38 @@ export default function SearchBar({ variant = "header" }: SearchBarProps) {
   const { point, nearestCity, status, requestLocation } = useUserLocation();
 
   useEffect(() => {
-    setResults(searchDirectory(query, 10, allNegocios, point));
-    setIsOpen(query.length >= 2);
+    setQuery(urlQuery);
+  }, [urlQuery]);
+
+  useEffect(() => {
+    // Un fallo al buscar no puede tumbar la página entera: el ErrorBoundary
+    // sustituye todo el sitio. Si los datos vienen incompletos, no hay resultados.
+    try {
+      setResults(searchDirectory(query, 10, allNegocios, point));
+    } catch (error) {
+      console.error("[Visto en Maps] Error de búsqueda", error);
+      setResults([]);
+    }
+    setIsOpen(query.trim().length >= 2);
   }, [query, allNegocios, point]);
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    const q = query.trim();
+    if (q.length < 2) {
+      containerRef.current?.querySelector("input")?.focus();
+      return;
+    }
+    const destino = rutaDeBusqueda(q);
+    if (destino) {
+      setIsOpen(false);
+      navigate(destino);
+      return;
+    }
+    const href = `/?q=${encodeURIComponent(q)}`;
+    if (`${window.location.pathname}${window.location.search}` !== href) navigate(href);
+    setIsOpen(true);
+  }
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -55,7 +89,7 @@ export default function SearchBar({ variant = "header" }: SearchBarProps) {
 
   return (
     <div ref={containerRef} className="relative w-full">
-      <form onSubmit={e=>{e.preventDefault(); if(query.trim().length>=2){setIsOpen(true);}else{containerRef.current?.querySelector("input")?.focus();}}}>
+      <form onSubmit={onSubmit}>
       <div className={isLanding ? "vem-landing-search" : "flex items-center gap-2"}>
         <div
           className={
