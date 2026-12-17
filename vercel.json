@@ -97,6 +97,7 @@
   ],
   "rewrites": [
     {"source": "/api/destacados/:accion", "destination": "/api/destacado?accion=:accion"},
+    {"source": "/guias/:slug", "destination": "/api/guia-html?slug=:slug"},
     {"source":"/publicidad","destination":"/index.html"},
     {"source":"/comunidades","destination":"/index.html"},
     {"source":"/comunidades/(.*)","destination":"/index.html"},

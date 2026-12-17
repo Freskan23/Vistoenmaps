@@ -50,6 +50,17 @@ const negociosTodos = incorporarFichasEditoriales(JSON.parse(
 const negocios = (negociosTodos as any[]).filter((n) => !negocioFueraDeEspana(n).fuera);
 
 const BASE_URL = "https://vistoenmaps.com";
+const guiasPublicadas: { slug: string; titulo: string; sector: string; ciudad: string }[] = await (async () => {
+  try {
+    const url = process.env.VITE_SUPABASE_URL || "https://efywsccaxaxntmkeuqec.supabase.co";
+    const key = process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_ycwDkJ9E1USanHYKn-CouA_z9uPusCd";
+    const res = await fetch(`${url}/rest/v1/vem_guias?estado=eq.publicado&select=slug,titulo,sector,ciudad`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    const json = await res.json();
+    return Array.isArray(json) ? json : [];
+  } catch {
+    return [];
+  }
+})();
 
 // Read the built index.html template
 const templatePath = path.join(distDir, "index.html");
@@ -328,6 +339,7 @@ const ENLACES_FIJOS = `<nav aria-label="Pie"><ul class="lista-enlaces">
 <li><a href="/">Inicio</a></li>
 <li><a href="/directorios">Directorios</a></li>
 <li><a href="/blog">Blog</a></li>
+<li><a href="/guias">Guías locales</a></li>
 <li><a href="/blog/consultores-seo-local-espana">Consultores SEO local</a></li>
 <li><a href="/herramientas">Herramientas</a></li>
 <li><a href="/precios">Antes de contratar</a></li>
@@ -932,7 +944,8 @@ count++;
 // Rutas de publicidad y territorios con HTML real para acceso directo.
 generatePage({route:"/publicidad",title:"Publicidad exclusiva por sector",description:"Contrata publicidad por comunidad autónoma desde 100 euros al año o patrocinio nacional por 1.100 euros al año.",canonical:BASE_URL+"/publicidad",schemaJson:[],ssrHtml:'<main><h1>Publicidad exclusiva por sector</h1>'+cajaDestacado()+'<p>Consulta las plazas de lanzamiento y solicita tu reserva.</p></main>'});count++;
 generatePage({route:"/comparar",title:"Comparar negocios",description:"Comparación de fichas reales. No se inventan valoraciones.",canonical:BASE_URL+"/comparar",robots:"noindex,follow",schemaJson:[],ssrHtml:'<main><h1>Comparar negocios</h1><p>Elige de 2 a 4 fichas en un listado de ciudad.</p></main>'});count++;
-for(const ruta of ["/admin/estadisticas","/admin/destacados","/admin/automatizaciones","/admin/patrocinios","/admin/opiniones","/admin","/admin/negocios","/admin/usuarios","/admin/notificaciones","/admin/configuracion","/panel/estadisticas","/login","/register","/dashboard","/dashboard/mi-negocio"]){
+generatePage({route:"/guias",title:"Guías locales",description:"Guías locales publicadas a partir de fichas reales.",canonical:BASE_URL+"/guias",schemaJson:[],ssrHtml:'<main><h1>Guías locales</h1><p>Las guías aprobadas se publican en esta sección.</p></main>'});count++;
+for(const ruta of ["/admin/guias","/admin/estadisticas","/admin/destacados","/admin/automatizaciones","/admin/patrocinios","/admin/opiniones","/admin","/admin/negocios","/admin/usuarios","/admin/notificaciones","/admin/configuracion","/panel/estadisticas","/login","/register","/dashboard","/dashboard/mi-negocio"]){
  generatePage({route:ruta,title:"Acceso privado | Visto en Maps",description:"Acceso a tu cuenta.",canonical:BASE_URL+ruta,robots:"noindex,nofollow",schemaJson:[],ssrHtml:'<main><h1>Acceso a tu cuenta</h1></main>'});count++;
 }
 // Territorios (17/12/2026): no se indexan.
@@ -1156,6 +1169,11 @@ for (const cat of categorias) {
           return `<h2>Otras categorías en ${esc(ciu.nombre)}</h2><ul>${otras
             .map((otra) => `<li><a href="/${otra.slug}/${ciu.slug}">${esc(otra.nombre)} en ${esc(ciu.nombre)}</a></li>`)
             .join("")}</ul>`;
+        })()}
+        ${(() => {
+          const guias = guiasPublicadas.filter((g) => g.sector === cat.slug && g.ciudad === ciu.slug);
+          if (!guias.length) return "";
+          return `<h2>Guías</h2><ul>${guias.map((g) => `<li><a href="/guias/${g.slug}">${esc(g.titulo)}</a></li>`).join("")}</ul>`;
         })()}
         <h2>Todos los ${esc(cat.nombre.toLowerCase())} en ${esc(ciu.nombre)}</h2>
         ${cityNegocios.slice(0, 30).map(renderNegocioCard).join("")}

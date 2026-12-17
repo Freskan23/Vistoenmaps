@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import {
   LayoutDashboard,
   BarChart3,
+  Newspaper,
   Mail,
   Star,
   BadgeCheck,
@@ -43,6 +44,7 @@ const menuItems = [
   {label: 'Publicidad', href: '/admin/patrocinios', icon: Store},
   {label: 'Destacados', href: '/admin/destacados', icon: BadgeCheck},
   {label: 'Estadísticas', href: '/admin/estadisticas', icon: BarChart3},
+  {label: 'Guías', href: '/admin/guias', icon: Newspaper},
   {label: 'Automatizaciones', href: '/admin/automatizaciones', icon: Mail},
   {
     label: 'Usuarios',
