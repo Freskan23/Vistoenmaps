@@ -22,6 +22,7 @@ import Footer from "@/components/Footer";
 import ParaAgencias from "@/components/ParaAgencias";
 import EventosCiudad from "@/components/EventosCiudad";
 import AdSlot from "@/components/ads/AdSlot";
+import AnuncioCiudad from "@/components/ads/AnuncioCiudad";
 import NotFound from "./NotFound";
 import { motion } from "framer-motion";
 import SEOHead from "@/components/SEOHead";
@@ -150,6 +151,8 @@ export default function CiudadPage() {
           />
         </svg>
       </section>
+
+      <AnuncioCiudad categoria={cat.slug} ciudad={ciu.slug} />
 
       {destacadosCiudad.length > 0 && (
         <section className="container pt-8">

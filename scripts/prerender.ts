@@ -5,6 +5,7 @@ import { comunidadDeCiudad } from "../client/src/lib/comunidades.ts";
 import { TEXTO_IVA, TITULAR, etiquetaPrecio, PRECIO_REGIONAL_CENTIMOS, PRECIO_NACIONAL_CENTIMOS } from "../client/src/lib/destacadosContrato.ts";
 import { negocioFueraDeEspana } from "../shared/fuera-espana.mjs";
 import { MIN_FICHAS_INDEXABLES } from "../shared/indexacion.mjs";
+import { htmlAnuncioCiudad } from "../client/src/data/anunciosCiudad.ts";
 /**
  * Pre-rendering script for SEO.
  * Generates static HTML files with REAL visible content inside <div id="root">
@@ -1159,7 +1160,7 @@ for (const cat of categorias) {
         <header><h1>${esc(cat.nombre)} en ${esc(ciu.nombre)}</h1>
         <p>${cityNegocios.length} profesionales verificados</p></header>
         <main>
-        
+        ${htmlAnuncioCiudad(cat.slug, ciu.slug)}
         <h2>Barrios</h2>
         <ul>${barriosWithNegocios.map((b: any) => {
           const bCount = (_gruposBarrio.get(cat.slug + "|" + ciu.slug + "|" + b.slug) || []).length;
