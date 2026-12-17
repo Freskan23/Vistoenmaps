@@ -1,0 +1,16 @@
+/* Decorative AI comet. Local SVG assets; no network calls or JS animation. */
+.vem-ai-comet{position:relative;flex:1 1 124px;max-width:148px;min-width:0;height:44px;isolation:isolate;overflow:hidden;pointer-events:none}
+.vem-ai-comet-flight{position:absolute;inset:2px 2px 0;animation:vem-comet-glide 5.4s ease-in-out infinite}
+.vem-ai-comet-tail{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vem-ai-comet-mark{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 2px 8px #183e6020,0 0 0 1px #e4edf5}
+.vem-ai-comet-mark img{display:block;object-fit:contain}
+.vem-ai-comet-claude{left:18%;top:70%;width:23px;height:23px}
+.vem-ai-comet-gemini{left:43%;top:48%;width:27px;height:27px}
+.vem-ai-comet-chatgpt{left:71%;top:32%;width:30px;height:30px;box-shadow:0 0 12px #10a37f33,0 0 0 1px #dcece7}
+.vem-ai-comet-spark{position:absolute;left:93%;top:24%;width:10px;height:10px;background:#ff980e;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:vem-comet-twinkle 2.7s ease-in-out infinite}
+@keyframes vem-comet-glide{0%,100%{transform:translate(-2px,2px) rotate(-2deg)}50%{transform:translate(2px,-2px) rotate(2deg)}}
+@keyframes vem-comet-twinkle{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+@media(min-width:640px) and (max-width:767px){.vem-ai-comet{max-width:124px}}
+@media(min-width:1280px){.vem-ai-comet{display:none}}
+@media(max-width:360px){.vem-ai-comet-claude{width:18px;height:18px;left:15%}.vem-ai-comet-gemini{width:20px;height:20px;left:44%}.vem-ai-comet-chatgpt{width:23px;height:23px;left:79%}.vem-ai-comet-mark img{width:15px;height:15px}.vem-ai-comet-spark{display:none}}
+@media(prefers-reduced-motion:reduce){.vem-ai-comet-flight,.vem-ai-comet-spark{animation:none}}

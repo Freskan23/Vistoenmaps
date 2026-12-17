@@ -8,6 +8,7 @@ import CategoryIcon from "@/components/CategoryIcon";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import EyeLogo from "@/components/EyeLogo";
+import "./header-comet.css";
 
 interface HeaderProps {variant?:"transparent"|"solid"|"home"}
 const explorar=[
@@ -47,6 +48,15 @@ export default function Header({variant="solid"}:HeaderProps){
  return <><header className={cn("sticky top-0 z-50",isHome?"bg-white border-b border-slate-100":isTransparent?"bg-transparent border-b border-transparent":"bg-background/95 backdrop-blur-md border-b border-border/50 shadow-sm")}>
  <div className="container"><div className="flex min-h-[64px] items-center justify-between gap-2 py-2 sm:gap-4">
  <Link href="/" className="flex items-center gap-2 min-w-0 shrink-0" aria-label="Visto en Maps, inicio"><EyeLogo size={40}/><span className={cn("font-black tracking-tight whitespace-nowrap text-[20px] sm:text-[25px]",isTransparent?"text-white":"text-[#0c2b43]")} style={{fontFamily:"Outfit, Inter, sans-serif"}}>Visto en <span className="text-[#ff8705]">Maps</span></span></Link>
+ <div className="vem-ai-comet" role="img" aria-label="ChatGPT, Gemini y Claude" title="ChatGPT · Gemini · Claude">
+   <div className="vem-ai-comet-flight" aria-hidden="true">
+     <svg className="vem-ai-comet-tail" viewBox="0 0 140 42" preserveAspectRatio="none" fill="none"><path d="M3 32C42 37 89 9 127 12" stroke="#ffd19a" strokeWidth="9" strokeLinecap="round" opacity=".32"/><path d="M4 33C49 35 89 9 129 12" stroke="#ff9a28" strokeWidth="2" strokeLinecap="round" opacity=".7"/><path d="M19 38C60 35 97 20 124 17" stroke="#58b9f1" strokeWidth="1.5" strokeLinecap="round" opacity=".48"/></svg>
+     <span className="vem-ai-comet-mark vem-ai-comet-claude"><img src="/marcas/claude.svg" width="17" height="17" alt="" /></span>
+     <span className="vem-ai-comet-mark vem-ai-comet-gemini"><img src="/marcas/gemini.svg" width="19" height="19" alt="" /></span>
+     <span className="vem-ai-comet-mark vem-ai-comet-chatgpt"><img src="/marcas/chatgpt.svg" width="20" height="20" alt="" /></span>
+     <span className="vem-ai-comet-spark" />
+   </div>
+ </div>
  <nav aria-label="Navegación principal" className="hidden xl:flex items-center gap-1">
  <button className={navLink+" inline-flex items-center gap-1"} type="button" onClick={()=>setMenuOpen(true)} aria-expanded={menuOpen}>Sectores <ChevronDown className="w-4 h-4"/></button>
  <Link href="/comunidades" className={navLink}>Comunidades</Link><Link href="/provincias" className={navLink}>Provincias</Link><Link href="/eventos" className={navLink}>Eventos</Link><Link href="/blog" className={navLink}>Blog</Link>
