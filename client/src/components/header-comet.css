@@ -1,16 +1,18 @@
-/* Decorative AI comet. Local SVG assets; no network calls or JS animation. */
-.vem-ai-comet{position:relative;flex:1 1 124px;max-width:148px;min-width:0;height:44px;isolation:isolate;overflow:hidden;pointer-events:none}
-.vem-ai-comet-flight{position:absolute;inset:2px 2px 0;animation:vem-comet-glide 5.4s ease-in-out infinite}
-.vem-ai-comet-tail{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.vem-ai-comet-mark{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 2px 8px #183e6020,0 0 0 1px #e4edf5}
-.vem-ai-comet-mark img{display:block;object-fit:contain}
-.vem-ai-comet-claude{left:18%;top:70%;width:23px;height:23px}
-.vem-ai-comet-gemini{left:43%;top:48%;width:27px;height:27px}
-.vem-ai-comet-chatgpt{left:71%;top:32%;width:30px;height:30px;box-shadow:0 0 12px #10a37f33,0 0 0 1px #dcece7}
-.vem-ai-comet-spark{position:absolute;left:93%;top:24%;width:10px;height:10px;background:#ff980e;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:vem-comet-twinkle 2.7s ease-in-out infinite}
-@keyframes vem-comet-glide{0%,100%{transform:translate(-2px,2px) rotate(-2deg)}50%{transform:translate(2px,-2px) rotate(2deg)}}
-@keyframes vem-comet-twinkle{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
-@media(min-width:640px) and (max-width:767px){.vem-ai-comet{max-width:124px}}
-@media(min-width:1280px){.vem-ai-comet{display:none}}
-@media(max-width:360px){.vem-ai-comet-claude{width:18px;height:18px;left:15%}.vem-ai-comet-gemini{width:20px;height:20px;left:44%}.vem-ai-comet-chatgpt{width:23px;height:23px;left:79%}.vem-ai-comet-mark img{width:15px;height:15px}.vem-ai-comet-spark{display:none}}
-@media(prefers-reduced-motion:reduce){.vem-ai-comet-flight,.vem-ai-comet-spark{animation:none}}
+/* AI platform discovery: compact decorative comet, separate from the primary brand. */
+.vem-ai-comet{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;max-width:176px;height:48px;isolation:isolate;text-decoration:none;outline-offset:3px;border-radius:20px;overflow:hidden;}
+.vem-comet-trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;}
+.vem-comet-icons{display:flex;align-items:center;justify-content:space-between;gap:3px;width:100%;max-width:154px;padding:1px 3px;}
+.vem-comet-icon{display:flex;align-items:center;justify-content:center;flex:0 1 28px;aspect-ratio:1;min-width:0;border-radius:50%;background:#fff;border:1px solid #e8edf2;box-shadow:0 2px 6px #163c5820;}
+.vem-comet-icon img{width:69%;height:69%;object-fit:contain;display:block;}
+.vem-comet-claude{transform:translateY(7px) scale(.83);opacity:.88;}
+.vem-comet-grok{transform:translateY(5px) scale(.9);}
+.vem-comet-gemini{transform:translateY(-1px) scale(.97);}
+.vem-comet-chatgpt{transform:translateY(-7px);box-shadow:0 2px 9px #ff8a0040,0 0 0 2px #ffad4330;}
+.vem-ai-comet:hover .vem-comet-chatgpt{box-shadow:0 0 12px #ff8a0070,0 0 0 2px #ffad4360;}
+.vem-ai-comet:focus-visible{outline:2px solid #e87500;}
+.vem-ai-comet-dark .vem-comet-icon{border-color:#ffffff80;}
+@media(min-width:1280px) and (max-width:1535px){.vem-ai-comet{display:none;}}
+@media(min-width:1536px){.vem-ai-comet{max-width:140px;}}
+@media(max-width:420px){.vem-comet-icons{gap:2px;padding:0 1px;}.vem-comet-icon{flex-basis:25px;}.vem-ai-comet{height:44px;}}
+@media(max-width:360px){.vem-header-brand{gap:4px!important;}.vem-header-brand>span{font-size:17px!important;}.vem-comet-claude{display:none;}.vem-comet-icon{flex-basis:22px;}.vem-ai-comet{height:40px;}}
+@media(prefers-reduced-motion:no-preference){.vem-comet-trail{animation:vemCometReveal .85s ease-out both;}.vem-comet-icons{animation:vemCometAppear .65s ease-out both;}@keyframes vemCometReveal{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}@keyframes vemCometAppear{from{opacity:0;transform:translateX(-7px)}to{opacity:1;transform:translateX(0)}}}

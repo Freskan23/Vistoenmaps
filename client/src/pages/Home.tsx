@@ -58,6 +58,7 @@ export default function Home() {
             {[
               {name:"Gemini",icon:"gemini",url:"https://gemini.google.com/"},
               {name:"Claude",icon:"claude",url:"https://claude.ai/"},
+              {name:"Grok",icon:"grok",url:"https://grok.com/"},
               {name:"ChatGPT",icon:"chatgpt",url:"https://chatgpt.com/?q="+encodeURIComponent("Busca información sobre VistoEnMaps.com, directorio español de negocios locales.")},
               {name:"Google",icon:"google",url:"https://www.google.com/search?q="+encodeURIComponent("VistoEnMaps directorio negocios locales")},
             ].map(brand=><a key={brand.name} href={brand.url} target="_blank" rel="noopener noreferrer" aria-label={"Consultar Visto en Maps en "+brand.name}><img src={"/marcas/"+brand.icon+".svg"} width={30} height={30} alt="" loading="lazy"/><span>{brand.name}</span></a>)}

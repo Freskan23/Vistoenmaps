@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import EyeLogo from "@/components/EyeLogo";
 import "./header-comet.css";
+import "./header-comet.css";
 
 interface HeaderProps {variant?:"transparent"|"solid"|"home"}
 const explorar=[
@@ -47,7 +48,7 @@ export default function Header({variant="solid"}:HeaderProps){
  const renderCat=(c:(typeof categorias)[number])=><Link key={c.slug} href={"/"+c.slug} onClick={close} className={drawerLink}><CategoryIcon iconName={c.icono} className="w-4 h-4 shrink-0 text-[#1B4965]"/><span className="flex-1">{c.nombre}</span><ArrowRight className="w-3.5 h-3.5 text-slate-400"/></Link>;
  return <><header className={cn("sticky top-0 z-50",isHome?"bg-white border-b border-slate-100":isTransparent?"bg-transparent border-b border-transparent":"bg-background/95 backdrop-blur-md border-b border-border/50 shadow-sm")}>
  <div className="container"><div className="flex min-h-[64px] items-center justify-between gap-2 py-2 sm:gap-4">
- <Link href="/" className="flex items-center gap-2 min-w-0 shrink-0" aria-label="Visto en Maps, inicio"><EyeLogo size={40}/><span className={cn("font-black tracking-tight whitespace-nowrap text-[20px] sm:text-[25px]",isTransparent?"text-white":"text-[#0c2b43]")} style={{fontFamily:"Outfit, Inter, sans-serif"}}>Visto en <span className="text-[#ff8705]">Maps</span></span></Link>
+ <Link href="/" className="vem-header-brand flex items-center gap-2 min-w-0 shrink-0" aria-label="Visto en Maps, inicio"><EyeLogo size={40}/><span className={cn("font-black tracking-tight whitespace-nowrap text-[20px] sm:text-[25px]",isTransparent?"text-white":"text-[#0c2b43]")} style={{fontFamily:"Outfit, Inter, sans-serif"}}>Visto en <span className="text-[#ff8705]">Maps</span></span></Link>
  <div className="vem-ai-comet" role="img" aria-label="ChatGPT, Gemini y Claude" title="ChatGPT · Gemini · Claude">
    <div className="vem-ai-comet-flight" aria-hidden="true">
      <svg className="vem-ai-comet-tail" viewBox="0 0 140 42" preserveAspectRatio="none" fill="none"><path d="M3 32C42 37 89 9 127 12" stroke="#ffd19a" strokeWidth="9" strokeLinecap="round" opacity=".32"/><path d="M4 33C49 35 89 9 129 12" stroke="#ff9a28" strokeWidth="2" strokeLinecap="round" opacity=".7"/><path d="M19 38C60 35 97 20 124 17" stroke="#58b9f1" strokeWidth="1.5" strokeLinecap="round" opacity=".48"/></svg>
@@ -57,6 +58,10 @@ export default function Header({variant="solid"}:HeaderProps){
      <span className="vem-ai-comet-spark" />
    </div>
  </div>
+ <a href="/#vem-ai-title" className={cn("vem-ai-comet",isTransparent&&"vem-ai-comet-dark")} aria-label="Consulta Visto en Maps en ChatGPT, Gemini, Grok y Claude" title="Consulta Visto en Maps en buscadores e IA">
+   <svg className="vem-comet-trail" viewBox="0 0 170 48" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="vemCometTrail" x1="0%" y1="100%" x2="100%" y2="0%"><stop stopColor="#ff8a00" stopOpacity="0"/><stop offset=".42" stopColor="#ff9a20" stopOpacity=".85"/><stop offset=".74" stopColor="#ffbb58"/><stop offset="1" stopColor="#2399d9"/></linearGradient></defs><path d="M1 37 Q52 47 102 23 T169 10" stroke="url(#vemCometTrail)" strokeWidth="8" fill="none" opacity=".17" strokeLinecap="round"/><path d="M1 37 Q52 47 102 23 T169 10" stroke="url(#vemCometTrail)" strokeWidth="2.5" fill="none" strokeLinecap="round"/><path d="M9 42 Q51 47 89 32" stroke="#ff9a20" strokeWidth="1.2" fill="none" opacity=".55" strokeLinecap="round"/></svg>
+   <span className="vem-comet-icons" aria-hidden="true">{[{name:"claude",alt:"Claude"},{name:"grok",alt:"Grok"},{name:"gemini",alt:"Gemini"},{name:"chatgpt",alt:"ChatGPT"}].map(brand=><span className={"vem-comet-icon vem-comet-"+brand.name} key={brand.name}><img src={"/marcas/"+brand.name+".svg"} width={20} height={20} alt=""/></span>)}</span>
+ </a>
  <nav aria-label="Navegación principal" className="hidden xl:flex items-center gap-1">
  <button className={navLink+" inline-flex items-center gap-1"} type="button" onClick={()=>setMenuOpen(true)} aria-expanded={menuOpen}>Sectores <ChevronDown className="w-4 h-4"/></button>
  <Link href="/comunidades" className={navLink}>Comunidades</Link><Link href="/provincias" className={navLink}>Provincias</Link><Link href="/eventos" className={navLink}>Eventos</Link><Link href="/blog" className={navLink}>Blog</Link>
