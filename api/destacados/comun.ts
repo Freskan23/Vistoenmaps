@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { comunidadDeCiudad } from "../../client/src/lib/comunidades";
+import { COMUNIDAD_POR_CIUDAD } from "./comunidad-ciudad";
 import {
   CUPO_NACIONAL,
   CUPO_REGIONAL,
@@ -16,8 +16,19 @@ import {
   type EstadoContrato,
   type FilaHueco,
   type TipoDestacado,
-} from "../../client/src/lib/destacadosContrato";
+} from "./reglas";
 import { firmaStripeValida } from "./firma";
+
+const COMUNIDADES = [...new Set(Object.values(COMUNIDAD_POR_CIUDAD))];
+function plano(valor: string) {
+  return valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+function comunidadDe(slug: string | null | undefined, cruda: string | null | undefined) {
+  if (slug && COMUNIDAD_POR_CIUDAD[slug]) return COMUNIDAD_POR_CIUDAD[slug];
+  if (!cruda) return null;
+  const buscada = plano(cruda);
+  return COMUNIDADES.find((nombre) => plano(nombre) === buscada || plano(nombre).endsWith(buscada)) || null;
+}
 
 const URL = process.env.VITE_SUPABASE_URL || "https://efywsccaxaxntmkeuqec.supabase.co";
 const ANON = process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_ycwDkJ9E1USanHYKn-CouA_z9uPusCd";
@@ -160,7 +171,7 @@ export function origenDe(host: string | undefined) {
 export async function reservarYCobrar(db: SupabaseClient, input: { negocioId: string; tipo: TipoDestacado; userId: string; emailUsuario: string; admin: boolean; host?: string }) {
   if (!/^[0-9a-f-]{36}$/i.test(input.negocioId)) return { status: 400, body: { error: "Negocio no válido" } };
   await limpiar(db);
-  const { data: negocio } = await db.from("negocios").select("id,nombre,slug,categoria_slug,ciudad_slug,barrio_slug,email,estado,tipo,user_id").eq("id", input.negocioId).maybeSingle();
+  const { data: negocio } = await db.from("negocios").select("id,nombre,slug,categoria_slug,ciudad_slug,barrio_slug,email,estado,tipo,user_id,comunidad").eq("id", input.negocioId).maybeSingle();
   if (!negocio || negocio.estado !== "aprobado" || (negocio.tipo && negocio.tipo !== "alta")) {
     return { status: 400, body: { error: "El negocio tiene que estar aprobado." } };
   }
@@ -170,7 +181,7 @@ export async function reservarYCobrar(db: SupabaseClient, input: { negocioId: st
   if (!email) return { status: 400, body: { error: "La ficha no tiene correo para la factura." } };
   const cfg = await config(db);
   const importe = input.tipo === "nacional" ? cfg.precioNacional : cfg.precioRegional;
-  const comunidad = input.tipo === "regional" ? comunidadDeCiudad(negocio.ciudad_slug) || null : null;
+  const comunidad = input.tipo === "regional" ? comunidadDe(negocio.ciudad_slug, negocio.comunidad) : null;
   if (input.tipo === "regional" && !comunidad) return { status: 400, body: { error: "No podemos saber la comunidad de este negocio." } };
 
   const { data: existentes } = await db.from("destacados_contrataciones").select("id,tipo,categoria,comunidad,estado,reservado_hasta").neq("estado", "cancelado");
