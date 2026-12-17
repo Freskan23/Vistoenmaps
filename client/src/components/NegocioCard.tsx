@@ -4,6 +4,8 @@ import type { Negocio } from "@/data/types";
 import { textoHorario } from "@/lib/destacados";
 import { valoracionVisible } from "@/lib/seo";
 import MedirImpresion from "@/components/MedirImpresion";
+import { alternarComparar, leerComparar } from "@/lib/comparar";
+import { useEffect, useState } from "react";
 
 interface NegocioCardProps {
   negocio: Negocio;
@@ -11,6 +13,13 @@ interface NegocioCardProps {
 
 export default function NegocioCard({ negocio }: NegocioCardProps) {
   const negocioUrl = `/${negocio.categoria_slug}/${negocio.ciudad_slug}/${negocio.barrio_slug}/${negocio.slug}`;
+  const [enComparar, setEnComparar] = useState(false);
+  useEffect(() => {
+    const sync = () => setEnComparar(leerComparar().includes(negocio.slug));
+    sync();
+    window.addEventListener("vem-comparar", sync);
+    return () => window.removeEventListener("vem-comparar", sync);
+  }, [negocio.slug]);
   const superDestacado = negocio.super_destacado === true;
   const destacado = negocio.destacado === true || superDestacado;
 
@@ -57,6 +66,7 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
 
       {/* Header */}
       <div className="flex items-start justify-between gap-3 mb-3 mt-1">
+        <button type="button" className={`text-xs font-semibold ${enComparar ? "text-amber-700" : "text-[#1B4965]"}`} onClick={() => alternarComparar(negocio.slug)}>{enComparar ? "En la comparación" : "Comparar"}</button>
         <Link href={negocioUrl}>
           <h3 className="font-bold text-foreground text-lg leading-tight group-hover:text-primary transition-colors cursor-pointer hover:underline">
             {negocio.nombre}

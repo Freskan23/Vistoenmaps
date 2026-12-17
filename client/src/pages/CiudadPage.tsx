@@ -13,6 +13,7 @@ import {
 import { useNegociosCategoria, useAllBarrios, useAllCiudades } from "@/hooks/useSupabaseNegocios";
 import { esDestacado, listadoEnCiudad } from "@/lib/destacados";
 import NegocioCard from "@/components/NegocioCard";
+import CompararBarra from "@/components/CompararBarra";
 import CategoryIcon from "@/components/CategoryIcon";
 import Breadcrumb from "@/components/Breadcrumb";
 import Header from "@/components/Header";
@@ -246,6 +247,7 @@ export default function CiudadPage() {
         categoriaSlug={cat.slug}
       />
 
+      <CompararBarra />
       <Footer />
     </div>
   );

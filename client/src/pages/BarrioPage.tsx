@@ -17,6 +17,7 @@ import { useNegociosCategoria, useAllBarrios, useAllCiudades, filterByBarrio } f
 import { textoHorario } from "@/lib/destacados";
 import Breadcrumb from "@/components/Breadcrumb";
 import NegocioCard from "@/components/NegocioCard";
+import CompararBarra from "@/components/CompararBarra";
 import AdSlot from "@/components/ads/AdSlot";
 
 import Header from "@/components/Header";
@@ -468,6 +469,7 @@ export default function BarrioPage() {
         )}
       </section>
 
+      <CompararBarra />
       <Footer />
     </div>
   );
