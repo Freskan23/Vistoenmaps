@@ -1,4 +1,61 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { createClient } from "@supabase/supabase-js";
+import { esBot, eventoValido, sesionValida } from "../shared/metricas.mjs";
+
+const cupo = new Map<string, { n: number; hasta: number }>();
+
+function leerCuerpo(req: VercelRequest): { sesion?: string; eventos?: unknown[] } {
+  const body = req.body;
+  if (body && typeof body === "object") return body as { sesion?: string; eventos?: unknown[] };
+  if (typeof body === "string") {
+    try { return JSON.parse(body); } catch { return {}; }
+  }
+  return {};
+}
+
+async function registrarEventos(req: VercelRequest, res: VercelResponse) {
+  if (esBot(req.headers["user-agent"])) {
+    res.status(204).end();
+    return;
+  }
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "local";
+  const ahora = Date.now();
+  const marca = cupo.get(ip);
+  if (!marca || marca.hasta < ahora) cupo.set(ip, { n: 1, hasta: ahora + 60_000 });
+  else if (marca.n > 80) {
+    res.status(429).end();
+    return;
+  } else marca.n += 1;
+
+  const cuerpo = leerCuerpo(req);
+  if (!sesionValida(cuerpo.sesion)) {
+    res.status(400).json({ error: "sesion" });
+    return;
+  }
+  const eventos = (Array.isArray(cuerpo.eventos) ? cuerpo.eventos : []).slice(0, 20).map(eventoValido).filter(Boolean);
+  if (!eventos.length) {
+    res.status(400).json({ error: "eventos" });
+    return;
+  }
+  const url = process.env.VITE_SUPABASE_URL;
+  const clave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !clave) {
+    res.status(503).json({ error: "falta SUPABASE_SERVICE_ROLE_KEY" });
+    return;
+  }
+  const db = createClient(url, clave, { auth: { persistSession: false, autoRefreshToken: false } });
+  let aceptados = 0;
+  for (const evento of eventos) {
+    const { data, error } = await db.rpc("vem_evento_sumar", {
+      p_sesion: cuerpo.sesion,
+      p_ruta: evento!.ruta,
+      p_tipo: evento!.tipo,
+      p_slot: evento!.slot,
+    });
+    if (!error && data === true) aceptados += 1;
+  }
+  res.status(204).setHeader("x-vem-aceptados", String(aceptados)).end();
+}
 
 /* ── Eventos demo para fallback cuando la API falla o la key aún no se ha propagado ── */
 function getFallbackEvents(city?: string, size = 12) {
@@ -29,6 +86,7 @@ function fmt(base: Date, addDays: number) {
 
 /* ── Handler ── */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method === "POST") return registrarEventos(req, res);
   const TM_KEY = process.env.TICKETMASTER_API_KEY;
   const { city, classificationName, size = "12", page = "0" } = req.query;
   const sizeNum = Math.min(Number(size) || 12, 50);

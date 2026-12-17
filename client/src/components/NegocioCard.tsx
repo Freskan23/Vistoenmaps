@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import type { Negocio } from "@/data/types";
 import { textoHorario } from "@/lib/destacados";
 import { valoracionVisible } from "@/lib/seo";
+import MedirImpresion from "@/components/MedirImpresion";
 
 interface NegocioCardProps {
   negocio: Negocio;
@@ -35,6 +36,9 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
       />
 
       {/* Distintivo */}
+      {destacado && (
+        <MedirImpresion tipo="impresion_destacado" ruta={negocioUrl} slot={superDestacado ? "super" : "destacado"} />
+      )}
       {superDestacado ? (
         <div className="flex items-center gap-1.5 mb-2 mt-1">
           <span className="inline-flex items-center gap-1 bg-[#1B4965] text-white text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full">

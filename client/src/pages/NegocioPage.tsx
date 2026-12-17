@@ -1,5 +1,6 @@
 import { valoracionVisible, tituloPagina, metaDescripcion } from "@/lib/seo";
-import { useState, useCallback, useRef, useMemo } from "react";
+import { useState, useCallback, useRef, useMemo, useEffect } from "react";
+import { registrar } from "@/lib/metricas";
 import { useParams, Link } from "wouter";
 import {
   Star,
@@ -144,6 +145,11 @@ export default function NegocioPage() {
     barrio,
     negocioSlug
   );
+
+  const rutaFicha = neg ? `/${neg.categoria_slug}/${neg.ciudad_slug}/${neg.barrio_slug}/${neg.slug}` : "";
+  useEffect(() => {
+    if (rutaFicha) registrar("visita_ficha", rutaFicha);
+  }, [rutaFicha]);
 
   const ciu = allCiudades.find((c) => c.slug === ciudad);
   const bar = allBarrios.find(
@@ -931,9 +937,9 @@ export default function NegocioPage() {
                   <p className="uppercase tracking-[.15em] text-[10px] font-medium text-slate-500">{specialty}</p>
                 </div>
                 <div className="grid gap-2">
-                  {phone && <a href={`tel:${phone}`} className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl p-3 font-semibold text-sm"><Phone className="w-4 h-4" /> Llamar ahora <span className="ml-auto text-xs">{neg.telefono}</span></a>}
-                  {canWhatsApp && <a href={`https://wa.me/${whatsappPhone}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl p-3 font-semibold text-sm"><MessageCircle className="w-4 h-4" /> Contactar por WhatsApp</a>}
-                  {neg.web && <a href={neg.web} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 rounded-xl p-3 font-semibold text-sm text-slate-800"><Globe className="w-4 h-4" /> {esDestacado(neg) ? "Visitar web" : "Visitar página web"} <ExternalLink className="ml-auto w-4 h-4" /></a>}
+                  {phone && <a href={`tel:${phone}`} onClick={() => registrar("clic_telefono", rutaFicha)} className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl p-3 font-semibold text-sm"><Phone className="w-4 h-4" /> Llamar ahora <span className="ml-auto text-xs">{neg.telefono}</span></a>}
+                  {canWhatsApp && <a href={`https://wa.me/${whatsappPhone}`} onClick={() => registrar("clic_whatsapp", rutaFicha)} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl p-3 font-semibold text-sm"><MessageCircle className="w-4 h-4" /> Contactar por WhatsApp</a>}
+                  {neg.web && <a href={neg.web} onClick={() => registrar("clic_web", rutaFicha)} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 rounded-xl p-3 font-semibold text-sm text-slate-800"><Globe className="w-4 h-4" /> {esDestacado(neg) ? "Visitar web" : "Visitar página web"} <ExternalLink className="ml-auto w-4 h-4" /></a>}
                   {(admiteLead || canWhatsApp || neg.email) && <button onClick={() => setShowPresupuesto(true)} className="flex items-center gap-3 bg-indigo-50 hover:bg-indigo-100 rounded-xl p-3 text-indigo-800 text-left"><FileText className="w-5 h-5 shrink-0" /><span><strong className="block text-sm">Solicitar presupuesto</strong><span className="text-xs">Cuéntanos qué necesitas</span></span><ChevronRight className="ml-auto w-4 h-4" /></button>}
                 </div>
                 <div className="mt-5 divide-y divide-slate-100 border-t border-slate-100 text-sm">
@@ -1003,10 +1009,10 @@ export default function NegocioPage() {
           </aside>
         </div>
         {(admiteLead || phone || canWhatsApp || neg.email || neg.web) && <div className="lg:hidden fixed z-40 bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] flex gap-2 shadow-lg">
-          {phone && <a href={`tel:${phone}`} className="flex-1 rounded-xl bg-indigo-600 text-white py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><Phone className="w-4 h-4" /> Llamar</a>}
-          {canWhatsApp && <a href={`https://wa.me/${whatsappPhone}`} target="_blank" rel="noopener noreferrer" className="flex-1 rounded-xl bg-emerald-600 text-white py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><MessageCircle className="w-4 h-4" /> WhatsApp</a>}
+          {phone && <a href={`tel:${phone}`} onClick={() => registrar("clic_telefono", rutaFicha)} className="flex-1 rounded-xl bg-indigo-600 text-white py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><Phone className="w-4 h-4" /> Llamar</a>}
+          {canWhatsApp && <a href={`https://wa.me/${whatsappPhone}`} onClick={() => registrar("clic_whatsapp", rutaFicha)} target="_blank" rel="noopener noreferrer" className="flex-1 rounded-xl bg-emerald-600 text-white py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><MessageCircle className="w-4 h-4" /> WhatsApp</a>}
           {(admiteLead || canWhatsApp || neg.email) && <button onClick={() => setShowPresupuesto(true)} className="flex-1 rounded-xl border border-indigo-200 text-indigo-800 py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><FileText className="w-4 h-4" /> Presupuesto</button>}
-          {!phone && !neg.email && neg.web && <a href={neg.web} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex-1 rounded-xl bg-indigo-600 text-white py-3 text-center text-sm font-semibold">Visitar web</a>}
+          {!phone && !neg.email && neg.web && <a href={neg.web} onClick={() => registrar("clic_web", rutaFicha)} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex-1 rounded-xl bg-indigo-600 text-white py-3 text-center text-sm font-semibold">Visitar web</a>}
         </div>}
 
         {/* ============================================================ */}
