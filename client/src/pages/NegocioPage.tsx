@@ -519,10 +519,18 @@ export default function NegocioPage() {
                 {neg.certificaciones?.map((cert,i) => <span key={i} className="rounded-full bg-emerald-50 text-emerald-800 px-3 py-1">{cert}</span>)}
               </div>
             </div>
+            {/* Destacadas: sin caja (ya verificadas y destacadas). Reclamadas aprobadas: solo destacar. */}
+            {esDestacado(neg) ? null : reclamacionAprobada ? (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+              <div><p className="text-sm font-bold text-amber-950">¿Quieres destacar este negocio?</p></div>
+              <span className="flex flex-wrap gap-2"><a href={`/destacados?negocio=${encodeURIComponent(neg.slug)}`} className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-bold text-[#102e45]">Destacar mi negocio</a></span>
+            </div>
+            ) : (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
               <div><p className="text-sm font-bold text-amber-950">¿Eres responsable de este negocio?</p><p className="text-xs text-amber-900 mt-1">Reclama tu ficha gratis y solicita la actualización de tus datos.</p></div>
               <span className="flex flex-wrap gap-2"><a href={claimHref} className="inline-flex items-center gap-2 rounded-lg bg-[#1B4965] px-4 py-2.5 text-sm font-bold text-white"><Shield className="w-4 h-4" /> Reclamar negocio</a><a href={`/destacados?negocio=${encodeURIComponent(neg.slug)}`} className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-bold text-[#102e45]">Destacar mi negocio</a></span>
             </div>
+            )}
             {!!knownBenefits.length && <div className="mb-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 rounded-xl bg-[#edf1f7] px-4 py-4">
               {knownBenefits.map((item,i) => <div key={i} className="flex items-center gap-2 text-sm font-medium text-slate-800"><CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600" />{item}</div>)}
             </div>}
