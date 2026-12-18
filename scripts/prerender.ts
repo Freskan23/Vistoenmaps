@@ -943,7 +943,7 @@ generatePage({route:"/comparar",title:"Comparar negocios",description:"Comparaci
 generatePage({route:"/guias",title:"Guías locales",description:"Guías locales publicadas a partir de fichas reales.",canonical:BASE_URL+"/guias",schemaJson:[],ssrHtml:'<main><h1>Guías locales</h1><p>Las guías aprobadas se publican en esta sección.</p></main>'});count++;
 generatePage({route:"/para-negocios",title:"Para negocios",description:"Alta gratuita de tu ficha y plan Destacados.",canonical:BASE_URL+"/para-negocios",schemaJson:[],ssrHtml:'<main><h1>Tu ficha, gratis</h1><p><a href="/alta">Alta gratuita</a> · <a href="/destacados">Destacados</a></p></main>'});count++;
 generatePage({route:"/agencias-seo",title:"Para agencias SEO",description:"Exclusividad y enlace a la web del cliente. Condiciones de agencia pendientes.",canonical:BASE_URL+"/agencias-seo",schemaJson:[],ssrHtml:'<main><h1>Visto en Maps para agencias</h1><p>Condiciones para agencias: [PENDIENTE]</p><p><a href="/destacados">Destacados</a></p></main>'});count++;
-for(const ruta of ["/admin/correo","/admin/leads","/admin/guias","/admin/estadisticas","/admin/destacados","/admin/automatizaciones","/admin/patrocinios","/admin/opiniones","/admin","/admin/negocios","/admin/usuarios","/admin/notificaciones","/admin/configuracion","/panel/estadisticas","/login","/register","/dashboard","/dashboard/mi-negocio"]){
+for(const ruta of ["/admin/correo","/admin/colaboradores","/admin/leads","/admin/guias","/admin/estadisticas","/admin/destacados","/admin/automatizaciones","/admin/patrocinios","/admin/opiniones","/admin","/admin/negocios","/admin/usuarios","/admin/notificaciones","/admin/configuracion","/panel/estadisticas","/login","/register","/dashboard","/dashboard/mi-negocio"]){
  generatePage({route:ruta,title:"Acceso privado | Visto en Maps",description:"Acceso a tu cuenta.",canonical:BASE_URL+ruta,robots:"noindex,nofollow",schemaJson:[],ssrHtml:'<main><h1>Acceso a tu cuenta</h1></main>'});count++;
 }
 // Territorios (17/12/2026): no se indexan.
@@ -1198,101 +1198,3 @@ for (const cat of categorias) {
           ? `${BASE_URL}/${cat.slug}/${ciu.slug}`
           : `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}`,
         robots: barrioIgualCiudad || barNegocios.length < MIN_FICHAS_INDEXABLES ? "noindex,follow" : undefined,
-        schemaJson: [
-          migas([
-            { name: "Inicio", item: BASE_URL },
-            { name: cat.nombre, item: `${BASE_URL}/${cat.slug}` },
-            { name: ciu.nombre, item: `${BASE_URL}/${cat.slug}/${ciu.slug}` },
-            { name: bar.nombre, item: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}` },
-          ]),
-          listaItems(`${cat.nombre} en ${bar.nombre}`, barNegocios.map((n: any) => ({
-            name: n.nombre,
-            url: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}/${n.slug}`,
-          }))),
-        ],
-        ssrHtml: `
-          ${renderBreadcrumb([
-            { label: "Inicio", href: "/" },
-            { label: cat.nombre, href: `/${cat.slug}` },
-            { label: ciu.nombre, href: `/${cat.slug}/${ciu.slug}` },
-            { label: bar.nombre, href: `/${cat.slug}/${ciu.slug}/${bar.slug}` },
-          ])}
-          <header><h1>${esc(cat.nombre)} en ${esc(bar.nombre)}, ${esc(ciu.nombre)}</h1>
-          <p>${barNegocios.length} profesionales verificados en este barrio</p></header>
-          <main>${barNegocios.slice(0, 30).map(renderNegocioCard).join("")}
-          ${barNegocios.length > 30 ? `<section><h2>Todos los ${esc(cat.nombre.toLowerCase())} de ${esc(bar.nombre)}</h2><ul class="lista-enlaces">${barNegocios.slice(30).map((n: any) => `<li><a href="/${cat.slug}/${ciu.slug}/${bar.slug}/${n.slug}">${esc(n.nombre)}</a></li>`).join("")}</ul></section>` : ""}</main>`,
-      });
-      count++;
-
-      // Individual businesses
-      for (const neg of barNegocios) {
-        const notaFicha = valoracionVisible(neg.valoracion_media, neg.num_resenas);
-        generatePage({
-          route: `/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`,
-          title: tituloFicha(neg, ciu),
-          description: descripcionFicha(neg, cat, ciu, bar),
-          canonical: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`,
-          robots: neg.categoria_rechazada === true ? "noindex,follow" : undefined,
-          schemaJson: [{
-            "@context": "https://schema.org",
-            "@type": "LocalBusiness",
-            name: neg.nombre,
-            url: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`,
-            address: addressDe(neg, ciu),
-            ...(neg.telefono ? { telephone: neg.telefono } : {}),
-            ...(neg.coordenadas ? { geo: { "@type": "GeoCoordinates", latitude: neg.coordenadas.lat, longitude: neg.coordenadas.lng } } : {}),
-            ...(horarioTexto(neg.horario) ? { openingHours: horarioTexto(neg.horario) } : {}),
-          }, {
-            // Sin esto Google pinta una ruta inventada bajo el titulo del resultado.
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Inicio", item: BASE_URL },
-              { "@type": "ListItem", position: 2, name: cat.nombre, item: `${BASE_URL}/${cat.slug}` },
-              { "@type": "ListItem", position: 3, name: ciu.nombre, item: `${BASE_URL}/${cat.slug}/${ciu.slug}` },
-              { "@type": "ListItem", position: 4, name: bar.nombre, item: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}` },
-              { "@type": "ListItem", position: 5, name: neg.nombre, item: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}` },
-            ],
-          }],
-          ssrHtml: `
-            ${renderBreadcrumb([
-              { label: "Inicio", href: "/" },
-              { label: cat.nombre, href: `/${cat.slug}` },
-              { label: ciu.nombre, href: `/${cat.slug}/${ciu.slug}` },
-              { label: bar.nombre, href: `/${cat.slug}/${ciu.slug}/${bar.slug}` },
-              { label: neg.nombre, href: `/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}` },
-            ])}
-            <main>
-            <article>
-              <h1>${esc(neg.nombre)}</h1>
-              ${notaFicha ? `<p>${notaFicha.nota}/5 (${notaFicha.opiniones} opiniones en Google Maps)</p>` : ""}
-              ${neg.super_destacado ? `<p><strong>Recomendado en Visto en Maps</strong></p>` : neg.destacado ? `<p><strong>Ficha verificada</strong></p>` : ""}
-              ${neg.direccion ? `<p>${esc(neg.direccion)}</p>` : ""}
-              ${neg.telefono ? `<p>📞 <a href="tel:${neg.telefono}">${esc(neg.telefono)}</a></p>` : ""}
-              ${horarioTexto(neg.horario) ? `<p>🕐 ${esc(horarioTexto(neg.horario) || "")}</p>` : ""}
-              ${neg.web ? `<p>🌐 <a href="${esc(neg.web)}" rel="${neg.destacado || neg.super_destacado ? "noopener" : "nofollow"}">${neg.destacado || neg.super_destacado ? "Visitar web" : esc(neg.web)}</a></p>` : ""}
-              ${neg.servicios_destacados?.length ? `<p>Servicios: ${neg.servicios_destacados.map(esc).join(", ")}</p>` : ""}
-              ${neg.descripcion ? renderDescripcion(neg) : ""}
-              ${neg.url_google_maps ? `<p><a href="${esc(neg.url_google_maps)}" rel="nofollow">Ver en Google Maps</a></p>` : ""}
-              <p><a href="/alta?reclamar=${encodeURIComponent(neg.slug)}&amp;categoria=${encodeURIComponent(neg.categoria_slug)}">¿Es tu negocio? Reclama o corrige esta ficha</a></p>
-              ${(() => {
-                const clave = cat.slug + "|" + ciu.slug;
-                if (!_ordenCiudad.has(clave)) _ordenCiudad.set(clave, ordenar(_gruposCiudad.get(clave) || []));
-                const cerca = (_ordenCiudad.get(clave) || []).filter((otro: any) => otro.slug !== neg.slug).slice(0, 6);
-                if (!cerca.length) return "";
-                return `<section><h2>Otros negocios cerca</h2><ul>${cerca.map((otro: any) => `<li><a href="/${otro.categoria_slug}/${otro.ciudad_slug}/${otro.barrio_slug}/${otro.slug}">${esc(otro.nombre)}</a></li>`).join("")}</ul></section>`;
-              })()}
-            </article>
-            </main>`,
-        });
-        count++;
-      }
-    }
-  }
-}
-
-// Las URLs planas /{slug} ya no se publican como HTML 200. El middleware
-// responde 301 a la ficha (o a la ciudad, si el negocio está fuera de España)
-// con el mapa generado en el build. Un 200 con meta refresh contaba como página fina.
-
-console.log(`✅ Pre-rendered: ${count} pages -> ${distDir}`);
