@@ -96,7 +96,7 @@ async function altaAprobada(request, url, slug) {
   let filas = [];
   try {
     const consulta = await fetchSeguro(
-      `${SUPABASE_URL}/rest/v1/negocios?slug=eq.${encodeURIComponent(slug)}&estado=eq.aprobado&select=slug,tipo,categoria_slug,ciudad_slug,barrio_slug`,
+      `${SUPABASE_URL}/rest/v1/negocios?slug=eq.${encodeURIComponent(slug)}&estado=eq.aprobado&select=slug,tipo,categoria_slug,ciudad_slug,barrio_slug,nombre`,
       { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } },
     );
     if (!consulta || !consulta.ok) return;
@@ -110,7 +110,16 @@ async function altaAprobada(request, url, slug) {
   if (url.pathname !== esperada) return;
   const app = await fetchSeguro(url.origin + "/index.html", { headers: { "x-vem-probe": "1" } });
   if (!app) return;
-  return new Response(app.body, {
+  let html = await app.text();
+  if (fila.nombre) {
+    const safeTitle = String(fila.nombre)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle} | Visto en Maps</title>`);
+  }
+  return new Response(html, {
     status: 200,
     headers: {
       "content-type": "text/html; charset=utf-8",

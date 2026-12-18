@@ -14,6 +14,7 @@ import {
   Users,
   Bell,
   Settings,
+  KeyRound,
   LogOut,
   ChevronRight,
   Shield,
@@ -61,6 +62,11 @@ const menuItems: ItemNav[] = [
   {label: 'Guías locales', href: '/admin/guias', icon: Newspaper},
   {label: 'Solicitudes', href: '/admin/leads', icon: Inbox},
   {label: 'Automatizaciones', href: '/admin/automatizaciones', icon: Mail},
+  {
+    label: 'Colaboradores MCP',
+    href: '/admin/colaboradores',
+    icon: KeyRound,
+  },
   {
     label: 'Usuarios',
     href: '/admin/usuarios',
