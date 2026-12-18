@@ -1,0 +1,137 @@
+/* Sello «Verificado» de Visto en Maps */
+.vem-verified {
+  --vem-blue: #1B4965;
+  --vem-teal: #1B7F8E;
+  --vem-emerald: #0f9d7a;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  vertical-align: middle;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem 0.2rem 0.22rem;
+  background: linear-gradient(135deg, #f3f9fc 0%, #eef8f5 100%);
+  border: 1px solid rgba(27, 127, 142, 0.35);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.9) inset,
+    0 0 10px rgba(27, 127, 142, 0.14),
+    0 1px 2px rgba(16, 46, 69, 0.08);
+  color: var(--vem-blue);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: default;
+  outline: none;
+  transform-origin: left center;
+  animation: vem-verified-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+.vem-verified--md { font-size: 0.8rem; }
+.vem-verified--sm { font-size: 0.7rem; padding: 0.15rem 0.5rem 0.15rem 0.18rem; }
+
+.vem-verified__seal {
+  display: inline-flex;
+  width: 1.45em;
+  height: 1.45em;
+  filter: drop-shadow(0 1px 1.5px rgba(16, 46, 69, 0.25));
+  animation: vem-verified-seal 0.7s 0.05s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.vem-verified--md .vem-verified__seal { width: 22px; height: 22px; }
+.vem-verified--sm .vem-verified__seal { width: 18px; height: 18px; }
+.vem-verified__svg { width: 100%; height: 100%; display: block; }
+
+.vem-verified__check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: vem-verified-draw 0.45s 0.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.vem-verified__label {
+  background: linear-gradient(90deg, var(--vem-blue), var(--vem-teal) 60%, #0c7f66);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: vem-verified-label 0.45s 0.25s ease-out both;
+}
+
+/* Destello diagonal periódico */
+.vem-verified__shine {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    transparent 38%,
+    rgba(255, 255, 255, 0.85) 50%,
+    transparent 62%,
+    transparent 100%
+  );
+  transform: translateX(-130%) skewX(-12deg);
+  animation: vem-verified-shine 3.6s 1.4s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+
+/* Halo suave al pasar el ratón o enfocar */
+.vem-verified:hover,
+.vem-verified:focus-visible {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.9) inset,
+    0 0 0 3px rgba(27, 127, 142, 0.16),
+    0 0 16px rgba(15, 157, 122, 0.28),
+    0 2px 6px rgba(16, 46, 69, 0.12);
+  animation: vem-verified-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both, vem-verified-halo 1.6s ease-out infinite;
+}
+.vem-verified:focus-visible { outline: 2px solid var(--vem-teal); outline-offset: 2px; }
+
+@keyframes vem-verified-pop {
+  0% { opacity: 0; transform: scale(0.6); }
+  60% { opacity: 1; transform: scale(1.07); }
+  80% { transform: scale(0.98); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes vem-verified-seal {
+  0% { transform: scale(0.4) rotate(-25deg); opacity: 0; }
+  65% { transform: scale(1.15) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes vem-verified-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes vem-verified-label {
+  from { opacity: 0; transform: translateX(-4px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes vem-verified-shine {
+  0% { transform: translateX(-130%) skewX(-12deg); }
+  22% { transform: translateX(130%) skewX(-12deg); }
+  100% { transform: translateX(130%) skewX(-12deg); }
+}
+@keyframes vem-verified-halo {
+  0% { box-shadow: 0 0 0 1px rgba(255,255,255,.9) inset, 0 0 0 3px rgba(27,127,142,.18), 0 0 16px rgba(15,157,122,.3); }
+  70% { box-shadow: 0 0 0 1px rgba(255,255,255,.9) inset, 0 0 0 8px rgba(27,127,142,0), 0 0 18px rgba(15,157,122,.18); }
+  100% { box-shadow: 0 0 0 1px rgba(255,255,255,.9) inset, 0 0 0 3px rgba(27,127,142,.18), 0 0 16px rgba(15,157,122,.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vem-verified,
+  .vem-verified__seal,
+  .vem-verified__label {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+  .vem-verified__check {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+  .vem-verified__shine { display: none; }
+  .vem-verified:hover,
+  .vem-verified:focus-visible { animation: none !important; }
+}

@@ -61,6 +61,8 @@ import {
   useAllCiudades,
 } from "@/hooks/useSupabaseNegocios";
 import CategoryIcon from "@/components/CategoryIcon";
+import VerifiedBadge from "@/components/VerifiedBadge";
+import { useReclamacionAprobada } from "@/hooks/useReclamacionAprobada";
 import Breadcrumb from "@/components/Breadcrumb";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -120,6 +122,14 @@ export default function NegocioPage() {
     barrio: string;
     negocio: string;
   }>();
+
+  // Sello «Verificado»: Destacados o fichas con reclamación aprobada.
+  const reclamacionAprobada = useReclamacionAprobada({
+    slug: negocioSlug,
+    categoria_slug: categoria,
+    ciudad_slug: ciudad,
+    barrio_slug: barrio,
+  });
 
   const [showPresupuesto, setShowPresupuesto] = useState(false);
   const [consentimientoLead, setConsentimientoLead] = useState(false);
@@ -491,6 +501,7 @@ export default function NegocioPage() {
                 <div className="flex items-center gap-3 min-w-0">
                   {!heroPhoto && <span className="shrink-0 rounded-xl bg-indigo-50 p-3"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-indigo-700" /></span>}
                   <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 break-words">{neg.nombre}</h1>
+                  {(esDestacado(neg) || reclamacionAprobada) && <VerifiedBadge />}
                 </div>
                 <a href="#opiniones-vem" className="inline-flex items-center gap-2 rounded-lg bg-[#1B4965] px-3 py-2 text-sm font-bold text-white"><Star className="w-4 h-4"/> Escribir una reseña</a>
                 <button onClick={shareListing} className="inline-flex items-center gap-2 border border-slate-200 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-800"><ExternalLink className="w-4 h-4" /> Compartir ficha</button>
