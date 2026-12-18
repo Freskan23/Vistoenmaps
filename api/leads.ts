@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
-import { admitePresupuestoGestionado } from "../client/src/lib/leads";
+import { admitePresupuestoGestionado } from "../shared/leads.mjs";
 
 const URL = process.env.VITE_SUPABASE_URL || "";
 const ANON = process.env.VITE_SUPABASE_ANON_KEY || "";
@@ -20,13 +20,20 @@ async function usuario(token: string) {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  const servicio = db();
-  if (!servicio) return res.status(503).json({ error: "falta SUPABASE_SERVICE_ROLE_KEY" });
-  const token = String(req.headers.authorization || "").replace(/^Bearer /, "");
+  res.setHeader("Cache-Control", "no-store");
+
+  if (req.method !== "GET" && req.method !== "POST") {
+    res.setHeader("Allow", "GET, POST");
+    return res.status(405).json({ error: "Method Not Allowed" });
+  }
+
+  const token = String(req.headers.authorization || "").replace(/^Bearer /, "").trim();
 
   if (req.method === "GET") {
     const user = await usuario(token);
     if (!user) return res.status(401).json({ error: "admin" });
+    const servicio = db();
+    if (!servicio) return res.status(503).json({ error: "falta SUPABASE_SERVICE_ROLE_KEY" });
     const { data: perfil } = await servicio.from("profiles").select("rol").eq("id", user.id).maybeSingle();
     if (perfil?.rol !== "admin") return res.status(403).json({ error: "admin" });
     const { data } = await servicio.from("vem_leads").select("id,creado_at,ruta,categoria,ciudad,negocio_slug,nombre,email,telefono,mensaje,estado").order("creado_at", { ascending: false }).limit(200);
@@ -38,7 +45,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
-  if (req.method !== "POST") return res.status(405).end();
+  const servicio = db();
+  if (!servicio) return res.status(503).json({ error: "falta SUPABASE_SERVICE_ROLE_KEY" });
   const accion = String(req.body?.accion || "crear");
 
   if (accion === "optin") {
@@ -50,7 +58,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (accion === "estado") {
     const user = await usuario(token);
-    const { data: perfil } = user ? await servicio.from("profiles").select("rol").eq("id", user.id).maybeSingle() : { data: null };
+    if (!user) return res.status(401).json({ error: "admin" });
+    const { data: perfil } = await servicio.from("profiles").select("rol").eq("id", user.id).maybeSingle();
     if (perfil?.rol !== "admin") return res.status(403).json({ error: "admin" });
     const estado = String(req.body?.estado || "");
     const id = String(req.body?.id || "");

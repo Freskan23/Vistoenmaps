@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import { negocios as staticNegocios, barrios as staticBarrios, ciudades as staticCiudades } from '@/data';
-import { cargarCategoria, cargarCategorias, negociosEnMemoria } from '@/data/negociosPorCategoria';
+import { cargarCategoria, cargarCategorias, esCategoriaValida, negociosEnMemoria } from '@/data/negociosPorCategoria';
 import resumen from '@/data/resumen.json';
 import type { Negocio, Barrio, Ciudad } from '@/data/types';
 import { fusionarNegocios } from '@/lib/alta';
@@ -210,7 +210,7 @@ export function useNegociosCategoria(categoriaSlug: string | undefined) {
 
   useEffect(() => {
     let vivo = true;
-    if (!categoriaSlug) {
+    if (!esCategoriaValida(categoriaSlug)) {
       setLista([]);
       setLoaded(true);
       return;

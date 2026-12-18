@@ -9,10 +9,17 @@
  * falta: la mayoria de categorias ocupan ~120 KB.
  */
 
+import categoriasData from "./categorias.json";
 import type { Negocio } from "./types";
 
+const CATEGORIAS_VALIDAS = new Set<string>(categoriasData.map((c) => c.slug));
 const cache = new Map<string, Negocio[]>();
 const enCurso = new Map<string, Promise<Negocio[]>>();
+
+/** Comprueba si el slug corresponde a una categoria real del directorio. */
+export function esCategoriaValida(categoriaSlug: string | undefined): categoriaSlug is string {
+  return Boolean(categoriaSlug && CATEGORIAS_VALIDAS.has(categoriaSlug));
+}
 
 /** Devuelve los negocios ya cargados de una categoria (sin pedir nada). */
 export function negociosCargados(categoriaSlug: string): Negocio[] {
@@ -28,9 +35,9 @@ export function negociosEnMemoria(): Negocio[] {
   return todos;
 }
 
-/** Pide (una sola vez) los negocios de una categoria. */
+/** Pide (una sola vez) los negocios de una categoria valida. */
 export async function cargarCategoria(categoriaSlug: string): Promise<Negocio[]> {
-  if (!categoriaSlug) return [];
+  if (!esCategoriaValida(categoriaSlug)) return [];
   const ya = cache.get(categoriaSlug);
   if (ya) return ya;
 

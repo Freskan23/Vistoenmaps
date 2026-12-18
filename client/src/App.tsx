@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { guardarLlegada } from "@/lib/atribucion";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Redirect, Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 const Home = lazy(() => import("./pages/Home"));
@@ -50,6 +50,7 @@ const AdminCorreoPage = lazy(() => import("./pages/admin/AdminCorreoPage"));
 const ParaNegociosPage = lazy(() => import("./pages/ParaNegociosPage"));
 const AgenciasSeoPage = lazy(() => import("./pages/AgenciasSeoPage"));
 import { AuthProvider } from "./context/AuthContext";
+import AdminRoute from "./components/AdminRoute";
 import FloatingEye from "./components/FloatingEye";
 const SuperCategoriaPage = lazy(() => import("./pages/SuperCategoriaPage"));
 const EventosPage = lazy(() => import("./pages/EventosPage"));
@@ -76,27 +77,28 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/login" component={LoginPage} />
       <Route path="/register" component={RegisterPage} />
+      <Route path="/registro">{() => <Redirect to="/register" />}</Route>
       <Route path="/dashboard" component={DashboardPage} />
       <Route path="/dashboard/mi-negocio" component={MiNegocioPage} />
       {/* Admin routes */}
-      <Route path="/admin" component={AdminDashboardPage} />
-      <Route path="/admin/automatizaciones" component={AdminAutomatizacionesPage} />
-      <Route path="/admin/negocios" component={AdminNegociosPage} />
-      <Route path="/admin/opiniones" component={AdminOpinionesPage} />
-      <Route path="/admin/patrocinios" component={AdminPatrociniosPage} />
-      <Route path="/admin/destacados" component={AdminDestacadosPage} />
-      <Route path="/admin/estadisticas" component={AdminEstadisticasPage} />
-      <Route path="/admin/guias" component={AdminGuiasPage} />
-      <Route path="/admin/leads" component={AdminLeadsPage} />
-      <Route path="/admin/correo" component={AdminCorreoPage} />
+      <Route path="/admin">{() => <AdminRoute component={AdminDashboardPage} />}</Route>
+      <Route path="/admin/automatizaciones">{() => <AdminRoute component={AdminAutomatizacionesPage} />}</Route>
+      <Route path="/admin/negocios">{() => <AdminRoute component={AdminNegociosPage} />}</Route>
+      <Route path="/admin/opiniones">{() => <AdminRoute component={AdminOpinionesPage} />}</Route>
+      <Route path="/admin/patrocinios">{() => <AdminRoute component={AdminPatrociniosPage} />}</Route>
+      <Route path="/admin/destacados">{() => <AdminRoute component={AdminDestacadosPage} />}</Route>
+      <Route path="/admin/estadisticas">{() => <AdminRoute component={AdminEstadisticasPage} />}</Route>
+      <Route path="/admin/guias">{() => <AdminRoute component={AdminGuiasPage} />}</Route>
+      <Route path="/admin/leads">{() => <AdminRoute component={AdminLeadsPage} />}</Route>
+      <Route path="/admin/correo">{() => <AdminRoute component={AdminCorreoPage} />}</Route>
       <Route path="/panel/estadisticas" component={PaginaEstadisticas} />
       <Route path="/comparar" component={CompararPage} />
       <Route path="/guias" component={GuiasPage} />
       <Route path="/para-negocios" component={ParaNegociosPage} />
       <Route path="/agencias-seo" component={AgenciasSeoPage} />
-      <Route path="/admin/usuarios" component={AdminUsuariosPage} />
-      <Route path="/admin/notificaciones" component={AdminNotificacionesPage} />
-      <Route path="/admin/configuracion" component={AdminConfiguracionPage} />
+      <Route path="/admin/usuarios">{() => <AdminRoute component={AdminUsuariosPage} />}</Route>
+      <Route path="/admin/notificaciones">{() => <AdminRoute component={AdminNotificacionesPage} />}</Route>
+      <Route path="/admin/configuracion">{() => <AdminRoute component={AdminConfiguracionPage} />}</Route>
       <Route path="/contacto" component={ContactoPage} />
       <Route path="/publicidad" component={PublicidadPage} />
       <Route path="/comunidades/:territorio/:sector" component={TerritorioPage} />

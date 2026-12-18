@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import { supabase } from '@/lib/supabase';
 import AdminLayout from '@/components/AdminLayout';
+import { useAuth } from '@/context/AuthContext';
 import {
   Store,
   Users,
@@ -33,6 +34,7 @@ interface NegocioPendiente {
 }
 
 export default function AdminDashboardPage() {
+  const { user, isAdmin, loading: authLoading } = useAuth();
   const [stats, setStats] = useState<Stats>({
     totalNegocios: 0,
     pendientes: 0,
@@ -44,8 +46,9 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (authLoading || !user || !isAdmin) return;
     loadData();
-  }, []);
+  }, [authLoading, user, isAdmin]);
 
   const loadData = async () => {
     try {

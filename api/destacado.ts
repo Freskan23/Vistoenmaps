@@ -1643,6 +1643,7 @@ export default async function handler(req: any, res: any) {
         return res.status(200).json({ proximamente: true, precios: { regional: "100 €/año (sin IVA)", nacional: "1.100 €/año (sin IVA)" }, libres: { regional: null, nacional: null } });
       }
       const datos = await consultarDisponibilidad(db, String(req.query.categoria || "") || undefined, String(req.query.comunidad || "") || undefined);
+      res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=60");
       return res.status(200).json(datos);
     }
     if (accion === "activos" && req.method === "GET") {
@@ -1704,6 +1705,7 @@ export default async function handler(req: any, res: any) {
     }
     return res.status(404).json({ error: "No encontrado" });
   } catch (error) {
+    res.setHeader("Cache-Control", "no-store");
     const motivo = error instanceof Error ? error.message : "error";
     return res.status(200).json({ proximamente: true, motivo: motivo.slice(0, 180) });
   }

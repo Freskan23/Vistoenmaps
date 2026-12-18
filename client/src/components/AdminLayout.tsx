@@ -101,17 +101,17 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   }, [user, isAdmin, loading, setLocation]);
 
   useEffect(() => {
-    if (!isAdmin) return;
+    if (loading || !user || !isAdmin) return;
     Promise.all([
       supabase.from('negocios').select('id', { count: 'exact', head: true }).eq('estado', 'pendiente'),
       supabase.from('reclamaciones').select('id', { count: 'exact', head: true }).eq('estado', 'pendiente'),
     ]).then(([neg, rec]) => {
       setPendingCount((neg.count || 0) + (rec.count || 0));
     });
-  }, [isAdmin]);
+  }, [loading, user, isAdmin]);
 
   useEffect(() => {
-    if (!isAdmin) return;
+    if (loading || !user || !isAdmin) return;
     let vivo = true;
     const cargar = async () => {
       const { data } = await supabase.auth.getSession();
@@ -128,7 +128,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       vivo = false;
       window.clearInterval(id);
     };
-  }, [isAdmin, location]);
+  }, [loading, user, isAdmin, location]);
 
   if (loading) {
     return (
