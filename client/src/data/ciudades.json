@@ -2003,9 +2003,9 @@
  },
  {
   "slug": "san-sebastian",
-  "nombre": "San Sebastián",
-  "provincia": "Asturias",
-  "comunidad_autonoma": "Principado de Asturias",
+  "nombre": "Donostia / San Sebastián",
+  "provincia": "Guipúzcoa",
+  "comunidad_autonoma": "País Vasco",
   "coordenadas": {
    "lat": 43.315678,
    "lng": -1.983775
@@ -6018,7 +6018,7 @@
  },
  {
   "slug": "donostia-san-sebastian",
-  "nombre": "Donostia/San Sebastián",
+  "nombre": "Donostia / San Sebastián",
   "provincia": "Guipúzcoa",
   "comunidad_autonoma": "País Vasco",
   "coordenadas": {

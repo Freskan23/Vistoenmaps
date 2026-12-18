@@ -841,7 +841,7 @@ export const COMUNIDAD_POR_CIUDAD: Record<string, string> = {
   "san-pedro": "Castilla-La Mancha",
   "san-pedro-del-pinatar": "Región de Murcia",
   "san-roque": "Andalucía",
-  "san-sebastian": "Principado de Asturias",
+  "san-sebastian": "País Vasco",
   "san-sebastian-de-los-reyes": "Comunidad de Madrid",
   "san-vicente-de-alcantara": "Extremadura",
   "san-vicente-de-la-sonsierra": "La Rioja",

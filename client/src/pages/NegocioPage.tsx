@@ -1,4 +1,5 @@
 import { valoracionVisible, tituloPagina, metaDescripcion } from "@/lib/seo";
+import { provinciaVisible } from "@/lib/comunidades";
 import { useState, useCallback, useRef, useMemo, useEffect } from "react";
 import { registrar } from "@/lib/metricas";
 import LeadForm from "@/components/LeadForm";
@@ -501,7 +502,7 @@ export default function NegocioPage() {
                 ) : neg.destacado ? (
                   <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-amber-700">Ficha verificada</span>
                 ) : null}
-                <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-indigo-600" />{ciu.nombre}, {ciu.provincia}</span><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium">{specialty}</span>
+                <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-indigo-600" />{ciu.nombre}, {provinciaVisible(ciu.provincia)}</span><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium">{specialty}</span>
                 {valoracionVisible(neg.valoracion_media, neg.num_resenas) && <span className="flex items-center gap-1.5"><Star className="w-4 h-4 fill-amber-400 text-amber-400" /><strong className="text-slate-900">{neg.valoracion_media}</strong><span>({neg.num_resenas} opiniones en Google Maps)</span></span>}
                 {Boolean(neg.anos_experiencia && neg.anos_experiencia > 0) && <span className="rounded-full bg-slate-100 px-3 py-1">{neg.anos_experiencia} años de experiencia</span>}
                 {neg.certificaciones?.map((cert,i) => <span key={i} className="rounded-full bg-emerald-50 text-emerald-800 px-3 py-1">{cert}</span>)}

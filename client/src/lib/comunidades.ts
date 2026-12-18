@@ -83,3 +83,13 @@ export function comunidadDeCiudad(ciudadSlug: string | undefined | null): string
   if (!provincia) return undefined;
   return porProvincia.get(normaliza(provincia));
 }
+
+/**
+ * Nombre de provincia tal como se muestra en las fichas. En ciudades.json la provincia
+ * se guarda como "Guipúzcoa" (de ahí sale la URL /provincias/guipuzcoa); en público
+ * mostramos la forma cooficial "Gipuzkoa".
+ */
+export function provinciaVisible(provincia: string | undefined | null): string {
+  if (!provincia) return "";
+  return provincia === "Guipúzcoa" ? "Gipuzkoa" : provincia;
+}
