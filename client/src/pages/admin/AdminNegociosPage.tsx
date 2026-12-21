@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import KitResenasQr from '@/components/KitResenasQr';
 import { cn } from '@/lib/utils';
+import { estadoFrescura, etiquetaFrescura } from '../../../../shared/frescura.mjs';
 
 interface Negocio {
   id: string;
@@ -56,6 +57,7 @@ interface Negocio {
   slug?: string | null;
   ciudad_slug?: string | null;
   barrio_slug?: string | null;
+  datos_confirmados_at?: string | null;
 }
 
 type FilterEstado = 'todos' | 'pendiente' | 'aprobado' | 'rechazado' | 'altas' | 'agencia_csv' | 'reclamaciones';
@@ -68,6 +70,8 @@ export default function AdminNegociosPage() {
   const [search, setSearch] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [frescuraFiltro, setFrescuraFiltro] = useState<'todas' | 'al_dia' | 'revisar'>('todas');
+  const [copiandoId, setCopiandoId] = useState<string | null>(null);
   const [emailEstados,setEmailEstados]=useState<Record<string,string>>({});
 
   useEffect(() => {
@@ -169,7 +173,28 @@ export default function AdminNegociosPage() {
     }
   };
 
+  const esFichaAprobada = (n: Negocio) => n.kind !== 'reclamacion' && n.estado === 'aprobado';
+  const aprobadasFrescura = negocios.filter(esFichaAprobada);
+  const nAlDia = aprobadasFrescura.filter((n) => estadoFrescura(n.datos_confirmados_at).estado === 'al_dia').length;
+  const nRevisar = aprobadasFrescura.length - nAlDia;
+  const copiarEnlaceFrescura = async (id: string) => {
+    if (!session?.access_token) { toast.error('Inicia sesión de nuevo'); return; }
+    setCopiandoId(id);
+    try {
+      const r = await fetch('/api/frescura', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ accion: 'generar_enlace', negocio_id: id }) });
+      const j = await r.json();
+      if (!r.ok || !j.url) throw new Error(j.error || 'No se pudo generar el enlace');
+      try { await navigator.clipboard.writeText(j.url); toast.success('Enlace de confirmación copiado (caduca en 30 días)'); }
+      catch { window.prompt('Copia el enlace de confirmación 1 clic:', j.url); }
+    } catch (e: any) { toast.error(e.message); } finally { setCopiandoId(null); }
+  };
+
   const filteredNegocios = negocios.filter((n) => {
+    if (frescuraFiltro !== 'todas') {
+      if (!esFichaAprobada(n)) return false;
+      const al = estadoFrescura(n.datos_confirmados_at).estado === 'al_dia';
+      if ((frescuraFiltro === 'al_dia') !== al) return false;
+    }
     if (!search) return true;
     const s = search.toLowerCase();
     return (
@@ -275,6 +300,15 @@ export default function AdminNegociosPage() {
           </div>
         </div>
 
+        {aprobadasFrescura.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 mb-4 text-xs">
+            <span className="text-white/50 font-medium">Frescura de fichas aprobadas:</span>
+            {([['todas', 'Todas (' + aprobadasFrescura.length + ')'], ['al_dia', 'Al día (<90d) · ' + nAlDia], ['revisar', 'Sin confirmar o >90d · ' + nRevisar]] as const).map(([k, label]) => (
+              <button key={k} type="button" onClick={() => setFrescuraFiltro(k)} className={cn('px-3 py-1.5 rounded-lg font-semibold border transition-colors', frescuraFiltro === k ? (k === 'revisar' ? 'bg-amber-500/25 border-amber-400/40 text-amber-200' : 'bg-emerald-500/25 border-emerald-400/40 text-emerald-200') : 'bg-white/[0.04] border-white/[0.08] text-white/60 hover:text-white/90')}>{label}</button>
+            ))}
+          </div>
+        )}
+
         {/* Lista */}
         {loading ? (
           <div className="space-y-3">
@@ -334,6 +368,9 @@ export default function AdminNegociosPage() {
                       <div className="flex items-center gap-2">
                         <p className="font-semibold text-white/90 truncate">{neg.nombre}{neg.origen === 'agencia_csv' && <span className="ml-2 inline-flex items-center rounded-full bg-sky-500/20 border border-sky-400/30 px-2 py-0.5 text-[10px] font-semibold text-sky-300 align-middle">Agencia CSV</span>}{neg.origen === 'mcp' && <span className="ml-2 inline-flex items-center rounded-full bg-purple-500/20 border border-purple-400/30 px-2 py-0.5 text-[10px] font-semibold text-purple-300 align-middle">MCP</span>}</p>
                         {estadoBadge(neg.estado)}
+                        {esFichaAprobada(neg) && (
+                          <span title="Última confirmación de datos por el propietario" className={cn('inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold', estadoFrescura(neg.datos_confirmados_at).estado === 'al_dia' ? 'bg-emerald-500/15 text-emerald-300' : estadoFrescura(neg.datos_confirmados_at).estado === 'revisar' ? 'bg-red-500/15 text-red-300' : 'bg-amber-500/15 text-amber-300')}>{etiquetaFrescura(neg.datos_confirmados_at)}</span>
+                        )}
                         {neg.kind === 'reclamacion' ? (
                           <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-300">Reclamación</span>
                         ) : neg.origen === 'alta' ? (
@@ -380,6 +417,17 @@ export default function AdminNegociosPage() {
                     {/* Cambiar estado si ya fue aprobado/rechazado */}
                     {(neg.estado === 'aprobado' || neg.estado === 'aprobada') && (
                       <div className="hidden sm:flex items-center gap-2">
+                        {esFichaAprobada(neg) && (
+                          <button
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); void copiarEnlaceFrescura(neg.id); }}
+                            disabled={copiandoId === neg.id}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-semibold rounded-lg hover:bg-emerald-500/30 transition-colors disabled:opacity-50"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            {copiandoId === neg.id ? 'Generando…' : 'Copiar enlace 1 clic'}
+                          </button>
+                        )}
                         {neg.slug && neg.categoria_slug && neg.ciudad_slug && (
                           <button
                             type="button"

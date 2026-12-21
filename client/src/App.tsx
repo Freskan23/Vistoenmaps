@@ -12,6 +12,7 @@ const CiudadPage = lazy(() => import("./pages/CiudadPage"));
 const BarrioPage = lazy(() => import("./pages/BarrioPage"));
 const NegocioPage = lazy(() => import("./pages/NegocioPage"));
 const OpinarPage = lazy(() => import("./pages/OpinarPage"));
+const ConfirmarDatosPage = lazy(() => import("./pages/ConfirmarDatosPage"));
 const ContactoPage = lazy(() => import("./pages/ContactoPage"));
 const AltaPage = lazy(() => import("./pages/AltaPage"));
 const CostesPage = lazy(() => import("@/pages/CostesPage"));
@@ -138,6 +139,7 @@ function Router() {
       <Route path="/destacados" component={DestacadosPage} />
       <Route path="/condiciones-contratacion" component={CondicionesContratacionPage} />
       <Route path="/cancelaciones" component={CancelacionesPage} />
+      <Route path="/confirmar-datos" component={ConfirmarDatosPage} />
       <Route path="/opinar/:categoria/:ciudad/:barrio/:negocio" component={OpinarPage} />
       <Route path="/:categoria" component={CategoriaPage} />
       <Route path="/:categoria/:ciudad" component={CiudadPage} />

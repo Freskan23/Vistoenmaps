@@ -139,6 +139,24 @@ async function despachar(request) {
 
   const partes = url.pathname.split("/").filter(Boolean);
 
+  if (partes[0] === "confirmar-datos" && partes.length === 1) {
+    const app = await fetchSeguro(url.origin + "/index.html", { headers: { "x-vem-probe": "1" } });
+    if (app && app.ok) {
+      let html = await app.text();
+      html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>Confirmar datos de tu ficha | Visto en Maps</title>");
+      html = html.replace(/<meta[^>]+name=["']robots["'][^>]*>/gi, "");
+      html = html.replace(/<head>/i, '<head><meta name="robots" content="noindex, nofollow">');
+      return new Response(html, {
+        status: 200,
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "private, no-store",
+          "x-robots-tag": "noindex, nofollow",
+        },
+      });
+    }
+  }
+
   if (partes[0] === "opinar" && partes.length === 5) {
     const app = await fetchSeguro(url.origin + "/index.html", { headers: { "x-vem-probe": "1" } });
     if (app && app.ok) {

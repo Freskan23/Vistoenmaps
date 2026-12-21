@@ -73,6 +73,7 @@ import NotFound from "./NotFound";
 import EsTuNegocio from "@/components/EsTuNegocio";
 import { admitePresupuestoGestionado, telefonoPresupuestoValido } from "@/lib/leads";
 import { toast } from "sonner";
+import { etiquetaPublicaFrescura } from "../../../shared/frescura.mjs";
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
@@ -167,6 +168,18 @@ export default function NegocioPage() {
 
   useEffect(() => {
     if (rutaFicha) registrar("visita_ficha", rutaFicha);
+  }, [rutaFicha]);
+
+  const [confirmadoAt, setConfirmadoAt] = useState<string | null>(null);
+  useEffect(() => {
+    setConfirmadoAt(null);
+    if (!rutaFicha) return;
+    let vivo = true;
+    fetch("/api/frescura?ruta=" + encodeURIComponent(rutaFicha))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (vivo && j && typeof j.datos_confirmados_at === "string") setConfirmadoAt(j.datos_confirmados_at); })
+      .catch(() => {});
+    return () => { vivo = false; };
   }, [rutaFicha]);
 
   const ciu = allCiudades.find((c) => c.slug === ciudad);
@@ -557,6 +570,7 @@ export default function NegocioPage() {
                 <button onClick={shareListing} className="inline-flex items-center gap-2 border border-slate-200 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-800"><ExternalLink className="w-4 h-4" /> Compartir ficha</button>
               </div>
               <p className="mt-1 text-lg sm:text-2xl font-bold tracking-tight text-slate-950">{bathSpecialist ? "Especialistas en reformas de baños" : specialty} en {ciu.nombre}</p>
+              {confirmadoAt && etiquetaPublicaFrescura(confirmadoAt) && <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800"><CheckCircle2 className="w-3.5 h-3.5" /> {etiquetaPublicaFrescura(confirmadoAt)}</p>}
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600">
                 {neg.super_destacado ? (
                   <span className="inline-flex items-center rounded-full bg-[#1B4965] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">Recomendado</span>
