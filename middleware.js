@@ -139,6 +139,22 @@ async function despachar(request) {
 
   const partes = url.pathname.split("/").filter(Boolean);
 
+  if (partes[0] === "opinar" && partes.length === 5) {
+    const app = await fetchSeguro(url.origin + "/index.html", { headers: { "x-vem-probe": "1" } });
+    if (app && app.ok) {
+      let html = await app.text();
+      html = html.replace(/<title>[\s\S]*?<\/title>/i, "<title>Dejar reseña | Visto en Maps</title>");
+      return new Response(html, {
+        status: 200,
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "x-robots-tag": "noindex, follow",
+        },
+      });
+    }
+  }
+
   if (partes.length === 4 && FUERA[partes[3]]) {
     const dest = FUERA[partes[3]];
     if (dest && dest !== url.pathname) return redir(dest, true);
