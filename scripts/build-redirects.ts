@@ -56,6 +56,8 @@ const PAGINAS_FIJAS = [
   "guias",
   "para-negocios",
   "agencias-seo",
+  "agencias",
+  "panel",
 ];
 
 const categoriasSlugs = categorias.map((c: { slug: string }) => c.slug);
