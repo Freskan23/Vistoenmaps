@@ -130,28 +130,150 @@ function normaliza(valor: string | null | undefined): string {
     .replace(/[^a-z0-9]/g, "");
 }
 
+function textoNoVacio(valor: unknown): valor is string {
+  return typeof valor === "string" && valor.trim().length > 0;
+}
+
+function horarioNoVacio(valor: unknown): boolean {
+  if (textoNoVacio(valor)) return true;
+  if (valor && typeof valor === "object" && !Array.isArray(valor)) {
+    return Object.values(valor as Record<string, unknown>).some((v) => textoNoVacio(v));
+  }
+  return false;
+}
+
+function coordsValidas(valor: unknown): valor is { lat: number; lng: number } {
+  if (!valor || typeof valor !== "object") return false;
+  const { lat, lng } = valor as { lat?: unknown; lng?: unknown };
+  return (
+    typeof lat === "number" &&
+    typeof lng === "number" &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    (lat !== 0 || lng !== 0)
+  );
+}
+
+/**
+ * Mezcla los cambios editados en Supabase sobre una ficha que ya existe en el
+ * JSON estático: nunca duplica, conserva las marcas editoriales (`destacado`,
+ * `super_destacado`, etc.) y solo sustituye los campos con datos reales.
+ */
+function combinarFicha<T extends NegocioPublicable>(estatico: T, aprobado: T): T {
+  const base = { ...estatico } as Record<string, any>;
+  const nuevo = aprobado as Record<string, any>;
+
+  const camposTexto = [
+    "nombre",
+    "direccion",
+    "telefono",
+    "email",
+    "web",
+    "descripcion",
+    "url_google_maps",
+  ];
+  for (const campo of camposTexto) {
+    if (textoNoVacio(nuevo[campo])) base[campo] = nuevo[campo].trim();
+  }
+
+  if (horarioNoVacio(nuevo.horario)) {
+    base.horario = typeof nuevo.horario === "string" ? nuevo.horario.trim() : nuevo.horario;
+  }
+
+  if (coordsValidas(nuevo.coordenadas)) {
+    base.coordenadas = nuevo.coordenadas;
+  }
+
+  if (typeof nuevo.valoracion_media === "number" && nuevo.valoracion_media > 0) {
+    base.valoracion_media = nuevo.valoracion_media;
+  }
+  if (typeof nuevo.num_resenas === "number" && nuevo.num_resenas > 0) {
+    base.num_resenas = nuevo.num_resenas;
+  }
+  if (typeof nuevo.anos_experiencia === "number" && nuevo.anos_experiencia > 0) {
+    base.anos_experiencia = nuevo.anos_experiencia;
+  }
+
+  const camposLista = [
+    "servicios_destacados",
+    "fotos",
+    "youtube_videos",
+    "resenas_empleados",
+    "resenas_clientes",
+    "citaciones",
+    "menciones_medios",
+    "productos",
+    "servicios_detallados",
+    "valor_anadido",
+    "certificaciones",
+  ];
+  for (const campo of camposLista) {
+    if (Array.isArray(nuevo[campo]) && nuevo[campo].length > 0) {
+      base[campo] = nuevo[campo];
+    }
+  }
+
+  if (nuevo.redes_sociales && typeof nuevo.redes_sociales === "object") {
+    const limpias: Record<string, string> = {};
+    for (const [k, v] of Object.entries(nuevo.redes_sociales as Record<string, unknown>)) {
+      if (textoNoVacio(v)) limpias[k] = v.trim();
+    }
+    if (Object.keys(limpias).length > 0) {
+      base.redes_sociales = { ...(base.redes_sociales || {}), ...limpias };
+    }
+  }
+
+  // Conservar siempre las marcas editoriales del catálogo estático
+  if (estatico && (estatico as Record<string, any>).destacado) base.destacado = true;
+  if (estatico && (estatico as Record<string, any>).super_destacado) base.super_destacado = true;
+  if (estatico && (estatico as Record<string, any>).destacado_alcance) {
+    base.destacado_alcance = (estatico as Record<string, any>).destacado_alcance;
+  }
+
+  return base as T;
+}
+
 /**
  * Une el JSON estático con fichas aprobadas de Supabase.
- * Una reclamación no llega aquí: no es una ficha nueva.
- * Si el slug o la dirección ya están en el JSON, no se duplica.
+ * - Si un slug ya existe en el JSON (misma categoría), NO duplica: fusiona los
+ *   cambios editados por el propietario en Supabase conservando `destacado` /
+ *   `super_destacado` y cualquier metadato estático que Supabase no rellene.
+ * - Si otra ficha comparte exactamente la misma dirección normalizada en la
+ *   misma categoría con otro slug, evita duplicarla.
  */
 export function fusionarNegocios<T extends NegocioPublicable>(
   estaticos: T[],
   aprobados: T[],
 ): T[] {
-  const slugs = new Set(estaticos.map((n) => `${n.slug}__${n.categoria_slug}`));
-  const dirs = new Set(
-    estaticos
-      .filter((n) => n.direccion)
-      .map((n) => `${normaliza(n.direccion)}__${n.categoria_slug}`),
-  );
-  const nuevos = aprobados.filter((n) => {
-    if (!n.slug || !n.categoria_slug) return false;
-    if (slugs.has(`${n.slug}__${n.categoria_slug}`)) return false;
-    if (n.direccion && dirs.has(`${normaliza(n.direccion)}__${n.categoria_slug}`)) return false;
-    return true;
-  });
-  return [...estaticos, ...nuevos];
+  const resultado = [...estaticos];
+  const indicePorSlug = new Map<string, number>();
+  const dirs = new Set<string>();
+
+  for (let i = 0; i < resultado.length; i++) {
+    const n = resultado[i];
+    indicePorSlug.set(`${n.slug}__${n.categoria_slug}`, i);
+    if (n.direccion) {
+      dirs.add(`${normaliza(n.direccion)}__${n.categoria_slug}`);
+    }
+  }
+
+  for (const n of aprobados) {
+    if (!n.slug || !n.categoria_slug) continue;
+    const claveSlug = `${n.slug}__${n.categoria_slug}`;
+    const idx = indicePorSlug.get(claveSlug);
+    if (idx !== undefined) {
+      resultado[idx] = combinarFicha(resultado[idx], n);
+      continue;
+    }
+    const claveDir = n.direccion ? `${normaliza(n.direccion)}__${n.categoria_slug}` : "";
+    if (claveDir && dirs.has(claveDir)) continue;
+
+    indicePorSlug.set(claveSlug, resultado.length);
+    if (claveDir) dirs.add(claveDir);
+    resultado.push(n);
+  }
+
+  return resultado;
 }
 
 export function buscarEnIndice(

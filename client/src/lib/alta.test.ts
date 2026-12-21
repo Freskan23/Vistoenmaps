@@ -88,6 +88,74 @@ describe("barrio y fusión", () => {
     const unidos = fusionarNegocios(json, aprobados);
     expect(unidos.map((n) => n.slug)).toEqual(["yoteabro-madrid", "mmv-estudio-malaga"]);
   });
+
+  it("refleja los cambios editados por el propietario en Supabase y conserva destacado y metadatos estáticos", () => {
+    const json = [
+      {
+        nombre: "Webker",
+        slug: "webker-vitoria",
+        categoria_slug: "marketing-diseno",
+        ciudad_slug: "vitoria",
+        barrio_slug: "centro",
+        direccion: "",
+        telefono: "",
+        horario: "",
+        web: undefined as string | undefined,
+        descripcion: "Descripción original",
+        coordenadas: { lat: 42.8439037, lng: -2.6679782 },
+        valoracion_media: 4.9,
+        num_resenas: 35,
+        servicios_destacados: ["Diseño web"],
+        url_google_maps: "https://www.google.com/maps/place/Webker",
+        destacado: true,
+        super_destacado: true,
+        destacado_alcance: "comunidad" as const,
+        meta_descripcion: "Meta original",
+      },
+    ];
+    const aprobados = [
+      {
+        nombre: "Webker | Diseño Web y SEO",
+        slug: "webker-vitoria",
+        categoria_slug: "marketing-diseno",
+        ciudad_slug: "vitoria",
+        barrio_slug: "centro",
+        direccion: "C. Jesús Guridi, 1, 01004 Vitoria-Gasteiz",
+        telefono: "945 49 20 30",
+        horario: "Lunes a viernes 9:00-18:00",
+        web: "https://webker.es",
+        descripcion: "Agencia de diseño web y SEO local en Vitoria.",
+        coordenadas: { lat: 0, lng: 0 },
+        valoracion_media: 0,
+        num_resenas: 0,
+        servicios_destacados: [],
+        url_google_maps: "",
+        destacado: false,
+        super_destacado: false,
+      },
+    ];
+
+    const unidos = fusionarNegocios(json, aprobados);
+    expect(unidos).toHaveLength(1);
+    const merged = unidos[0];
+    // Cambios del propietario aplicados
+    expect(merged.nombre).toBe("Webker | Diseño Web y SEO");
+    expect(merged.direccion).toBe("C. Jesús Guridi, 1, 01004 Vitoria-Gasteiz");
+    expect(merged.telefono).toBe("945 49 20 30");
+    expect(merged.horario).toBe("Lunes a viernes 9:00-18:00");
+    expect(merged.web).toBe("https://webker.es");
+    expect(merged.descripcion).toBe("Agencia de diseño web y SEO local en Vitoria.");
+    // Metadatos y destacados estáticos conservados cuando Supabase no los trae o están vacíos
+    expect(merged.destacado).toBe(true);
+    expect(merged.super_destacado).toBe(true);
+    expect(merged.destacado_alcance).toBe("comunidad");
+    expect(merged.meta_descripcion).toBe("Meta original");
+    expect(merged.coordenadas).toEqual({ lat: 42.8439037, lng: -2.6679782 });
+    expect(merged.valoracion_media).toBe(4.9);
+    expect(merged.num_resenas).toBe(35);
+    expect(merged.servicios_destacados).toEqual(["Diseño web"]);
+    expect(merged.url_google_maps).toBe("https://www.google.com/maps/place/Webker");
+  });
 });
 
 describe("buscarEnIndice", () => {

@@ -92,7 +92,7 @@ function mapFila(sn: Record<string, any>): Negocio {
     coordenadas: { lat: sn.lat || 0, lng: sn.lng || 0 },
     valoracion_media: sn.valoracion_media || 0,
     num_resenas: sn.num_resenas || 0,
-    servicios_destacados: sn.servicios_destacados || (sn.descripcion ? [sn.descripcion] : []),
+    servicios_destacados: Array.isArray(sn.servicios_destacados) && sn.servicios_destacados.length > 0 ? sn.servicios_destacados : [],
     url_google_maps: sn.url_google_maps || '',
     descripcion: sn.descripcion || undefined,
     email: sn.email || undefined,

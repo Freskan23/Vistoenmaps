@@ -24,6 +24,8 @@ import {
 import KitResenasQr from '@/components/KitResenasQr';
 import { cn } from '@/lib/utils';
 import { estadoFrescura, etiquetaFrescura } from '../../../../shared/frescura.mjs';
+import { cargarCategoria } from '@/data/negociosPorCategoria';
+import { ciudades as staticCiudades } from '@/data';
 
 interface Negocio {
   id: string;
@@ -140,31 +142,76 @@ export default function AdminNegociosPage() {
       const valor = esReclamacion
         ? (nuevoEstado === 'aprobado' ? 'aprobada' : 'rechazada')
         : nuevoEstado;
-      const { data:actualizado,error } = await supabase
-        .from(esReclamacion ? 'reclamaciones' : 'negocios')
-        .update({ estado: valor,motivo_rechazo:nuevoEstado==='rechazado'?(motivo||'').trim().slice(0,500):null })
-        .eq('id', id).select('id').single();
 
-      if (error||!actualizado) throw error||new Error('No se confirmó la actualización');
+      if (esReclamacion && nuevoEstado === 'aprobado') {
+        if (!session?.access_token) throw new Error('Inicia sesión de nuevo para aprobar y vincular');
+        const claimRow = negocios.find((n) => n.id === id);
+        let datosEstaticos: Record<string, any> | undefined;
+        const catSlug = claimRow?.ficha_categoria_slug || claimRow?.categoria_slug || '';
+        const fichaSlug = claimRow?.ficha_slug || claimRow?.slug || '';
+        const ciuSlug = claimRow?.ficha_ciudad_slug || claimRow?.ciudad_slug || '';
+        if (catSlug && fichaSlug) {
+          try {
+            const listaCat = await cargarCategoria(catSlug);
+            const encontrado = listaCat.find((f) => f.slug === fichaSlug);
+            const ciuInfo = staticCiudades.find((c) => c.slug === ciuSlug);
+            if (encontrado || ciuInfo) {
+              datosEstaticos = {
+                ...(encontrado || {}),
+                ciudad_nombre: ciuInfo?.nombre || claimRow?.ciudad_nombre || undefined,
+                provincia: ciuInfo?.provincia || undefined,
+                comunidad: ciuInfo?.comunidad_autonoma || undefined,
+              };
+            }
+          } catch { /* el servidor tiene respaldo remoto */ }
+        }
 
-      setNegocios((prev) =>
-        prev.map((n) => (n.id === id ? { ...n, estado: valor } : n))
-      );
+        const resp = await fetch('/api/reclamaciones-aprobadas', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + session.access_token,
+          },
+          body: JSON.stringify({
+            accion: 'aprobar',
+            reclamacion_id: id,
+            datos_estaticos: datosEstaticos,
+          }),
+        });
+        const body = await resp.json().catch(() => ({}));
+        if (!resp.ok || !body.ok) {
+          throw new Error(body.error || 'No se pudo aprobar y vincular la reclamación');
+        }
 
-      if (!esReclamacion && nuevoEstado === 'aprobado') {
-        setEmailEstados(v=>({...v,[id]:"pendiente"}));
-        await enviarAprobacion(id);
+        setNegocios((prev) =>
+          prev.map((n) => (n.id === id ? { ...n, estado: 'aprobada' } : n))
+        );
+        toast.success('Reclamación aprobada y vinculada al panel del propietario sin duplicar la ficha.');
+      } else {
+        const { data:actualizado,error } = await supabase
+          .from(esReclamacion ? 'reclamaciones' : 'negocios')
+          .update({ estado: valor,motivo_rechazo:nuevoEstado==='rechazado'?(motivo||'').trim().slice(0,500):null })
+          .eq('id', id).select('id').single();
+
+        if (error||!actualizado) throw error||new Error('No se confirmó la actualización');
+
+        setNegocios((prev) =>
+          prev.map((n) => (n.id === id ? { ...n, estado: valor } : n))
+        );
+
+        if (!esReclamacion && nuevoEstado === 'aprobado') {
+          setEmailEstados(v=>({...v,[id]:"pendiente"}));
+          await enviarAprobacion(id);
+        }
+
+        toast.success(
+          esReclamacion
+            ? 'Reclamación rechazada'
+            : (nuevoEstado === 'aprobado'
+              ? 'Negocio aprobado. Ya se ve en el directorio.'
+              : 'Negocio rechazado')
+        );
       }
-
-      toast.success(
-        esReclamacion
-          ? (nuevoEstado === 'aprobado'
-            ? 'Reclamación aprobada. La ficha que ya existía no se duplica.'
-            : 'Reclamación rechazada')
-          : (nuevoEstado === 'aprobado'
-            ? 'Negocio aprobado. Ya se ve en el directorio.'
-            : 'Negocio rechazado')
-      );
     } catch (err) {
       console.error('Error actualizando estado:', err);
       toast.error('Error al actualizar el estado');
@@ -366,7 +413,7 @@ export default function AdminNegociosPage() {
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="font-semibold text-white/90 truncate">{neg.nombre}{neg.origen === 'agencia_csv' && <span className="ml-2 inline-flex items-center rounded-full bg-sky-500/20 border border-sky-400/30 px-2 py-0.5 text-[10px] font-semibold text-sky-300 align-middle">Agencia CSV</span>}{neg.origen === 'mcp' && <span className="ml-2 inline-flex items-center rounded-full bg-purple-500/20 border border-purple-400/30 px-2 py-0.5 text-[10px] font-semibold text-purple-300 align-middle">MCP</span>}</p>
+                        <p className="font-semibold text-white/90 truncate">{neg.nombre}{neg.origen === 'agencia_csv' && <span className="ml-2 inline-flex items-center rounded-full bg-sky-500/20 border border-sky-400/30 px-2 py-0.5 text-[10px] font-semibold text-sky-300 align-middle">Agencia CSV</span>}{neg.origen === 'mcp' && <span className="ml-2 inline-flex items-center rounded-full bg-purple-500/20 border border-purple-400/30 px-2 py-0.5 text-[10px] font-semibold text-purple-300 align-middle">MCP</span>}{neg.origen === 'reclamacion' && <span className="ml-2 inline-flex items-center rounded-full bg-emerald-500/20 border border-emerald-400/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 align-middle">Reclamada</span>}</p>
                         {estadoBadge(neg.estado)}
                         {esFichaAprobada(neg) && (
                           <span title="Última confirmación de datos por el propietario" className={cn('inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold', estadoFrescura(neg.datos_confirmados_at).estado === 'al_dia' ? 'bg-emerald-500/15 text-emerald-300' : estadoFrescura(neg.datos_confirmados_at).estado === 'revisar' ? 'bg-red-500/15 text-red-300' : 'bg-amber-500/15 text-amber-300')}>{etiquetaFrescura(neg.datos_confirmados_at)}</span>
