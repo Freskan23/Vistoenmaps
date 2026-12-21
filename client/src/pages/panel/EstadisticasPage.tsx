@@ -56,7 +56,7 @@ export default function EstadisticasPage({ admin = false }: { admin?: boolean })
       const json = await res.json();
       setDatos(json);
       setError("");
-      if (!ruta && json.rutas?.[0]) setRuta(json.rutas[0]);
+      if (!admin && !ruta && json.rutas?.length === 1) setRuta(json.rutas[0]);
     };
     void cargar();
   }, [loading, session?.access_token, token, ruta, user?.id]);

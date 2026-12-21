@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { agregar, rutaValida } from "../shared/metricas.mjs";
+import { agregar, rankingRutas, resumenGlobal, rutaValida } from "../shared/metricas.mjs";
 
 const URL = process.env.VITE_SUPABASE_URL || "";
 const ANON = process.env.VITE_SUPABASE_ANON_KEY || "";
@@ -100,23 +100,44 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
   if (!admin && !userId && !magico) return res.status(401).json({ error: "acceso" });
 
-  const pedida = typeof req.query.ruta === "string" ? req.query.ruta : "";
+  const pedida = typeof req.query.ruta === "string" ? req.query.ruta.trim() : "";
   const propias = admin ? [] : await rutasDe(db, userId, email);
   if (!admin && pedida && !propias.includes(pedida)) return res.status(403).json({ error: "ficha" });
+
   const desde = new Date();
   desde.setUTCDate(desde.getUTCDate() - 90);
-  let consulta = db.from("vem_eventos_dia").select("dia,ruta,tipo,slot,total").gte("dia", desde.toISOString().slice(0, 10)).limit(5000);
-  if (pedida) consulta = consulta.eq("ruta", pedida);
-  else if (!admin) consulta = consulta.in("ruta", propias.length ? propias : ["/_ninguna"]);
+  const desdeIso = desde.toISOString().slice(0, 10);
+
+  let consulta = db
+    .from("vem_eventos_dia")
+    .select("dia,ruta,tipo,slot,total")
+    .gte("dia", desdeIso)
+    .limit(20000);
+  if (!admin) {
+    consulta = consulta.in("ruta", propias.length ? propias : ["/_ninguna"]);
+  }
+
   const { data, error } = await consulta;
   if (error) return res.status(500).json({ error: "lectura" });
-  const filas = data || [];
-  const { data: reglas } = await db.from("vem_mail_reglas").select("clave,activo").in("clave", ["informe_negocio", "informe_publicidad"]);
+
+  const filasTodas = data || [];
+  const ranking = rankingRutas(filasTodas);
+  const filasFiltradas = pedida ? filasTodas.filter((f) => f.ruta === pedida) : filasTodas;
+
+  const { data: reglas } = await db
+    .from("vem_mail_reglas")
+    .select("clave,activo")
+    .in("clave", ["informe_negocio", "informe_publicidad"]);
+
   return res.status(200).json({
-    rutas: admin ? [...new Set(filas.map((f) => f.ruta))].slice(0, 200) : propias,
-    dia: agregar(filas, "dia"),
-    semana: agregar(filas, "semana"),
-    mes: agregar(filas, "mes"),
+    desde: desdeIso,
+    rutaActiva: pedida || null,
+    rutas: admin ? ranking.map((r) => r.ruta).slice(0, 500) : propias,
+    resumen: resumenGlobal(filasFiltradas),
+    topRutas: admin ? ranking.slice(0, 200) : ranking,
+    dia: agregar(filasFiltradas, "dia"),
+    semana: agregar(filasFiltradas, "semana"),
+    mes: agregar(filasFiltradas, "mes"),
     informes: {
       informe_negocio: reglas?.find((r) => r.clave === "informe_negocio")?.activo === true,
       informe_publicidad: reglas?.find((r) => r.clave === "informe_publicidad")?.activo === true,

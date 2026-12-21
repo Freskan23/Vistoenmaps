@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { esBot, eventoValido, ctr, agregar } from "../shared/metricas.mjs";
+import { esBot, eventoValido, ctr, agregar, resumenGlobal, rankingRutas } from "../shared/metricas.mjs";
 
 test("rechaza bots y acepta un navegador", () => {
   assert.equal(esBot(""), true);
@@ -24,4 +24,27 @@ test("agrupa por día y por mes", () => {
   const dias = agregar(filas, "dia");
   assert.equal(dias[0].ctr, 20);
   assert.equal(agregar(filas, "mes")[0].impresiones, 15);
+});
+
+test("calcula resumenGlobal y rankingRutas correctamente", () => {
+  const filas = [
+    { dia: "2026-12-18", ruta: "/alta", tipo: "alta_vista", total: 50 },
+    { dia: "2026-12-18", ruta: "/cerrajeros/madrid/centro/uno", tipo: "visita_ficha", total: 5 },
+    { dia: "2026-12-18", ruta: "/cerrajeros/madrid/centro/uno", tipo: "impresion_destacado", total: 10 },
+    { dia: "2026-12-18", ruta: "/cerrajeros/madrid/centro/uno", tipo: "clic_web", total: 2 },
+    { dia: "2026-12-19", ruta: "/pintores/bilbao/centro/dos", tipo: "visita_ficha", total: 8 },
+  ];
+  const res = resumenGlobal(filas);
+  assert.equal(res.visitas, 13);
+  assert.equal(res.impresiones, 10);
+  assert.equal(res.clics, 2);
+  assert.equal(res.ctr, 20);
+  assert.equal(res.totalEventos, 75);
+  assert.equal(res.rutasConActividad, 3);
+
+  const rank = rankingRutas(filas);
+  assert.equal(rank[0].ruta, "/pintores/bilbao/centro/dos");
+  assert.equal(rank[1].ruta, "/cerrajeros/madrid/centro/uno");
+  assert.equal(rank[1].ctr, 20);
+  assert.equal(rank[2].ruta, "/alta");
 });
