@@ -76,7 +76,7 @@ function textoDe(valor: unknown): string {
 }
 
 async function leerRecibido(emailId: string): Promise<{ ok: boolean; transitorio: boolean; datos: Record<string, unknown> | null }> {
-  const key = process.env.RESEND_API_KEY;
+  const key = process.env.RESEND_RECEIVING_API_KEY || process.env.RESEND_API_KEY;
   if (!key || !/^[A-Za-z0-9_-]{8,80}$/.test(emailId)) return { ok: false, transitorio: !key, datos: null };
   try {
     const respuesta = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(emailId)}?html_format=cid`, {
@@ -84,11 +84,15 @@ async function leerRecibido(emailId: string): Promise<{ ok: boolean; transitorio
       signal: AbortSignal.timeout(8000),
     });
     if (respuesta.ok) {
-      const datos = await respuesta.json().catch(() => null);
-      return { ok: true, transitorio: false, datos: datos && typeof datos === "object" ? datos as Record<string, unknown> : null };
+      const json = await respuesta.json().catch(() => null);
+      const raw = json && typeof json === "object" ? (json as Record<string, unknown>) : null;
+      const datos = raw && raw.data && typeof raw.data === "object" ? (raw.data as Record<string, unknown>) : raw;
+      return { ok: true, transitorio: false, datos };
     }
+    console.error("[correo] resend receiving status", respuesta.status, emailId);
     return { ok: false, transitorio: respuesta.status === 429 || respuesta.status >= 500, datos: null };
-  } catch {
+  } catch (error) {
+    console.error("[correo] resend receiving error", emailId, error instanceof Error ? error.message : String(error));
     return { ok: false, transitorio: true, datos: null };
   }
 }

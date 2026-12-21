@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useSearch } from "wouter";
-import { Archive, ArchiveRestore, ArrowLeft, Loader2, Mail, MailOpen, Paperclip, PenLine, Search, Send } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowLeft, ChevronDown, Loader2, Mail, MailOpen, Paperclip, PenLine, Reply, Search, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import AdminLayout from "@/components/AdminLayout";
 import { useAuth } from "@/context/AuthContext";
@@ -85,6 +85,29 @@ function htmlCorreoSeguro(html: string): string {
   return doc.body.innerHTML;
 }
 
+function separarCita(texto: string): { principal: string; cita: string } {
+  const normalizado = texto.replace(/\r\n/g, "\n");
+  const patrones = [
+    /\n\s*-{2,}\s*Mensaje original\s*-{2,}/i,
+    /\n\s*-{2,}\s*Original Message\s*-{2,}/i,
+    /\n\s*El\s+[^\n]{8,120}\s+escribi[oó]:\s*\n/i,
+    /\n\s*On\s+[^\n]{8,120}\s+wrote:\s*\n/i,
+    /\n\s*De:\s+[^\n]+\n\s*Enviado el:\s+/i,
+  ];
+  let corte = -1;
+  for (const patron of patrones) {
+    const match = patron.exec(normalizado);
+    if (match && match.index > 0 && (corte === -1 || match.index < corte)) {
+      corte = match.index;
+    }
+  }
+  if (corte === -1) return { principal: normalizado.trim(), cita: "" };
+  const principal = normalizado.slice(0, corte).trim();
+  const cita = normalizado.slice(corte).trim();
+  if (!principal) return { principal: normalizado.trim(), cita: "" };
+  return { principal, cita };
+}
+
 function tiempo(iso: string | null): string {
   if (!iso) return "";
   const fecha = new Date(iso);
@@ -166,6 +189,10 @@ export default function AdminCorreoPage() {
     const timer = window.setTimeout(() => setQLista(q.trim()), 250);
     return () => window.clearTimeout(timer);
   }, [q]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [hiloId, nuevo]);
 
   function ir(siguiente: Record<string, string>) {
     const query = new URLSearchParams(siguiente);
@@ -365,7 +392,7 @@ function Lista({
   onReintentar: () => void;
 }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-8 lg:pb-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight">Correo</h1>
@@ -455,14 +482,32 @@ function Detalle({
   onEnviar: () => void;
   onAdjunto: (mensajeId: string, adjuntoId: string) => void;
 }) {
+  const [responderAbierto, setResponderAbierto] = useState(false);
+  const composerRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    setResponderAbierto(false);
+  }, [detalle?.hilo.id]);
+
+  function abrirRespuesta() {
+    setResponderAbierto(true);
+    window.requestAnimationFrame(() => {
+      composerRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      textareaRef.current?.focus();
+    });
+  }
+
   if (cargando || !detalle) {
     return <p className="flex items-center gap-2 py-8 text-sm text-white/50"><Loader2 className="h-4 w-4 animate-spin" /> Abriendo hilo…</p>;
   }
   const { hilo, mensajes } = detalle;
   const archivado = hilo.archivado === true;
+  const mostrarFormulario = responderAbierto || respuesta.trim().length > 0;
+
   return (
-    <div className="min-w-0 space-y-4 pb-4">
-      <div className="flex items-center gap-2">
+    <div className="min-w-0 space-y-4 pb-10 lg:pb-6">
+      <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={boton} onClick={onBack} aria-label="Volver a la bandeja">
           <ArrowLeft className="h-4 w-4" />
           Bandeja
@@ -475,31 +520,67 @@ function Detalle({
           <MailOpen className="h-4 w-4" />
           No leído
         </button>
+        <button type="button" className={cn(boton, "ml-auto border-accent/40 bg-accent/15 text-accent hover:bg-accent/25")} onClick={abrirRespuesta}>
+          <Reply className="h-4 w-4" />
+          Responder
+        </button>
       </div>
       <header className="min-w-0">
-        <h1 className="break-words text-xl font-bold">{hilo.asunto || "(sin asunto)"}</h1>
-        <p className="mt-1 break-all text-sm text-white/50">{hilo.contacto_nombre || "Contacto"} · {hilo.contacto_email}</p>
+        <h1 className="break-words text-lg font-bold leading-snug sm:text-xl">{hilo.asunto || "(sin asunto)"}</h1>
+        <p className="mt-1 break-words text-sm text-white/55">
+          {hilo.contacto_nombre ? `${hilo.contacto_nombre} · ` : ""}
+          <span className="break-all">{hilo.contacto_email}</span>
+        </p>
       </header>
-      <ol className="space-y-3">
+      <ol className="space-y-3.5">
         {mensajes.map((mensaje) => {
           const propio = mensaje.direccion === "saliente";
           const html = mensaje.html ? htmlCorreoSeguro(mensaje.html) : "";
           const htmlVisible = html.replace(/<[^>]+>/g, "").trim().length > 0;
+          const textoSeparado = !htmlVisible && mensaje.texto ? separarCita(mensaje.texto) : null;
           const adjuntos = (mensaje.adjuntos || []).filter((item) => item && (item.filename || item.id));
           return (
-            <li key={mensaje.id} className={cn("min-w-0 rounded-2xl border p-3", propio ? "border-accent/30 bg-accent/10" : "border-white/10 bg-white/[0.04]")}>
+            <li
+              key={mensaje.id}
+              className={cn(
+                "min-w-0 rounded-2xl border p-4",
+                propio ? "border-accent/35 bg-accent/[0.11]" : "border-white/15 bg-white/[0.05]",
+              )}
+            >
               <div className="flex items-start justify-between gap-3">
-                <p className="min-w-0 break-words text-sm font-semibold">{propio ? "Tú" : mensaje.de_nombre || mensaje.de_email || "Remitente"}</p>
-                <time className="shrink-0 text-xs text-white/40" dateTime={mensaje.created_at}>{fechaLarga(mensaje.created_at)}</time>
+                <p className="min-w-0 break-words text-sm font-semibold text-white">
+                  {propio ? "Tú" : mensaje.de_nombre || mensaje.de_email || "Remitente"}
+                </p>
+                <time className="shrink-0 text-xs text-white/45" dateTime={mensaje.created_at}>{fechaLarga(mensaje.created_at)}</time>
               </div>
-              <p className="mt-0.5 break-all text-xs text-white/40">
+              <p className="mt-0.5 break-all text-xs text-white/45">
                 {propio ? `Para ${(mensaje.para_emails || []).join(", ")}` : mensaje.de_email}
                 {(mensaje.cc_emails || []).length ? ` · Cc ${(mensaje.cc_emails || []).join(", ")}` : ""}
               </p>
               {htmlVisible ? (
-                <div className="prose-correo mt-3 max-w-full overflow-x-auto break-words text-sm leading-relaxed text-white/90" dangerouslySetInnerHTML={{ __html: html }} />
+                <div
+                  className="prose-correo mt-3 max-w-full overflow-x-auto break-words [overflow-wrap:anywhere] text-[15px] leading-relaxed text-white/95"
+                  dangerouslySetInnerHTML={{ __html: html }}
+                />
+              ) : textoSeparado ? (
+                <div className="mt-3 space-y-3">
+                  <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-[15px] leading-relaxed text-white/95">
+                    {textoSeparado.principal}
+                  </p>
+                  {textoSeparado.cita && (
+                    <details className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-xs text-white/60">
+                      <summary className="flex cursor-pointer list-none items-center gap-1.5 font-medium text-white/70 select-none">
+                        <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+                        Mostrar mensaje citado
+                      </summary>
+                      <p className="mt-2 whitespace-pre-wrap break-words [overflow-wrap:anywhere] border-t border-white/10 pt-2 leading-relaxed text-white/65">
+                        {textoSeparado.cita}
+                      </p>
+                    </details>
+                  )}
+                </div>
               ) : (
-                <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-white/90">{mensaje.texto || "(sin contenido)"}</p>
+                <p className="mt-3 text-sm italic text-white/45">(sin contenido)</p>
               )}
               {adjuntos.length > 0 && (
                 <ul className="mt-3 space-y-2">
@@ -523,20 +604,57 @@ function Detalle({
           );
         })}
       </ol>
-      <form
-        className="sticky bottom-[var(--admin-nav)] z-20 space-y-2 rounded-2xl border border-white/10 bg-[#0c1929]/95 p-3 backdrop-blur"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (respuesta.trim()) onEnviar();
-        }}
-      >
-        <label className="block text-sm font-semibold" htmlFor="respuesta-correo">Responder</label>
-        <textarea id="respuesta-correo" className={cn(campo, "min-h-24 resize-y py-3")} value={respuesta} onChange={(e) => onRespuesta(e.target.value)} placeholder="Escribe la respuesta…" maxLength={20000} />
-        <button type="submit" className={cn(principal, "w-full")} disabled={enviando || !respuesta.trim()}>
-          {enviando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-          {enviando ? "Enviando…" : "Enviar respuesta"}
-        </button>
-      </form>
+
+      <div ref={composerRef} className="pt-1">
+        {!mostrarFormulario && (
+          <button
+            type="button"
+            onClick={abrirRespuesta}
+            className={cn(principal, "w-full lg:hidden")}
+          >
+            <Reply className="h-4 w-4" />
+            Responder a {hilo.contacto_nombre || hilo.contacto_email || "este hilo"}
+          </button>
+        )}
+
+        <form
+          className={cn(
+            "space-y-3 rounded-2xl border border-white/15 bg-white/[0.04] p-4",
+            mostrarFormulario ? "block" : "hidden lg:block",
+          )}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (respuesta.trim()) onEnviar();
+          }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-sm font-semibold text-white" htmlFor="respuesta-correo">Responder</label>
+            {mostrarFormulario && !respuesta.trim() && (
+              <button
+                type="button"
+                onClick={() => setResponderAbierto(false)}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-white/55 hover:bg-white/10 hover:text-white lg:hidden"
+              >
+                <X className="h-3.5 w-3.5" />
+                Cerrar
+              </button>
+            )}
+          </div>
+          <textarea
+            ref={textareaRef}
+            id="respuesta-correo"
+            className={cn(campo, "min-h-28 resize-y py-3")}
+            value={respuesta}
+            onChange={(e) => onRespuesta(e.target.value)}
+            placeholder="Escribe la respuesta…"
+            maxLength={20000}
+          />
+          <button type="submit" className={cn(principal, "w-full")} disabled={enviando || !respuesta.trim()}>
+            {enviando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            {enviando ? "Enviando…" : "Enviar respuesta"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
@@ -553,7 +671,7 @@ function NuevoCorreo({
   const listo = /\S+@\S+\.\S+/.test(borrador.para) && borrador.asunto.trim() && borrador.texto.trim();
   return (
     <form
-      className="space-y-3"
+      className="space-y-3 pb-10 lg:pb-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (listo) onSend();

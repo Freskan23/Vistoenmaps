@@ -168,14 +168,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const mensajeId = String(body.mensajeId || "");
     const adjuntoId = String(body.adjuntoId || "");
     if (!UUID.test(mensajeId) || !/^[A-Za-z0-9_-]{8,80}$/.test(adjuntoId)) return res.status(400).json({ error: "Datos del adjunto" });
-    if (!process.env.RESEND_API_KEY) return res.status(503).json({ error: "Correo no configurado" });
+    const receivingKey = process.env.RESEND_RECEIVING_API_KEY || process.env.RESEND_API_KEY;
+    if (!receivingKey) return res.status(503).json({ error: "Correo no configurado" });
     const { data: mensaje } = await servicio.from("vem_correo_mensajes").select("resend_id,direccion,adjuntos").eq("id", mensajeId).maybeSingle();
     if (!mensaje || mensaje.direccion !== "entrante" || !mensaje.resend_id) return res.status(404).json({ error: "Adjunto no disponible" });
     const lista = Array.isArray(mensaje.adjuntos) ? mensaje.adjuntos : [];
     const existe = lista.some((item) => item && typeof item === "object" && String((item as { id?: string }).id || "") === adjuntoId);
     if (!existe) return res.status(404).json({ error: "Adjunto no disponible" });
     const respuesta = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(mensaje.resend_id)}/attachments/${encodeURIComponent(adjuntoId)}`, {
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+      headers: { Authorization: `Bearer ${receivingKey}` },
       signal: AbortSignal.timeout(8000),
     });
     const json = await respuesta.json().catch(() => ({}));

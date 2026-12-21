@@ -159,7 +159,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const seccion = menuItems.find((item) => item.href !== '/admin' && isActive(item.href))?.label || 'Admin';
 
   return (
-    <div className="min-h-screen flex overflow-x-hidden bg-[#0c1929] [--admin-nav:calc(4.5rem+env(safe-area-inset-bottom))] lg:[--admin-nav:0px] max-lg:pb-[var(--admin-nav)]">
+    <div className="min-h-screen flex overflow-x-clip bg-[#0c1929] [--admin-nav:calc(4.5rem+env(safe-area-inset-bottom))] lg:[--admin-nav:0px] max-lg:pb-[var(--admin-nav)]">
       {/* Ambient gradient orbs */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-[600px] h-[600px] bg-accent/8 rounded-full blur-[120px]" />
