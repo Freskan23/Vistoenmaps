@@ -126,8 +126,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const { data: reglas } = await db
     .from("vem_mail_reglas")
-    .select("clave,activo")
+    .select("clave,activo,disponible")
     .in("clave", ["informe_negocio", "informe_publicidad"]);
+
+  const infNeg = reglas?.find((r) => r.clave === "informe_negocio");
+  const infPub = reglas?.find((r) => r.clave === "informe_publicidad");
+  const informeNegocioActivo = infNeg?.activo === true && infNeg?.disponible !== false;
+  const informePublicidadActivo = infPub?.activo === true && infPub?.disponible !== false;
+  const notaInformes =
+    informeNegocioActivo && informePublicidadActivo
+      ? "Informes mensuales automáticos activos."
+      : informeNegocioActivo || informePublicidadActivo
+        ? "Solo una de las reglas de informes mensuales está activa."
+        : "Las reglas de informes mensuales están pausadas.";
 
   return res.status(200).json({
     desde: desdeIso,
@@ -139,9 +150,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     semana: agregar(filasFiltradas, "semana"),
     mes: agregar(filasFiltradas, "mes"),
     informes: {
-      informe_negocio: reglas?.find((r) => r.clave === "informe_negocio")?.activo === true,
-      informe_publicidad: reglas?.find((r) => r.clave === "informe_publicidad")?.activo === true,
-      nota: "Las reglas siguen inactivas. No se envía ningún informe.",
+      informe_negocio: informeNegocioActivo,
+      informe_publicidad: informePublicidadActivo,
+      nota: notaInformes,
     },
   });
 }

@@ -94,7 +94,7 @@ export default function EstadisticasPage({ admin = false }: { admin?: boolean })
         {!admin && !user && (
           <form onSubmit={pedirEnlace} className="mt-6 rounded-2xl bg-white p-4 shadow-sm space-y-3">
             <h2 className="font-bold">Pedir un enlace por email</h2>
-            <p className="text-sm text-slate-600">Solo se envía si el flag ESTADISTICAS_EMAIL_ACTIVO está activo. Si no, entra en tu cuenta.</p>
+            <p className="text-sm text-slate-600">Te enviaremos un enlace temporal (válido durante 7 días) al correo asociado a tu ficha.</p>
             <input className="w-full rounded-lg border p-2" type="email" required placeholder="tu@correo.com" value={email} onChange={(e) => setEmail(e.target.value)} />
             <input className="w-full rounded-lg border p-2" required placeholder="/categoria/ciudad/barrio/slug" value={ruta} onChange={(e) => setRuta(e.target.value)} />
             <button className="rounded-full bg-[#1B4965] text-white px-4 py-2 text-sm" type="submit">Pedir enlace</button>

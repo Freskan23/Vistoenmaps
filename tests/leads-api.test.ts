@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import handler from "../api/leads";
+import handler, { construirNotaLeads } from "../api/leads";
 import { admitePresupuestoGestionado as sharedAdmite } from "../shared/leads.mjs";
 import { admitePresupuestoGestionado as clientAdmite } from "../client/src/lib/leads";
 
@@ -55,5 +55,19 @@ describe("api/leads", () => {
     for (const slug of ["reformas", "cerrajeros", "fontaneros", "dentistas", "psicologos", "desconocido"]) {
       expect(sharedAdmite(slug)).toBe(clientAdmite(slug));
     }
+  });
+  it("oculta la nota de aviso cuando lead_negocio y lead_recordatorio están activas", () => {
+    expect(
+      construirNotaLeads([
+        { clave: "lead_negocio", activo: true, disponible: true },
+        { clave: "lead_recordatorio", activo: true, disponible: true },
+      ]),
+    ).toBe("");
+    expect(
+      construirNotaLeads([
+        { clave: "lead_negocio", activo: false, disponible: false },
+        { clave: "lead_recordatorio", activo: false, disponible: false },
+      ]),
+    ).toContain("siguen inactivas");
   });
 });

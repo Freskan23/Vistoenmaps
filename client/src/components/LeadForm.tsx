@@ -29,7 +29,7 @@ export default function LeadForm({ ruta, categoria, ciudad, negocio }: { ruta: s
   }
 
   if (!admitePresupuestoGestionado(categoria)) return null;
-  if (ok) return <p className="text-sm text-emerald-800">Solicitud guardada. Solo llegará a un profesional si ha autorizado recibir contactos. Ahora mismo ese envío está apagado.</p>;
+  if (ok) return <p className="text-sm text-emerald-800">Solicitud enviada correctamente. Si el profesional tiene activada la recepción de presupuestos, la recibirá en su correo.</p>;
   return (
     <form onSubmit={enviar} className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
       <h2 className="font-bold">Pedir presupuesto</h2>

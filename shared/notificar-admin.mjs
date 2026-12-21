@@ -185,6 +185,51 @@ export function construirEmailLoteAgencia({
   return { subject, html };
 }
 
+
+export function construirEmailNuevoLead({
+  nombre,
+  email,
+  telefono,
+  mensaje,
+  categoria,
+  ciudad,
+  negocioSlug,
+  ruta,
+  enviadoAlNegocio = false,
+}) {
+  const etiqueta = negocioSlug || `${categoria || "presupuesto"}${ciudad ? ` en ${ciudad}` : ""}`;
+  const subject = `Nueva solicitud de presupuesto: ${etiqueta}`;
+  const rutaLimpia = typeof ruta === "string" && ruta.startsWith("/") ? ruta : "";
+  const urlFicha = rutaLimpia ? `${SITE_URL}${rutaLimpia}` : SITE_URL;
+
+  const filasHtml = [
+    filaTabla("Cliente", nombre || "No indicado"),
+    filaTabla("Email", email || "No indicado"),
+    filaTabla("Teléfono", telefono || "No indicado"),
+    filaTabla("Categoría", categoria || ""),
+    filaTabla("Ciudad", ciudad || ""),
+    filaTabla("Negocio", negocioSlug || "Solicitud general de zona"),
+    filaTabla("Envío al negocio", enviadoAlNegocio ? "Enviado por correo (recordatorio 48 h programado)" : "Pendiente de asignación en admin"),
+  ].join("");
+
+  const bloqueExtraHtml = `<div style="margin-top:14px;background:#ffffff;border:1px solid #e2e8f0;border-left:3px solid #c45b28;border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.55;color:#1e293b;">
+    ${escaparHtml(mensaje || "")}
+  </div>`;
+
+  const html = envolverEmail({
+    titulo: "Nueva solicitud de presupuesto",
+    subtitulo: etiqueta,
+    filasHtml,
+    bloqueExtraHtml,
+    estadoTexto: enviadoAlNegocio ? "Enviada al negocio" : "Nueva solicitud",
+    ctaTexto: "Ver solicitudes en Admin",
+    ctaUrl: `${SITE_URL}/admin/leads`,
+    enlaceSecundario: rutaLimpia ? { texto: "Ver página de origen", url: urlFicha } : null,
+  });
+
+  return { subject, html };
+}
+
 export async function enviarEmailAdmin({
   subject,
   html,

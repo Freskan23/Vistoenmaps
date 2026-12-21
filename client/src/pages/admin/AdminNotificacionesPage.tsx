@@ -8,7 +8,13 @@ import {
   Store,
   CheckCircle2,
   RefreshCw,
+  Star,
+  FileSpreadsheet,
+  BadgeCheck,
+  Mail,
+  ArrowRight,
 } from 'lucide-react';
+import { Link } from 'wouter';
 import { cn } from '@/lib/utils';
 
 interface Notificacion {
@@ -228,7 +234,7 @@ export default function AdminNotificacionesPage() {
                               ? '/admin/correo'
                               : '/admin/negocios'
                       }
-                      onClick={(e) => {
+                      onClick={(e: React.MouseEvent) => {
                         e.stopPropagation();
                         if (!n.leida) void marcarLeida(n.id);
                       }}
