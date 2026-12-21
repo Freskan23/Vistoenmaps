@@ -14,6 +14,10 @@ import {
   normalizarTelefonoDigitos,
   type NegocioNormalizadoCsv,
 } from "../shared/agencias-csv.mjs";
+import {
+  construirEmailLoteAgencia,
+  enviarEmailAdmin,
+} from "../shared/notificar-admin.mjs";
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || "";
 const SUPABASE_ANON = process.env.VITE_SUPABASE_ANON_KEY || "";
@@ -672,6 +676,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             },
             leida: false,
           })
+        : Promise.resolve(),
+      creadas + actualizadas > 0
+        ? enviarEmailAdmin(
+            construirEmailLoteAgencia({
+              agenciaNombre: agencia.nombre,
+              agenciaEmail: agencia.email || user.email || "",
+              archivoNombre,
+              creadas,
+              actualizadas,
+              omitidas,
+              errores,
+              estadoPublicacion,
+            })
+          )
         : Promise.resolve(),
     ]);
 

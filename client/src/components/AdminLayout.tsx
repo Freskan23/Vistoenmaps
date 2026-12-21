@@ -35,7 +35,7 @@ type ItemNav = {
   label: string;
   href: string;
   icon: typeof Mail;
-  badge?: 'pendientes' | 'correo';
+  badge?: 'pendientes' | 'opiniones' | 'notificaciones' | 'correo';
 };
 
 const menuItems: ItemNav[] = [
@@ -56,7 +56,7 @@ const menuItems: ItemNav[] = [
     icon: Store,
     badge: 'pendientes' as const,
   },
-  {label: 'Reseñas', href: '/admin/opiniones', icon: Star},
+  {label: 'Reseñas', href: '/admin/opiniones', icon: Star, badge: 'opiniones' as const},
   {label: 'Publicidad', href: '/admin/patrocinios', icon: Store},
   {label: 'Destacados', href: '/admin/destacados', icon: BadgeCheck},
   {label: 'Estadísticas', href: '/admin/estadisticas', icon: BarChart3},
@@ -82,6 +82,7 @@ const menuItems: ItemNav[] = [
     label: 'Notificaciones',
     href: '/admin/notificaciones',
     icon: Bell,
+    badge: 'notificaciones' as const,
   },
   {
     label: 'Configuracion',
@@ -96,7 +97,7 @@ const navMovil: ItemNav[] = [
   { label: 'Leads', href: '/admin/leads', icon: Inbox },
   { label: 'Destacados', href: '/admin/destacados', icon: BadgeCheck },
   { label: 'Estadísticas', href: '/admin/estadisticas', icon: BarChart3 },
-  { label: 'Guías', href: '/admin/guias', icon: Newspaper },
+  { label: 'Reseñas', href: '/admin/opiniones', icon: Star, badge: 'opiniones' },
 ];
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
@@ -104,6 +105,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const [location, setLocation] = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
+  const [opinionesPendientes, setOpinionesPendientes] = useState(0);
+  const [notifsSinLeer, setNotifsSinLeer] = useState(0);
   const [correoSinLeer, setCorreoSinLeer] = useState(0);
 
   useEffect(() => {
@@ -114,13 +117,27 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   useEffect(() => {
     if (loading || !user || !isAdmin) return;
-    Promise.all([
-      supabase.from('negocios').select('id', { count: 'exact', head: true }).eq('estado', 'pendiente'),
-      supabase.from('reclamaciones').select('id', { count: 'exact', head: true }).eq('estado', 'pendiente'),
-    ]).then(([neg, rec]) => {
-      setPendingCount((neg.count || 0) + (rec.count || 0));
-    });
-  }, [loading, user, isAdmin]);
+    let vivo = true;
+    const cargarContadores = () => {
+      void Promise.all([
+        supabase.from('negocios').select('id', { count: 'exact', head: true }).eq('estado', 'pendiente'),
+        supabase.from('reclamaciones').select('id', { count: 'exact', head: true }).eq('estado', 'pendiente'),
+        supabase.from('opiniones_vem').select('id', { count: 'exact', head: true }).eq('estado', 'pendiente'),
+        supabase.from('notificaciones_admin').select('id', { count: 'exact', head: true }).eq('leida', false),
+      ]).then(([neg, rec, opi, notifs]) => {
+        if (!vivo) return;
+        setPendingCount((neg.count || 0) + (rec.count || 0));
+        setOpinionesPendientes(opi.count || 0);
+        setNotifsSinLeer(notifs.count || 0);
+      });
+    };
+    cargarContadores();
+    const id = window.setInterval(cargarContadores, 45000);
+    return () => {
+      vivo = false;
+      window.clearInterval(id);
+    };
+  }, [loading, user, isAdmin, location]);
 
   useEffect(() => {
     if (loading || !user || !isAdmin) return;
@@ -157,8 +174,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     return location.startsWith(href);
   };
 
-  const cuenta = (badge?: 'pendientes' | 'correo') => {
+  const cuenta = (badge?: 'pendientes' | 'opiniones' | 'notificaciones' | 'correo') => {
     if (badge === 'pendientes') return pendingCount;
+    if (badge === 'opiniones') return opinionesPendientes;
+    if (badge === 'notificaciones') return notifsSinLeer;
     if (badge === 'correo') return correoSinLeer;
     return 0;
   };
@@ -295,7 +314,19 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             <Menu className="w-5 h-5 text-white/70" />
           </button>
           <EyeLogo size={28} />
-          <span className="min-w-0 truncate text-sm font-bold text-white">{seccion}</span>
+          <span className="min-w-0 flex-1 truncate text-sm font-bold text-white">{seccion}</span>
+          <Link
+            href="/admin/notificaciones"
+            aria-label="Notificaciones"
+            className="relative flex min-h-11 min-w-11 items-center justify-center rounded-xl hover:bg-white/10 transition-colors"
+          >
+            <Bell className="w-5 h-5 text-white/70" />
+            {notifsSinLeer > 0 && (
+              <span className="absolute right-1.5 top-1.5 min-w-[16px] rounded-full bg-accent px-1 text-center text-[9px] font-bold leading-4 text-white">
+                {notifsSinLeer > 99 ? '99+' : notifsSinLeer}
+              </span>
+            )}
+          </Link>
         </header>
 
         {/* Page content */}

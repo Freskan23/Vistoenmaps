@@ -194,6 +194,14 @@ export default function AdminNotificacionesPage() {
                 >
                   {n.tipo === 'nuevo_negocio' ? (
                     <Store className={cn('w-5 h-5', n.leida ? 'text-white/30' : 'text-accent')} />
+                  ) : n.tipo === 'nueva_opinion' ? (
+                    <Star className={cn('w-5 h-5', n.leida ? 'text-white/30' : 'text-accent')} />
+                  ) : n.tipo === 'agencia_lote' ? (
+                    <FileSpreadsheet className={cn('w-5 h-5', n.leida ? 'text-white/30' : 'text-accent')} />
+                  ) : n.tipo === 'reclamacion' ? (
+                    <BadgeCheck className={cn('w-5 h-5', n.leida ? 'text-white/30' : 'text-accent')} />
+                  ) : n.tipo === 'correo_entrante' ? (
+                    <Mail className={cn('w-5 h-5', n.leida ? 'text-white/30' : 'text-accent')} />
                   ) : (
                     <Bell className={cn('w-5 h-5', n.leida ? 'text-white/30' : 'text-accent')} />
                   )}
@@ -208,6 +216,33 @@ export default function AdminNotificacionesPage() {
                       {(n.datos as Record<string, string>).ciudad}
                       {(n.datos as Record<string, string>).provincia && `, ${(n.datos as Record<string, string>).provincia}`}
                     </p>
+                  )}
+                  {(n.tipo === 'nueva_opinion' || n.tipo === 'nuevo_negocio' || n.tipo === 'reclamacion' || n.tipo === 'agencia_lote' || n.tipo === 'correo_entrante') && (
+                    <Link
+                      href={
+                        n.tipo === 'nueva_opinion'
+                          ? '/admin/opiniones'
+                          : n.tipo === 'agencia_lote'
+                            ? '/admin/agencias'
+                            : n.tipo === 'correo_entrante'
+                              ? '/admin/correo'
+                              : '/admin/negocios'
+                      }
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!n.leida) void marcarLeida(n.id);
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:text-accent/80 mt-2"
+                    >
+                      {n.tipo === 'nueva_opinion'
+                        ? 'Ir a moderar reseñas'
+                        : n.tipo === 'agencia_lote'
+                          ? 'Revisar lote de agencia'
+                          : n.tipo === 'correo_entrante'
+                            ? 'Abrir bandeja de correo'
+                            : 'Revisar en Negocios'}
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
                   )}
                 </div>
 

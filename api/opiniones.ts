@@ -6,6 +6,10 @@ import {
   validarPayloadOpinion,
   calcularResumenOpiniones,
 } from "../shared/opiniones.mjs";
+import {
+  construirEmailNuevaOpinion,
+  enviarEmailAdmin,
+} from "../shared/notificar-admin.mjs";
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || "";
 const SUPABASE_SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
@@ -174,25 +178,40 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(500).json({ error: "No se pudo guardar la reseña. Inténtalo más tarde." });
   }
 
-  // Registrar notificación en notificaciones_admin (no bloquea la respuesta si falla)
+  // Registrar notificación en notificaciones_admin y avisar por email al admin (no bloquea la respuesta si falla)
   const etiquetaNegocio = datos.negocio_nombre || datos.ficha_ruta;
-  await supabase
-    .from("notificaciones_admin")
-    .insert({
-      tipo: "nueva_opinion",
-      titulo: `Nueva reseña pendiente (${datos.estrellas}★) — ${etiquetaNegocio}`,
-      mensaje: `${datos.alias} dejó ${datos.estrellas}/5 desde ${datos.origen}: "${datos.comentario.slice(0, 140)}${datos.comentario.length > 140 ? "…" : ""}"`,
-      datos: {
-        opinion_id: creada.id,
-        ficha_ruta: datos.ficha_ruta,
-        negocio_nombre: datos.negocio_nombre,
-        alias: datos.alias,
-        estrellas: datos.estrellas,
-        origen: datos.origen,
-      },
-      leida: false,
-    })
-    .then(() => undefined, () => undefined);
+  const emailOpinion = construirEmailNuevaOpinion({
+    negocioNombre: datos.negocio_nombre,
+    fichaRuta: datos.ficha_ruta,
+    alias: datos.alias,
+    estrellas: datos.estrellas,
+    comentario: datos.comentario,
+    servicio: datos.servicio,
+    origen: datos.origen,
+  });
+
+  await Promise.allSettled([
+    supabase
+      .from("notificaciones_admin")
+      .insert({
+        tipo: "nueva_opinion",
+        mensaje: `Nueva reseña pendiente (${datos.estrellas}★) en ${etiquetaNegocio} — ${datos.alias}: "${datos.comentario.slice(0, 120)}${datos.comentario.length > 120 ? "…" : ""}"`,
+        datos: {
+          opinion_id: creada.id,
+          ficha_ruta: datos.ficha_ruta,
+          negocio_nombre: datos.negocio_nombre,
+          alias: datos.alias,
+          estrellas: datos.estrellas,
+          servicio: datos.servicio || null,
+          origen: datos.origen,
+        },
+        leida: false,
+      })
+      .then(({ error }) => {
+        if (error) console.error("Error insertando notificaciones_admin (opinion):", error);
+      }),
+    enviarEmailAdmin(emailOpinion),
+  ]);
 
   return res.status(201).json({
     ok: true,

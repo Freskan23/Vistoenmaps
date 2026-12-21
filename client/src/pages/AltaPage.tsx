@@ -31,6 +31,7 @@ import {
 import { toast } from "sonner";
 import PlanDestacado from "@/components/PlanDestacado";
 import { registrar } from "@/lib/metricas";
+import { atribucionDeEnvio } from "@/lib/atribucion";
 
 type Paso = "buscar" | "formulario" | "listo";
 
@@ -203,10 +204,35 @@ export default function AltaPage() {
         : null,
     };
 
+    const avisarAdmin = (emailCuenta: string, userId?: string, yaNotificadoEnDb = false) => {
+      void fetch("/api/notify-admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tipo: modo,
+          nombre: solicitud.nombre,
+          fichaNombre: solicitud.ficha?.nombre || null,
+          fichaSlug: solicitud.ficha?.slug || null,
+          categoria: solicitud.categoria_slug,
+          ciudad: solicitud.ciudad_nombre,
+          direccion: solicitud.direccion,
+          telefono: solicitud.telefono,
+          email: emailCuenta,
+          web: solicitud.web,
+          verificacionDominio: solicitud.verificacion_dominio,
+          origen: "alta_web",
+          user_id: userId || null,
+          yaNotificadoEnDb,
+          ...atribucionDeEnvio(),
+        }),
+      }).catch(() => undefined);
+    };
+
     setEnviando(true);
     try {
       if (isAuthenticated && user) {
         await guardarConSesion(user.id, user.email, solicitud);
+        avisarAdmin(user.email || email.trim(), user.id, false);
         toast.success("Solicitud enviada. La revisamos antes de publicarla.");
         setPaso("listo");
         registrar(modo === "reclamacion" ? "reclamacion_enviada" : "alta_enviada", "/alta");
@@ -231,6 +257,7 @@ export default function AltaPage() {
         toast.error(error.message);
         return;
       }
+      avisarAdmin(email.trim(), data.user?.id, true);
       if (data.session) {
         toast.success("Cuenta creada y solicitud enviada. La revisamos antes de publicarla.");
         registrar(modo === "reclamacion" ? "reclamacion_enviada" : "alta_enviada", "/alta");
