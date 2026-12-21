@@ -18,7 +18,10 @@ import {
   ChevronUp,
   ExternalLink,
   RefreshCw,
+  QrCode,
+  X,
 } from 'lucide-react';
+import KitResenasQr from '@/components/KitResenasQr';
 import { cn } from '@/lib/utils';
 
 interface Negocio {
@@ -50,12 +53,16 @@ interface Negocio {
   ficha_categoria_slug?: string | null;
   ficha_ciudad_slug?: string | null;
   ficha_barrio_slug?: string | null;
+  slug?: string | null;
+  ciudad_slug?: string | null;
+  barrio_slug?: string | null;
 }
 
 type FilterEstado = 'todos' | 'pendiente' | 'aprobado' | 'rechazado' | 'altas' | 'agencia_csv' | 'reclamaciones';
 
 export default function AdminNegociosPage() {
   const [negocios, setNegocios] = useState<Negocio[]>([]);
+  const [qrModal, setQrModal] = useState<{ ruta: string; nombre: string; ciudad?: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<FilterEstado>('pendiente');
   const [search, setSearch] = useState('');
@@ -372,6 +379,30 @@ export default function AdminNegociosPage() {
 
                     {/* Cambiar estado si ya fue aprobado/rechazado */}
                     {(neg.estado === 'aprobado' || neg.estado === 'aprobada') && (
+                      <div className="hidden sm:flex items-center gap-2">
+                        {neg.slug && neg.categoria_slug && neg.ciudad_slug && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const r = '/' + [
+                                neg.ficha_categoria_slug || neg.categoria_slug,
+                                neg.ficha_ciudad_slug || neg.ciudad_slug,
+                                neg.ficha_barrio_slug || neg.barrio_slug || 'centro',
+                                neg.ficha_slug || neg.slug,
+                              ].join('/');
+                              setQrModal({
+                                ruta: r,
+                                nombre: neg.nombre,
+                                ciudad: neg.ciudad_nombre || neg.ciudad,
+                              });
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-semibold rounded-lg hover:bg-amber-500/30 transition-colors"
+                          >
+                            <QrCode className="w-3.5 h-3.5" />
+                            QR Reseñas
+                          </button>
+                        )}
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
@@ -383,6 +414,7 @@ export default function AdminNegociosPage() {
                         <XCircle className="w-3.5 h-3.5" />
                         Rechazar
                       </button>
+                      </div>
                     )}
 
                     {(neg.estado === 'rechazado' || neg.estado === 'rechazada') && (
@@ -534,6 +566,33 @@ export default function AdminNegociosPage() {
           </div>
         )}
       </div>
+    
+      {qrModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto"
+          onClick={() => setQrModal(null)}
+        >
+          <div
+            className="relative w-full max-w-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setQrModal(null)}
+              aria-label="Cerrar modal QR"
+              className="absolute -top-3 -right-3 z-10 rounded-full bg-slate-800 border border-slate-600 p-2 text-white hover:bg-slate-700"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <KitResenasQr
+              rutaFicha={qrModal.ruta}
+              nombreNegocio={qrModal.nombre}
+              ciudadNombre={qrModal.ciudad}
+              variant="dark"
+            />
+          </div>
+        </div>
+      )}
     </AdminLayout>
   );
 }

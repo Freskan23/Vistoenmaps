@@ -35,6 +35,7 @@ const PAGINAS_FIJAS = [
   "criterios",
   "contacto",
   "alta",
+  "opinar",
   "publicidad",
   "destacados",
   "condiciones-contratacion",

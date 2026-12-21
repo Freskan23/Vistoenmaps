@@ -1,5 +1,6 @@
 import {incorporarFichasEditoriales,incorporarBarriosEditoriales,rutaLaTatuajeria} from "../client/src/data/fichasEditoriales.ts";
 import { metaDescripcion, tituloPagina, valoracionVisible } from "../client/src/lib/seo.ts";
+import { construirJsonLdResenas } from "../shared/opiniones.mjs";
 import { guiaTatuajesCoruna as gt, mapaEstudio } from "../client/src/data/guiaTatuajesCoruna.ts";
 import { comunidadDeCiudad } from "../client/src/lib/comunidades.ts";
 import { TEXTO_IVA, TITULAR, etiquetaPrecio, PRECIO_REGIONAL_CENTIMOS, PRECIO_NACIONAL_CENTIMOS } from "../client/src/lib/destacadosContrato.ts";
@@ -34,6 +35,33 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(__dirname, "..", "client", "src", "data");
 const distDir = path.join(__dirname, "..", "dist", "public");
+
+
+const SUPABASE_URL_PRE = process.env.VITE_SUPABASE_URL || "https://efywsccaxaxntmkeuqec.supabase.co";
+const SUPABASE_KEY_PRE = process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_ycwDkJ9E1USanHYKn-CouA_z9uPusCd";
+const opinionesPorRuta = new Map<string, Array<{ alias: string; estrellas: number; comentario: string; creado_en: string }>>();
+try {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5000);
+  const resp = await fetch(
+    `${SUPABASE_URL_PRE}/rest/v1/opiniones_vem?estado=eq.aprobada&select=ficha_ruta,alias,estrellas,comentario,creado_en&order=creado_en.desc&limit=5000`,
+    { headers: { apikey: SUPABASE_KEY_PRE, Authorization: `Bearer ${SUPABASE_KEY_PRE}` }, signal: ctrl.signal }
+  );
+  clearTimeout(timer);
+  if (resp.ok) {
+    const rows = await resp.json();
+    if (Array.isArray(rows)) {
+      for (const r of rows) {
+        if (!r?.ficha_ruta) continue;
+        const arr = opinionesPorRuta.get(r.ficha_ruta) || [];
+        arr.push(r);
+        opinionesPorRuta.set(r.ficha_ruta, arr);
+      }
+    }
+  }
+} catch {
+  // Si no hay red en build, simplemente no añade reseñas
+}
 
 const categorias = JSON.parse(
   fs.readFileSync(path.join(dataDir, "categorias.json"), "utf-8")
@@ -1243,6 +1271,7 @@ for (const cat of categorias) {
             ...(neg.telefono ? { telephone: neg.telefono } : {}),
             ...(neg.coordenadas ? { geo: { "@type": "GeoCoordinates", latitude: neg.coordenadas.lat, longitude: neg.coordenadas.lng } } : {}),
             ...(horarioTexto(neg.horario) ? { openingHours: horarioTexto(neg.horario) } : {}),
+            ...construirJsonLdResenas(opinionesPorRuta.get(`/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`) || []),
           }, {
             // Sin esto Google pinta una ruta inventada bajo el titulo del resultado.
             "@context": "https://schema.org",

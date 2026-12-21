@@ -52,7 +52,8 @@ import { getCategoria, ordenarNegocios } from "@/data";
 import { esDestacado, textoHorario } from "@/lib/destacados";
 import FichaAmpliada from "@/components/FichaAmpliada";
 import AdSlot from "@/components/ads/AdSlot";
-import OpinionesVem from "@/components/OpinionesVem";
+import OpinionesVem, { type ResumenOpinionesVem } from "@/components/OpinionesVem";
+import { construirJsonLdResenas } from "../../../shared/opiniones.mjs";
 import { directorios } from "@/data/directorios";
 import {
   useFindNegocio,
@@ -159,6 +160,11 @@ export default function NegocioPage() {
   );
 
   const rutaFicha = neg ? `/${neg.categoria_slug}/${neg.ciudad_slug}/${neg.barrio_slug}/${neg.slug}` : "";
+  const [resenasVem, setResenasVem] = useState<ResumenOpinionesVem>({ total: 0, media: 0, opiniones: [] });
+  const handleOpinionesCargadas = useCallback((resumen: ResumenOpinionesVem) => {
+    setResenasVem(resumen);
+  }, []);
+
   useEffect(() => {
     if (rutaFicha) registrar("visita_ficha", rutaFicha);
   }, [rutaFicha]);
@@ -167,6 +173,50 @@ export default function NegocioPage() {
   const bar = allBarrios.find(
     (b) => b.slug === barrio && b.ciudad_slug === ciudad
   );
+
+  useEffect(() => {
+    if (!neg || !rutaFicha) return;
+    const jsonLdResenas = construirJsonLdResenas(
+      resenasVem.opiniones,
+      resenasVem.total,
+      resenasVem.media
+    );
+    const schema: Record<string, unknown> = {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      name: neg.nombre,
+      url: "https://vistoenmaps.com" + rutaFicha,
+      address: {
+        "@type": "PostalAddress",
+        ...(neg.direccion ? { streetAddress: neg.direccion } : {}),
+        addressLocality: ciu?.nombre || neg.ciudad_slug,
+        addressCountry: "ES",
+      },
+      ...(neg.telefono ? { telephone: neg.telefono } : {}),
+      ...(neg.coordenadas
+        ? {
+            geo: {
+              "@type": "GeoCoordinates",
+              latitude: neg.coordenadas.lat,
+              longitude: neg.coordenadas.lng,
+            },
+          }
+        : {}),
+      ...(textoHorario(neg.horario) ? { openingHours: textoHorario(neg.horario) } : {}),
+      ...jsonLdResenas,
+    };
+    let script = document.querySelector<HTMLScriptElement>('script[data-vem-schema="local-business"]');
+    if (!script) {
+      script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.setAttribute("data-vem-schema", "local-business");
+      document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify(schema);
+    return () => {
+      script?.remove();
+    };
+  }, [neg, rutaFicha, ciu?.nombre, resenasVem]);
 
   /* ---- Build visible tabs dynamically ---- */
   const visibleTabs = useMemo(() => {
@@ -624,7 +674,7 @@ export default function NegocioPage() {
               </div>
             </section>}
             <AdSlot slot="ficha-antes-opiniones" className="mt-6" />
-            <OpinionesVem key={`/${categoria}/${ciudad}/${barrio}/${negocioSlug}`} ruta={`/${categoria}/${ciudad}/${barrio}/${negocioSlug}`} nombre={neg.nombre} />
+            <OpinionesVem key={`/${categoria}/${ciudad}/${barrio}/${negocioSlug}`} ruta={`/${categoria}/${ciudad}/${barrio}/${negocioSlug}`} nombre={neg.nombre} onOpinionesCargadas={handleOpinionesCargadas} />
             <Tabs defaultValue="resenas" className="w-full mt-6">
               <TabsList className="bg-white border border-border/60 shadow-sm rounded-xl h-auto p-1.5 w-full flex flex-wrap justify-start gap-1">
                 {visibleTabs.map((tab) => (

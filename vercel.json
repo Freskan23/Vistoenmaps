@@ -149,6 +149,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/opinar/(.*)",
+      "destination": "/index.html"
+    },
+    {
       "source": "/eventos/:ciudad",
       "destination": "/index.html"
     },
