@@ -286,7 +286,12 @@ export default function DashboardPage() {
                 )}
               </div>
             </div>
-            <div className="flex gap-2 self-start">
+            <div className="flex flex-wrap gap-2 self-start">
+              <Link href="/panel/agencias">
+                <Button variant="outline" className="gap-2 border-white/20 text-white hover:bg-white/10">
+                  <Building2 className="w-4 h-4" /> Subida masiva CSV
+                </Button>
+              </Link>
               <Link href="/alta">
                 <Button variant="default" className="gap-2 bg-accent hover:bg-accent/90 text-white">
                   <Building2 className="w-4 h-4" /> Añadir negocio

@@ -52,7 +52,7 @@ interface Negocio {
   ficha_barrio_slug?: string | null;
 }
 
-type FilterEstado = 'todos' | 'pendiente' | 'aprobado' | 'rechazado' | 'altas' | 'reclamaciones';
+type FilterEstado = 'todos' | 'pendiente' | 'aprobado' | 'rechazado' | 'altas' | 'agencia_csv' | 'reclamaciones';
 
 export default function AdminNegociosPage() {
   const [negocios, setNegocios] = useState<Negocio[]>([]);
@@ -93,6 +93,8 @@ export default function AdminNegociosPage() {
 
       if (filter === 'altas') {
         query = query.eq('origen', 'alta');
+      } else if (filter === 'agencia_csv') {
+        query = query.eq('origen', 'agencia_csv');
       } else if (filter !== 'todos') {
         query = query.eq('estado', filter);
       }
@@ -249,7 +251,7 @@ export default function AdminNegociosPage() {
 
           {/* Filter tabs */}
           <div className="flex bg-white/[0.04] border border-white/[0.08] rounded-xl p-1 gap-1 backdrop-blur-sm">
-            {(['pendiente', 'altas', 'reclamaciones', 'aprobado', 'rechazado', 'todos'] as FilterEstado[]).map((f) => (
+            {(['pendiente', 'altas', 'agencia_csv', 'reclamaciones', 'aprobado', 'rechazado', 'todos'] as FilterEstado[]).map((f) => (
               <button
                 key={f}
                 onClick={() => setFilter(f)}
@@ -260,7 +262,7 @@ export default function AdminNegociosPage() {
                     : 'text-white/40 hover:text-white/70 hover:bg-white/[0.06]'
                 )}
               >
-                {f === 'todos' ? 'Todos' : f === 'pendiente' ? 'Pendientes' : f === 'altas' ? 'Altas nuevas' : f === 'reclamaciones' ? 'Reclamaciones' : f === 'aprobado' ? 'Aprobados' : 'Rechazados'}
+                {f === 'todos' ? 'Todos' : f === 'pendiente' ? 'Pendientes' : f === 'altas' ? 'Altas nuevas' : f === 'agencia_csv' ? 'Agencias CSV' : f === 'reclamaciones' ? 'Reclamaciones' : f === 'aprobado' ? 'Aprobados' : 'Rechazados'}
               </button>
             ))}
           </div>
@@ -323,7 +325,7 @@ export default function AdminNegociosPage() {
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="font-semibold text-white/90 truncate">{neg.nombre}</p>
+                        <p className="font-semibold text-white/90 truncate">{neg.nombre}{neg.origen === 'agencia_csv' && <span className="ml-2 inline-flex items-center rounded-full bg-sky-500/20 border border-sky-400/30 px-2 py-0.5 text-[10px] font-semibold text-sky-300 align-middle">Agencia CSV</span>}{neg.origen === 'mcp' && <span className="ml-2 inline-flex items-center rounded-full bg-purple-500/20 border border-purple-400/30 px-2 py-0.5 text-[10px] font-semibold text-purple-300 align-middle">MCP</span>}</p>
                         {estadoBadge(neg.estado)}
                         {neg.kind === 'reclamacion' ? (
                           <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-300">Reclamación</span>

@@ -27,7 +27,7 @@ const profesionales:FooterLink[]=[
   {href:"/destacados",label:"Destacar mi ficha"},
   {href:"/publicidad",label:"Contratar publicidad"},
   {href:"/para-negocios",label:"Soluciones para negocios"},
-  {href:"/agencias-seo",label:"Para agencias SEO"},
+  {href:"/agencias",label:"Panel agencias (CSV)"},
   {href:"/dashboard",label:"Panel privado"},
 ];
 const legales:FooterLink[]=[

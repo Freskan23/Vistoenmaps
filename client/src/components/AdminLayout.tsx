@@ -15,6 +15,7 @@ import {
   Bell,
   Settings,
   KeyRound,
+  FileSpreadsheet,
   LogOut,
   ChevronRight,
   Shield,
@@ -66,6 +67,11 @@ const menuItems: ItemNav[] = [
     label: 'Colaboradores MCP',
     href: '/admin/colaboradores',
     icon: KeyRound,
+  },
+  {
+    label: 'Agencias CSV',
+    href: '/admin/agencias',
+    icon: FileSpreadsheet,
   },
   {
     label: 'Usuarios',

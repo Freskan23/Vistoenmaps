@@ -48,6 +48,7 @@ const AdminGuiasPage = lazy(() => import("./pages/admin/AdminGuiasPage"));
 const AdminLeadsPage = lazy(() => import("./pages/admin/AdminLeadsPage"));
 const AdminCorreoPage = lazy(() => import("./pages/admin/AdminCorreoPage"));
 const AdminColaboradoresPage = lazy(() => import("./pages/admin/AdminColaboradoresPage"));
+const AdminAgenciasPage = lazy(() => import("./pages/admin/AdminAgenciasPage"));
 const ParaNegociosPage = lazy(() => import("./pages/ParaNegociosPage"));
 const AgenciasSeoPage = lazy(() => import("./pages/AgenciasSeoPage"));
 import { AuthProvider } from "./context/AuthContext";
@@ -93,10 +94,13 @@ function Router() {
       <Route path="/admin/leads">{() => <AdminRoute component={AdminLeadsPage} />}</Route>
       <Route path="/admin/correo">{() => <AdminRoute component={AdminCorreoPage} />}</Route>
       <Route path="/admin/colaboradores">{() => <AdminRoute component={AdminColaboradoresPage} />}</Route>
+      <Route path="/admin/agencias">{() => <AdminRoute component={AdminAgenciasPage} />}</Route>
       <Route path="/panel/estadisticas" component={PaginaEstadisticas} />
       <Route path="/comparar" component={CompararPage} />
       <Route path="/guias" component={GuiasPage} />
       <Route path="/para-negocios" component={ParaNegociosPage} />
+      <Route path="/agencias" component={AgenciasSeoPage} />
+      <Route path="/panel/agencias" component={AgenciasSeoPage} />
       <Route path="/agencias-seo" component={AgenciasSeoPage} />
       <Route path="/admin/usuarios">{() => <AdminRoute component={AdminUsuariosPage} />}</Route>
       <Route path="/admin/notificaciones">{() => <AdminRoute component={AdminNotificacionesPage} />}</Route>

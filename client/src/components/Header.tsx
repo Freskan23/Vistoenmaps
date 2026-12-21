@@ -1,5 +1,5 @@
 import { Link,useLocation } from "wouter";
-import { Menu,User,ArrowRight,BookOpen,Mail,Search,Calendar,Newspaper,Store,MapPin,Globe,Megaphone,ChevronDown,LayoutGrid,Home as HomeIcon,Wrench } from "lucide-react";
+import { Menu,User,ArrowRight,BookOpen,Mail,Search,Calendar,Newspaper,Store,MapPin,Globe,Megaphone,ChevronDown,LayoutGrid,Home as HomeIcon,Wrench,Building2 } from "lucide-react";
 import { useState,useEffect,useRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { categorias,superCategorias } from "@/data";
@@ -18,6 +18,7 @@ const explorar=[
  {href:"/blog",label:"Blog y guías",icon:Newspaper},
  {href:"/precios",label:"Antes de contratar",icon:BookOpen},
  {href:"/herramientas",label:"Herramientas",icon:Wrench},
+ {href:"/agencias",label:"Panel agencias (CSV)",icon:Building2},
  {href:"/directorios",label:"Directorios",icon:LayoutGrid},
  {href:"/contacto",label:"Contacto",icon:Mail},
 ];

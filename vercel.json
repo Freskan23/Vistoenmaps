@@ -137,6 +137,18 @@
       "destination": "/index.html"
     },
     {
+      "source": "/agencias",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/agencias-seo",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/panel/(.*)",
+      "destination": "/index.html"
+    },
+    {
       "source": "/eventos/:ciudad",
       "destination": "/index.html"
     },
