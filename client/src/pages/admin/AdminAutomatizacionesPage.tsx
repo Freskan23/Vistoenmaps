@@ -5,7 +5,7 @@ import {supabase} from "@/lib/supabase";
 import {useAuth} from "@/context/AuthContext";
 type Regla={clave:string;grupo:string;nombre:string;evento:string;asunto:string;mensaje:string;activo:boolean;disponible:boolean;dependencia:string;demora_dias:number;comercial:boolean};
 type Registro={id:string;tipo:string;email:string;estado:string;programado_at:string;actualizado_at:string;error?:string;intentos:number};
-const field="w-full rounded-lg bg-white text-slate-900 px-3 py-2 text-sm";
+const field="w-full rounded-xl border border-white/15 bg-[#111827] text-white placeholder:text-white/40 px-3 py-2 text-sm outline-none focus:border-accent/60";
 const btn="inline-flex items-center gap-2 rounded-lg bg-white/10 text-white px-3 py-2 min-h-10 text-sm font-bold disabled:opacity-50";
 export default function AdminAutomatizacionesPage(){
  const {session,isAdmin}=useAuth();

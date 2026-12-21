@@ -46,37 +46,81 @@ export default function AdminDestacadosPage() {
 
   return (
     <AdminLayout>
-      <div className="text-white space-y-4">
-        <h1 className="text-2xl font-extrabold">Destacados contratados</h1>
-        {aviso && <p className="text-amber-200">{aviso}</p>}
-        <div className="flex gap-2">
-          <select className="bg-white/10 rounded-lg px-3 py-2" value={estado} onChange={(e) => setEstado(e.target.value)}>
-            <option value="">Todos los estados</option>
-            {["reservado", "pagado", "activo", "expirado", "cancelado"].map((op) => <option key={op} value={op}>{op}</option>)}
+      <div className="text-white space-y-5">
+        <div>
+          <h1 className="text-2xl font-extrabold text-white">Destacados contratados</h1>
+          <p className="mt-1 text-sm text-white/60">
+            Historial de plazas regionales y nacionales reservadas o activas.
+          </p>
+        </div>
+
+        {aviso && (
+          <div className="rounded-2xl border border-amber-400/25 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+            {aviso}
+          </div>
+        )}
+
+        <div className="flex flex-wrap gap-2">
+          <select
+            className="min-h-11 rounded-xl border border-white/15 bg-[#111827] px-3 py-2 text-sm text-white outline-none focus:border-accent/60"
+            value={estado}
+            onChange={(e) => setEstado(e.target.value)}
+          >
+            <option value="" className="bg-[#111827] text-white">Todos los estados</option>
+            {["reservado", "pagado", "activo", "expirado", "cancelado"].map((op) => (
+              <option key={op} value={op} className="bg-[#111827] text-white">{op}</option>
+            ))}
           </select>
-          <select className="bg-white/10 rounded-lg px-3 py-2" value={tipo} onChange={(e) => setTipo(e.target.value)}>
-            <option value="">Regional y nacional</option>
-            <option value="regional">Regional</option>
-            <option value="nacional">Nacional</option>
+          <select
+            className="min-h-11 rounded-xl border border-white/15 bg-[#111827] px-3 py-2 text-sm text-white outline-none focus:border-accent/60"
+            value={tipo}
+            onChange={(e) => setTipo(e.target.value)}
+          >
+            <option value="" className="bg-[#111827] text-white">Regional y nacional</option>
+            <option value="regional" className="bg-[#111827] text-white">Regional</option>
+            <option value="nacional" className="bg-[#111827] text-white">Nacional</option>
           </select>
         </div>
-        <div className="overflow-x-auto">
+
+        <div className="overflow-x-auto rounded-2xl border border-white/10 bg-white/[0.04] p-4">
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-white/60"><th className="py-2">Negocio</th><th>Tipo</th><th>Ámbito</th><th>Estado</th><th>Importe</th><th>Fin</th></tr></thead>
+            <thead>
+              <tr className="text-left text-white/60">
+                <th className="py-2 pr-4">Negocio</th>
+                <th className="py-2 pr-4">Tipo</th>
+                <th className="py-2 pr-4">Ámbito</th>
+                <th className="py-2 pr-4">Estado</th>
+                <th className="py-2 pr-4">Importe</th>
+                <th className="py-2">Fin</th>
+              </tr>
+            </thead>
             <tbody>
               {filas.map((fila) => (
-                <tr key={fila.id} className="border-t border-white/10">
-                  <td className="py-2">{nombreDe(fila)}<br /><span className="text-white/50">{fila.email}</span></td>
-                  <td>{fila.tipo}</td>
-                  <td>{fila.tipo === "nacional" ? "España" : fila.comunidad}<br /><span className="text-white/50">{fila.categoria}</span></td>
-                  <td>{fila.estado}{fila.error ? <span className="block text-amber-200">{fila.error}</span> : null}</td>
-                  <td>{etiquetaPrecio(fila.importe)}</td>
-                  <td>{fila.fin ? fila.fin.slice(0, 10) : "—"}</td>
+                <tr key={fila.id} className="border-t border-white/10 text-white/90">
+                  <td className="py-2.5 pr-4">
+                    {nombreDe(fila)}
+                    <br />
+                    <span className="text-xs text-white/55">{fila.email}</span>
+                  </td>
+                  <td className="py-2.5 pr-4 capitalize">{fila.tipo}</td>
+                  <td className="py-2.5 pr-4">
+                    {fila.tipo === "nacional" ? "España" : fila.comunidad}
+                    <br />
+                    <span className="text-xs text-white/55">{fila.categoria}</span>
+                  </td>
+                  <td className="py-2.5 pr-4">
+                    {fila.estado}
+                    {fila.error ? <span className="block text-xs text-amber-200">{fila.error}</span> : null}
+                  </td>
+                  <td className="py-2.5 pr-4">{etiquetaPrecio(fila.importe)}</td>
+                  <td className="py-2.5">{fila.fin ? fila.fin.slice(0, 10) : "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {!filas.length && !aviso && <p className="text-white/70 mt-3">Todavía no hay contrataciones.</p>}
+          {!filas.length && !aviso && (
+            <p className="py-6 text-center text-sm text-white/65">Todavía no hay contrataciones.</p>
+          )}
         </div>
       </div>
     </AdminLayout>
