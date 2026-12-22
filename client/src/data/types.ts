@@ -75,6 +75,13 @@ export interface ResenaEmpleado {
   fecha?: string;
 }
 
+export interface ResumenResenas {
+  texto: string;
+  temas?: string[];
+  num_resenas_analizadas?: number;
+  fecha?: string;
+}
+
 export interface ResenaCliente {
   nombre: string;
   texto: string;
@@ -168,6 +175,7 @@ export interface Negocio {
   youtube_videos?: string[];
   resenas_empleados?: ResenaEmpleado[];
   resenas_clientes?: ResenaCliente[];
+  resumen_resenas?: ResumenResenas;
   citaciones?: string[];
   menciones_medios?: MencionMedio[];
   productos?: Producto[];

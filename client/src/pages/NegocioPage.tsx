@@ -704,7 +704,56 @@ export default function NegocioPage() {
               </TabsList>
               {/* ---- TAB: Resenas ---- */}
               <TabsContent value="resenas" className="mt-4 space-y-6">
-                {!neg.resenas_clientes?.length && !neg.resenas_empleados?.length && <div className="rounded-xl bg-indigo-50 border border-indigo-100 px-4 py-4 text-sm text-indigo-950"><strong>No hay opiniones externas detalladas en esta ficha.</strong>{neg.url_google_maps && <a href={neg.url_google_maps} target="_blank" rel="noopener noreferrer" className="block text-indigo-700 font-semibold mt-1">Consultar ficha en Google Maps →</a>}</div>}
+                {neg.resumen_resenas?.texto && (
+                  <motion.div
+                    {...fadeIn}
+                    className="bg-white rounded-2xl border border-indigo-100 shadow-sm p-5 sm:p-6"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <h2 className="text-lg font-bold text-slate-950 flex items-center gap-2">
+                        <Sparkles className="w-5 h-5 text-indigo-600 shrink-0" />
+                        Resumen de opiniones de clientes
+                      </h2>
+                      {neg.resumen_resenas.num_resenas_analizadas ? (
+                        <span className="inline-flex items-center rounded-full bg-indigo-50 text-indigo-800 border border-indigo-100 px-3 py-1 text-xs font-medium">
+                          Basado en {neg.resumen_resenas.num_resenas_analizadas} opiniones
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+                      {neg.resumen_resenas.texto}
+                    </p>
+                    {neg.resumen_resenas.temas && neg.resumen_resenas.temas.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-4">
+                        {neg.resumen_resenas.temas.map((tema, i) => (
+                          <span
+                            key={i}
+                            className="inline-flex items-center rounded-full bg-slate-50 text-slate-700 border border-slate-200/80 px-3 py-1 text-xs font-medium"
+                          >
+                            {tema}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+                      <span>
+                        Síntesis editorial elaborada a partir de opiniones públicas
+                        {neg.resumen_resenas.fecha ? " · Actualizado " + neg.resumen_resenas.fecha : ""}
+                      </span>
+                      {neg.url_google_maps && (
+                        <a
+                          href={neg.url_google_maps}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-indigo-700 font-semibold hover:underline"
+                        >
+                          Ver reseñas en Google Maps →
+                        </a>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+                {!neg.resumen_resenas?.texto && !neg.resenas_clientes?.length && !neg.resenas_empleados?.length && <div className="rounded-xl bg-indigo-50 border border-indigo-100 px-4 py-4 text-sm text-indigo-950"><strong>No hay opiniones externas detalladas en esta ficha.</strong>{neg.url_google_maps && <a href={neg.url_google_maps} target="_blank" rel="noopener noreferrer" className="block text-indigo-700 font-semibold mt-1">Consultar ficha en Google Maps →</a>}</div>}
                 {/* Client reviews */}
                 {neg.resenas_clientes && neg.resenas_clientes.length > 0 && (
                   <motion.div {...fadeIn}>

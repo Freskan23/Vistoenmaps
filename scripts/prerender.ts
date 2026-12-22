@@ -1303,6 +1303,7 @@ for (const cat of categorias) {
               ${neg.web ? `<p>🌐 <a href="${esc(neg.web)}" rel="${neg.destacado || neg.super_destacado ? "noopener" : "nofollow"}">${neg.destacado || neg.super_destacado ? "Visitar web" : esc(neg.web)}</a></p>` : ""}
               ${neg.servicios_destacados?.length ? `<p>Servicios: ${neg.servicios_destacados.map(esc).join(", ")}</p>` : ""}
               ${neg.descripcion ? renderDescripcion(neg) : ""}
+              ${neg.resumen_resenas?.texto ? `<section><h2>Resumen de opiniones de clientes</h2><p>${esc(neg.resumen_resenas.texto)}</p>${Array.isArray(neg.resumen_resenas.temas) && neg.resumen_resenas.temas.length ? `<ul>${neg.resumen_resenas.temas.map((t: string) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</section>` : ""}
               ${neg.url_google_maps ? `<p><a href="${esc(neg.url_google_maps)}" rel="nofollow">Ver en Google Maps</a></p>` : ""}
               <p><a href="/alta?reclamar=${encodeURIComponent(neg.slug)}&amp;categoria=${encodeURIComponent(neg.categoria_slug)}">¿Es tu negocio? Reclama o corrige esta ficha</a></p>
               ${(() => {
