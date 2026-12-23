@@ -64,7 +64,6 @@ export default function CategoriaPage() {
         robots={loaded ? robotsDeCategoria(allNegocios.length) : null}
       />
       <Header />
-      <DestacadoNacionalEdu />
 
       {/* Schema.org JSON-LD */}
       
@@ -133,6 +132,8 @@ export default function CategoriaPage() {
           </svg>
         </div>
       </section>
+
+      <DestacadoNacionalEdu />
 
       {/* ===== CITIES GRID ===== */}
       <section className="container py-10 md:py-14">

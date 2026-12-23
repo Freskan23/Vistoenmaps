@@ -43,7 +43,6 @@ export default function Home() {
         canonical="https://vistoenmaps.com/"
       />
       <Header variant="home" />
-      <DestacadoNacionalEdu />
 
       <section className="vem-home-hero">
         <svg className="vem-home-map" viewBox="0 0 500 260" aria-hidden="true">
@@ -63,6 +62,7 @@ export default function Home() {
           <SearchBar variant="landing" />
         </div>
       </section>
+      <DestacadoNacionalEdu className="pt-5" />
       <div className="vem-home-wrap vem-home-main">
         <section className="vem-ai-compact" aria-label="Visibilidad en buscadores e inteligencia artificial">
           <details id="vem-ai-title">

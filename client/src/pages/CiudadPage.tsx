@@ -78,7 +78,6 @@ export default function CiudadPage() {
         robots={loaded ? robotsDeCiudad(totalNegocios) : null}
       />
       <Header />
-      <DestacadoNacionalEdu />
 
       {/* Schema.org JSON-LD */}
       
@@ -155,6 +154,8 @@ export default function CiudadPage() {
           />
         </svg>
       </section>
+
+      <DestacadoNacionalEdu />
 
       <AnuncioCiudad categoria={cat.slug} ciudad={ciu.slug} />
 

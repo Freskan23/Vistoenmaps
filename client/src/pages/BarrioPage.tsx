@@ -206,7 +206,6 @@ export default function BarrioPage() {
         robots={loaded ? robotsDeBarrio(negociosData.length, barrioIgualCiudad) : null}
       />
       <Header />
-      <DestacadoNacionalEdu />
 
       
       
@@ -243,6 +242,8 @@ export default function BarrioPage() {
           <path d="M0 60V20C240 45 480 0 720 20C960 40 1200 10 1440 30V60H0Z" fill="#fafaf7" />
         </svg>
       </section>
+
+      <DestacadoNacionalEdu />
 
       {/* Interactive Map */}
       {negociosData.length > 0 && (

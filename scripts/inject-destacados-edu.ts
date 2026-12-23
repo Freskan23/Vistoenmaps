@@ -46,7 +46,7 @@ function botones(n: NegocioEdu) {
 }
 
 function nacionalHtml(n: NegocioEdu) {
-  const foto = n.foto ? `<img src="${esc(n.foto)}" alt="${esc(n.nombre)}" width="960" height="540" loading="lazy" decoding="async">` : "";
+  const foto = n.foto ? `<img src="${esc(n.foto)}" alt="${esc(n.nombre)}" width="960" height="540" loading="lazy" decoding="async" style="max-height:160px;width:100%;object-fit:cover;border-radius:10px">` : "";
   return `<aside data-destacado-edu="nacional" style="border:2px solid #1B4965;border-radius:14px;padding:14px;margin:16px 0"><p><strong>Destacado · Toda España</strong></p><p><a href="${esc(fichaDe(n))}"><strong>${esc(n.nombre)}</strong></a> — Cerrajeros en ${esc(n.ciudadNombre)}${n.direccion ? " · " + esc(n.direccion) : ""}</p>${botones(n)}${foto}</aside>`;
 }
 
@@ -69,8 +69,19 @@ function walk(d: string) {
       const z = zona(p);
       const sel = seleccionarDestacados(ruta, z.barcelona);
       const nac = nacionalHtml(sel.nacional);
-      if (/<\/h1>/i.test(h)) h = h.replace(/<\/h1>/i, (m) => m + nac);
-      else h = h.replace(/(<div id="ssr-content"[^>]*>)/, (m) => m + nac);
+      // Siempre DESPUÉS de la cabecera de la página (migas + h1 + hero), nunca encima.
+      const inicioSsr = h.indexOf('id="ssr-content"');
+      const cabeceraRel = /<\/header>/i.exec(h.slice(inicioSsr));
+      const cabecera = cabeceraRel ? { index: inicioSsr + cabeceraRel.index, 0: cabeceraRel[0] } : null;
+      const h1 = /<\/h1>/i.exec(h.slice(inicioSsr));
+      if (h1) h1.index += inicioSsr;
+      if (cabecera && (!h1 || cabecera.index > h1.index)) {
+        const pos = cabecera.index + cabecera[0].length;
+        h = h.slice(0, pos) + nac + h.slice(pos);
+      } else if (h1) {
+        const pos = h1.index + h1[0].length;
+        h = h.slice(0, pos) + nac + h.slice(pos);
+      } else h = h.replace(/(<div id="ssr-content"[^>]*>)/, (m) => m + nac);
       const prov = provincialHtml(sel.provincial, z.provincia);
       const cierre = h.lastIndexOf("</div>");
       // insertar antes del cierre de ssr-content: buscamos el último </div> previo a </body> dentro de root

@@ -81,25 +81,54 @@ export function DestacadoNacionalEdu({ className = "" }: { className?: string })
   const [ruta] = useLocation();
   if (EXCLUIR.test(ruta)) return null;
   const { nacional: n } = seleccionarDestacados(ruta, zonaBarcelonaDeRuta(ruta).barcelona);
+  const tel = n.telefono?.replace(/\s/g, "");
+  const btn =
+    "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold sm:min-h-11 sm:rounded-xl sm:px-4 sm:text-sm";
   return (
     <section className={`container pt-6 ${className}`} aria-label="Destacado para toda España" data-destacado-edu="nacional">
       <article className="overflow-hidden rounded-2xl border-2 border-[#1B4965]/70 bg-white shadow-md">
-        <div className="h-1.5 bg-gradient-to-r from-[#1B4965] via-[#2a6d94] to-[#1B4965]" />
-        <div className={`grid gap-4 p-5 md:p-6 ${n.foto ? "md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" : ""}`}>
-          <div className="min-w-0">
-            <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#1B4965] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
-              <Crown className="h-3 w-3" /> Destacado · Toda España
-            </p>
-            <h2 className="text-xl font-extrabold leading-tight text-slate-950 md:text-2xl">
-              <Link href={fichaDe(n)}>{n.nombre}</Link>
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Cerrajeros en {n.ciudadNombre}
-              {n.direccion ? ` · ${n.direccion}` : ""}
-            </p>
-            <div className="mt-4">
-              <Botones n={n} />
+        <div className="h-1 bg-gradient-to-r from-[#1B4965] via-[#2a6d94] to-[#1B4965] sm:h-1.5" />
+        <div className={`flex flex-col gap-3 p-3.5 sm:p-5 md:grid md:items-center md:gap-5 md:p-6 ${n.foto ? "md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" : ""}`}>
+          {/* Móvil: texto + miniatura lateral; escritorio: foto grande a la derecha */}
+          <div className="flex items-start gap-3 md:block">
+            <div className="min-w-0 flex-1">
+              <p className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-[#1B4965] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white sm:mb-2 sm:px-2.5 sm:py-1 sm:text-[11px]">
+                <Crown className="h-3 w-3" /> Destacado · Toda España
+              </p>
+              <h2 className="text-base font-extrabold leading-tight text-slate-950 sm:text-xl md:text-2xl">
+                <Link href={fichaDe(n)}>{n.nombre}</Link>
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-600 sm:mt-1 sm:text-sm">
+                Cerrajeros en {n.ciudadNombre}
+                {n.direccion ? <span className="hidden sm:inline"> · {n.direccion}</span> : null}
+              </p>
             </div>
+            {n.foto && (
+              <img
+                src={n.foto}
+                alt={`${n.nombre}, cerrajeros en ${n.ciudadNombre}`}
+                width={960}
+                height={540}
+                loading="lazy"
+                decoding="async"
+                className="h-[72px] w-[96px] shrink-0 rounded-lg object-cover sm:h-24 sm:w-36 md:hidden"
+              />
+            )}
+          </div>
+          <div className={`grid gap-2 md:order-3 md:col-span-2 ${tel && n.web ? "grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]" : "grid-cols-2"}`}>
+            {tel && (
+              <a href={`tel:${tel}`} className={`${btn} bg-[#1B4965] text-white hover:bg-[#163a51]`}>
+                <Phone className="h-3.5 w-3.5 shrink-0" /> <span className="whitespace-nowrap"><span className="sm:hidden">Llamar</span><span className="hidden sm:inline">Llamar {n.telefono}</span></span>
+              </a>
+            )}
+            {n.web && (
+              <a href={n.web} target="_blank" rel="noopener" className={`${btn} border border-slate-200 bg-white text-slate-800 hover:bg-slate-50`}>
+                <Globe className="h-3.5 w-3.5 shrink-0" /> Web
+              </a>
+            )}
+            <Link href={fichaDe(n)} className={`${btn} border border-[#1B4965] bg-white text-[#1B4965] hover:bg-slate-50`}>
+              <MapPin className="h-3.5 w-3.5 shrink-0" /> Ver ficha
+            </Link>
           </div>
           {n.foto && (
             <img
@@ -109,7 +138,7 @@ export function DestacadoNacionalEdu({ className = "" }: { className?: string })
               height={540}
               loading="lazy"
               decoding="async"
-              className="h-40 w-full rounded-xl object-cover md:h-full"
+              className="hidden aspect-[16/9] max-h-52 w-full rounded-xl object-cover md:col-start-2 md:row-start-1 md:block"
             />
           )}
         </div>

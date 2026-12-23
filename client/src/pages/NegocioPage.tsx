@@ -282,7 +282,6 @@ export default function NegocioPage() {
     return (
       <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
         <Header />
-      <DestacadoNacionalEdu />
         <div className="flex-1 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
             <div className="w-12 h-12 border-4 border-[#1B4965]/20 border-t-[#1B4965] rounded-full animate-spin" />
@@ -533,7 +532,6 @@ export default function NegocioPage() {
         ogType="business.business"
       />
       <Header />
-      <DestacadoNacionalEdu />
 
       
       
@@ -593,6 +591,7 @@ export default function NegocioPage() {
                 <button onClick={shareListing} className="inline-flex items-center gap-2 border border-slate-300 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#1B4965] hover:bg-slate-50 transition-colors"><ExternalLink className="w-4 h-4" /> Compartir ficha</button>
               </div>
             </div>
+            <DestacadoNacionalEdu className="!px-0 pb-5 pt-1" />
             {/* Destacadas: sin caja (ya verificadas y destacadas). Reclamadas aprobadas: solo destacar. */}
             {esDestacado(neg) ? null : reclamacionAprobada ? (
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#FBF8F1] px-4 py-3">
