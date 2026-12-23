@@ -534,7 +534,7 @@ export default function NegocioPage() {
       
 
       <section className="w-full max-w-[1440px] mx-auto px-4 sm:px-7 lg:px-8 pt-4 pb-12 md:pb-16">
-        <Breadcrumb items={[
+        <Breadcrumb variant="light" items={[
           {label: cat.nombre, href: `/${cat.slug}`},
           {label: ciu.nombre, href: `/${cat.slug}/${ciu.slug}`},
           {label: bar.nombre, href: `/${cat.slug}/${ciu.slug}/${bar.slug}`},
@@ -560,27 +560,32 @@ export default function NegocioPage() {
               null
             )}
             <div className={heroPhoto ? "pt-4 pb-5" : "rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 mb-5 shadow-sm"}>
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <div className="flex items-center gap-3 min-w-0">
-                  {!heroPhoto && <span className="shrink-0 rounded-xl bg-indigo-50 p-3"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-indigo-700" /></span>}
-                  <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 break-words">{neg.nombre}</h1>
-                  {(esDestacado(neg) || reclamacionAprobada) && <VerifiedBadge />}
-                </div>
-                <a href="#opiniones-vem" className="inline-flex items-center gap-2 rounded-lg bg-[#1B4965] px-3 py-2 text-sm font-bold text-white"><Star className="w-4 h-4"/> Escribir una reseña</a>
-                <button onClick={shareListing} className="inline-flex items-center gap-2 border border-slate-200 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-800"><ExternalLink className="w-4 h-4" /> Compartir ficha</button>
+              <div className="flex items-center justify-between gap-2 sm:hidden">
+                {!heroPhoto ? <span className="shrink-0 rounded-lg bg-indigo-50 p-2"><CategoryIcon iconName={cat.icono} className="w-5 h-5 text-indigo-700" /></span> : <span />}
+                {(esDestacado(neg) || reclamacionAprobada) && <VerifiedBadge />}
               </div>
-              <p className="mt-1 text-lg sm:text-2xl font-bold tracking-tight text-slate-950">{bathSpecialist ? "Especialistas en reformas de baños" : specialty} en {ciu.nombre}</p>
+              <div className="mt-3 sm:mt-0 flex items-center gap-3 min-w-0">
+                {!heroPhoto && <span className="hidden sm:inline-flex shrink-0 rounded-xl bg-indigo-50 p-3"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-indigo-700" /></span>}
+                <h1 className="w-full min-w-0 text-2xl leading-tight sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-950 break-words">{neg.nombre}</h1>
+                {(esDestacado(neg) || reclamacionAprobada) && <span className="hidden sm:inline-flex shrink-0"><VerifiedBadge /></span>}
+              </div>
+              <p className="mt-2 text-lg sm:text-2xl font-bold tracking-tight text-slate-950">{bathSpecialist ? "Especialistas en reformas de baños" : specialty} en {ciu.nombre}</p>
               {confirmadoAt && etiquetaPublicaFrescura(confirmadoAt) && <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800"><CheckCircle2 className="w-3.5 h-3.5" /> {etiquetaPublicaFrescura(confirmadoAt)}</p>}
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600">
+                {valoracionVisible(neg.valoracion_media, neg.num_resenas) && <span className="flex items-center gap-1.5"><Star className="w-4 h-4 fill-amber-400 text-amber-400" /><strong className="text-slate-900">{neg.valoracion_media}</strong><span>({neg.num_resenas} opiniones en Google Maps)</span></span>}
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium">{specialty}</span>
+                <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-indigo-600" />{ubicacionTexto(ciu.nombre, provinciaVisible(ciu.provincia))}</span>
                 {neg.super_destacado ? (
                   <span className="inline-flex items-center rounded-full bg-[#1B4965] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">Recomendado</span>
-                ) : neg.destacado ? (
+                ) : (neg.destacado && !(esDestacado(neg) || reclamacionAprobada)) ? (
                   <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-amber-700">Ficha verificada</span>
                 ) : null}
-                <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-indigo-600" />{ciu.nombre}, {provinciaVisible(ciu.provincia)}</span><span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium">{specialty}</span>
-                {valoracionVisible(neg.valoracion_media, neg.num_resenas) && <span className="flex items-center gap-1.5"><Star className="w-4 h-4 fill-amber-400 text-amber-400" /><strong className="text-slate-900">{neg.valoracion_media}</strong><span>({neg.num_resenas} opiniones en Google Maps)</span></span>}
                 {Boolean(neg.anos_experiencia && neg.anos_experiencia > 0) && <span className="rounded-full bg-slate-100 px-3 py-1">{neg.anos_experiencia} años de experiencia</span>}
                 {neg.certificaciones?.map((cert,i) => <span key={i} className="rounded-full bg-emerald-50 text-emerald-800 px-3 py-1">{cert}</span>)}
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <a href="#opiniones-vem" className="inline-flex items-center gap-2 rounded-lg bg-[#1B4965] px-3 py-2 text-sm font-bold text-white"><Star className="w-4 h-4"/> Escribir una reseña</a>
+                <button onClick={shareListing} className="inline-flex items-center gap-2 border border-slate-200 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-800"><ExternalLink className="w-4 h-4" /> Compartir ficha</button>
               </div>
             </div>
             {/* Destacadas: sin caja (ya verificadas y destacadas). Reclamadas aprobadas: solo destacar. */}
@@ -1347,4 +1352,10 @@ export default function NegocioPage() {
       <Footer />
     </div>
   );
+}
+
+function normUbic(t: string) { return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase(); }
+function ubicacionTexto(ciudad: string, provincia?: string | null) {
+  if (!provincia || normUbic(ciudad) === normUbic(provincia)) return ciudad;
+  return `${ciudad}, ${provincia}`;
 }
