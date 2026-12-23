@@ -4,6 +4,7 @@
   - Vibrant hero with gradient background, ambient glows, dot grid & wave separator
   - City cards with per-card color accents and hover effects
 */
+import { DestacadoNacionalEdu } from "@/components/ads/DestacadosEdu";
 
 import React from "react";
 import { Link, useParams } from "wouter";
@@ -63,6 +64,7 @@ export default function CategoriaPage() {
         robots={loaded ? robotsDeCategoria(allNegocios.length) : null}
       />
       <Header />
+      <DestacadoNacionalEdu />
 
       {/* Schema.org JSON-LD */}
       

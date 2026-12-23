@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { DestacadoNacionalEdu } from "@/components/ads/DestacadosEdu";
 import OpinionShowcase from "@/components/OpinionShowcase";
 import HiringGuides from "@/components/HiringGuides";
 import { MapPin, ArrowRight, CheckCircle2, Clock, Shield, Star, Eye, Calendar, Newspaper, Store, Layers, Home as House, Wrench, KeyRound, Building2, Sparkles, PaintRoller, UtensilsCrossed, Phone, Users } from "lucide-react";
@@ -42,6 +43,7 @@ export default function Home() {
         canonical="https://vistoenmaps.com/"
       />
       <Header variant="home" />
+      <DestacadoNacionalEdu />
 
       <section className="vem-home-hero">
         <svg className="vem-home-map" viewBox="0 0 500 260" aria-hidden="true">

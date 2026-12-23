@@ -6,6 +6,7 @@
   - Interactive map with markers
   - Schema.org JSON-LD for each business
 */
+import { DestacadoNacionalEdu } from "@/components/ads/DestacadosEdu";
 
 import React, { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { useParams } from "wouter";
@@ -205,6 +206,7 @@ export default function BarrioPage() {
         robots={loaded ? robotsDeBarrio(negociosData.length, barrioIgualCiudad) : null}
       />
       <Header />
+      <DestacadoNacionalEdu />
 
       
       

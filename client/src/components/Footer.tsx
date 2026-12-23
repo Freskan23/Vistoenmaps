@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ArrowRight, ChevronDown, ChevronRight, Store, Layers, MapPin, Megaphone, ShieldCheck, Building2 } from "lucide-react";
 import AdSlot from "@/components/ads/AdSlot";
+import { DestacadoProvincialEdu } from "@/components/ads/DestacadosEdu";
 import resumen from "@/data/resumen.json";
 import "./footer.css";
 
@@ -57,6 +58,7 @@ export default function Footer(){
     {label:"Ciudades",n:resumen.totalCiudades,Icon:MapPin},
   ];
   return <>
+    {!excluir&&<DestacadoProvincialEdu className="pb-2"/>}
     {!excluir&&<div className="container pt-6 pb-8"><AdSlot slot="footer"/></div>}
     <footer className="vem-footer" aria-label="Pie de página">
       <div className="container vem-footer-inner">

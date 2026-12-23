@@ -4,6 +4,7 @@
   - Dramatic gradient hero with ambient orbs + dot grid + wave separator
   - Vibrant barrio cards with rotating color accents
 */
+import { DestacadoNacionalEdu } from "@/components/ads/DestacadosEdu";
 
 import { Link, useParams } from "wouter";
 import { MapPin, ArrowRight, Users } from "lucide-react";
@@ -77,6 +78,7 @@ export default function CiudadPage() {
         robots={loaded ? robotsDeCiudad(totalNegocios) : null}
       />
       <Header />
+      <DestacadoNacionalEdu />
 
       {/* Schema.org JSON-LD */}
       

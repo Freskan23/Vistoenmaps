@@ -1,4 +1,5 @@
 import { valoracionVisible, tituloPagina, metaDescripcion } from "@/lib/seo";
+import { DestacadoNacionalEdu } from "@/components/ads/DestacadosEdu";
 import { provinciaVisible } from "@/lib/comunidades";
 import { useState, useCallback, useRef, useMemo, useEffect } from "react";
 import { registrar } from "@/lib/metricas";
@@ -281,6 +282,7 @@ export default function NegocioPage() {
     return (
       <div className="min-h-screen flex flex-col bg-[#F8FAFC]">
         <Header />
+      <DestacadoNacionalEdu />
         <div className="flex-1 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
             <div className="w-12 h-12 border-4 border-[#1B4965]/20 border-t-[#1B4965] rounded-full animate-spin" />
@@ -531,6 +533,7 @@ export default function NegocioPage() {
         ogType="business.business"
       />
       <Header />
+      <DestacadoNacionalEdu />
 
       
       
