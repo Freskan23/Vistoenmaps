@@ -133,7 +133,7 @@ export default function SearchBar({ variant = "header" }: SearchBarProps) {
           {locating ? (
             <LoaderCircle className="h-4 w-4 animate-spin shrink-0" />
           ) : (
-            <LocateFixed className={nearestCity ? "h-4 w-4 text-emerald-500 shrink-0" : "h-4 w-4 text-primary shrink-0"} />
+            <LocateFixed className={nearestCity ? "h-4 w-4 text-[#1B4965] shrink-0" : "h-4 w-4 text-primary shrink-0"} />
           )}
           <span className="truncate">{locating ? "Localizando" : locationText}</span>{isLanding && <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true"/>}
         </button>

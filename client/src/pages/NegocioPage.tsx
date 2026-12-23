@@ -546,12 +546,12 @@ export default function NegocioPage() {
           <motion.div className="min-w-0" initial="initial" animate="animate" variants={stagger}>
             {heroPhoto ? (
               <div className={`relative grid gap-1.5 overflow-hidden rounded-xl ${photos.length > 1 ? "grid-cols-1 sm:grid-cols-[1.25fr_1fr]" : "grid-cols-1"}`}>
-                <button type="button" onClick={() => showPhoto(0)} className="relative block w-full h-[230px] sm:h-[300px] xl:h-[340px] overflow-hidden bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label="Ampliar foto principal">
+                <button type="button" onClick={() => showPhoto(0)} className="relative block w-full h-[230px] sm:h-[300px] xl:h-[340px] overflow-hidden bg-slate-100 focus-visible:ring-2 focus-visible:ring-[#1B4965]" aria-label="Ampliar foto principal">
                   <img src={heroPhoto} alt={altDe(heroPhoto, 0)} width={1000} height={340} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" fetchPriority="high" />
                   {photos.length > 1 && <span className="absolute bottom-3 right-3 sm:hidden rounded-lg bg-white/95 px-3 py-2 text-sm font-semibold shadow">{photos.length} fotos</span>}
                 </button>
                 {photos.length > 1 && <div className={`hidden sm:grid h-[300px] xl:h-[340px] gap-2 ${photos.length === 2 ? "grid-cols-1" : photos.length === 3 ? "grid-cols-1 grid-rows-2" : "grid-cols-2 grid-rows-2"}`}>
-                  {photos.slice(1,5).map((photo,i) => <button key={i} type="button" onClick={() => showPhoto(i+1)} className={`relative overflow-hidden bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600 ${photos.length === 4 && i === 2 ? "col-span-2" : ""}`} aria-label={`Ampliar foto ${i+2}`}>
+                  {photos.slice(1,5).map((photo,i) => <button key={i} type="button" onClick={() => showPhoto(i+1)} className={`relative overflow-hidden bg-slate-100 focus-visible:ring-2 focus-visible:ring-[#1B4965] ${photos.length === 4 && i === 2 ? "col-span-2" : ""}`} aria-label={`Ampliar foto ${i+2}`}>
                     <img src={photo} alt={altDe(photo, i + 1)} width={500} height={170} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" loading="lazy" />
                     {i === Math.min(photos.length-2,3) && <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 text-white font-semibold text-sm gap-2"><Image className="w-6 h-6" />{illustrative ? "Ver inspiración" : "Ver todas las fotos"} ({photos.length})</span>}
                   </button>)}
@@ -563,11 +563,11 @@ export default function NegocioPage() {
             )}
             <div className={heroPhoto ? "pt-4 pb-5" : "rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 mb-5 shadow-sm"}>
               <div className="flex items-center justify-between gap-2 sm:hidden">
-                {!heroPhoto ? <span className="shrink-0 rounded-lg bg-indigo-50 p-2"><CategoryIcon iconName={cat.icono} className="w-5 h-5 text-indigo-700" /></span> : <span />}
+                {!heroPhoto ? <span className="shrink-0 rounded-lg bg-[#1B4965]/10 p-2"><CategoryIcon iconName={cat.icono} className="w-5 h-5 text-[#1B4965]" /></span> : <span />}
                 {(esDestacado(neg) || reclamacionAprobada) && <VerifiedBadge />}
               </div>
               <div className="mt-3 sm:mt-0 flex items-center gap-3 min-w-0">
-                {!heroPhoto && <span className="hidden sm:inline-flex shrink-0 rounded-xl bg-indigo-50 p-3"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-indigo-700" /></span>}
+                {!heroPhoto && <span className="hidden sm:inline-flex shrink-0 rounded-xl bg-[#1B4965]/10 p-3"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-[#1B4965]" /></span>}
                 <h1 className="w-full min-w-0 text-2xl leading-tight sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-950 break-words">{neg.nombre}</h1>
                 {(esDestacado(neg) || reclamacionAprobada) && <span className="hidden sm:inline-flex shrink-0"><VerifiedBadge /></span>}
               </div>
@@ -576,7 +576,7 @@ export default function NegocioPage() {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600">
                 {valoracionVisible(neg.valoracion_media, neg.num_resenas) && <span className="flex items-center gap-1.5"><Star className="w-4 h-4 fill-amber-400 text-amber-400" /><strong className="text-slate-900">{neg.valoracion_media}</strong><span>({neg.num_resenas} opiniones en Google Maps)</span></span>}
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium">{specialty}</span>
-                <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-indigo-600" />{ubicacionTexto(ciu.nombre, provinciaVisible(ciu.provincia))}</span>
+                <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-[#1B4965]" />{ubicacionTexto(ciu.nombre, provinciaVisible(ciu.provincia))}</span>
                 {neg.super_destacado ? (
                   <span className="inline-flex items-center rounded-full bg-[#1B4965] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">Recomendado</span>
                 ) : (neg.destacado && !(esDestacado(neg) || reclamacionAprobada)) ? (
@@ -586,20 +586,20 @@ export default function NegocioPage() {
                 {neg.certificaciones?.map((cert,i) => <span key={i} className="rounded-full bg-emerald-50 text-emerald-800 px-3 py-1">{cert}</span>)}
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <a href="#opiniones-vem" className="inline-flex items-center gap-2 rounded-lg bg-[#1B4965] px-3 py-2 text-sm font-bold text-white"><Star className="w-4 h-4"/> Escribir una reseña</a>
-                <button onClick={shareListing} className="inline-flex items-center gap-2 border border-slate-200 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-800"><ExternalLink className="w-4 h-4" /> Compartir ficha</button>
+                <a href="#opiniones-vem" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white text-[#1B4965] hover:bg-slate-50 px-3 py-2 text-sm font-bold transition-colors"><Star className="w-4 h-4"/> Escribir una reseña</a>
+                <button onClick={shareListing} className="inline-flex items-center gap-2 border border-slate-300 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#1B4965] hover:bg-slate-50 transition-colors"><ExternalLink className="w-4 h-4" /> Compartir ficha</button>
               </div>
             </div>
             {/* Destacadas: sin caja (ya verificadas y destacadas). Reclamadas aprobadas: solo destacar. */}
             {esDestacado(neg) ? null : reclamacionAprobada ? (
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-              <div><p className="text-sm font-bold text-amber-950">¿Quieres destacar este negocio?</p></div>
-              <span className="flex flex-wrap gap-2"><a href={`/destacados?negocio=${encodeURIComponent(neg.slug)}`} className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-bold text-[#102e45]">Destacar mi negocio</a></span>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#FBF8F1] px-4 py-3">
+              <div><p className="text-sm font-bold text-slate-950">¿Quieres destacar este negocio?</p></div>
+              <span className="flex flex-wrap gap-2"><a href={`/destacados?negocio=${encodeURIComponent(neg.slug)}`} className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-bold text-[#102e45] shadow-sm hover:bg-amber-500 transition-colors">Destacar mi negocio</a></span>
             </div>
             ) : (
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-              <div><p className="text-sm font-bold text-amber-950">¿Eres responsable de este negocio?</p><p className="text-xs text-amber-900 mt-1">Reclama tu ficha gratis y solicita la actualización de tus datos.</p></div>
-              <span className="flex flex-wrap gap-2"><a href={claimHref} className="inline-flex items-center gap-2 rounded-lg bg-[#1B4965] px-4 py-2.5 text-sm font-bold text-white"><Shield className="w-4 h-4" /> Reclamar negocio</a><a href={`/destacados?negocio=${encodeURIComponent(neg.slug)}`} className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-bold text-[#102e45]">Destacar mi negocio</a></span>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#FBF8F1] px-4 py-3">
+              <div><p className="text-sm font-bold text-slate-950">¿Eres responsable de este negocio?</p><p className="text-xs text-slate-600 mt-1">Reclama tu ficha gratis y solicita la actualización de tus datos.</p></div>
+              <span className="flex flex-wrap gap-2"><a href={claimHref} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white text-[#1B4965] hover:bg-slate-50 px-4 py-2.5 text-sm font-bold transition-colors"><Shield className="w-4 h-4" /> Reclamar negocio</a><a href={`/destacados?negocio=${encodeURIComponent(neg.slug)}`} className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-4 py-2.5 text-sm font-bold text-[#102e45] shadow-sm hover:bg-amber-500 transition-colors">Destacar mi negocio</a></span>
             </div>
             )}
             {!!knownBenefits.length && <div className="mb-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 rounded-xl bg-[#edf1f7] px-4 py-4">
@@ -631,11 +631,11 @@ export default function NegocioPage() {
                         <article key={i} className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow">
                           {service.imagen?.trim() && <img src={service.imagen} loading="lazy" alt={service.nombre} width={640} height={480} className="w-full aspect-[4/3] object-cover" onError={e => {e.currentTarget.style.display = "none";}} />}
                           <div className="p-3 flex flex-1 flex-col items-start">
-                            <h3 className="font-bold text-sm leading-snug text-slate-950 flex items-center gap-2">{!service.imagen && <CategoryIcon iconName={cat.icono} className="w-4 h-4 shrink-0 text-indigo-700" />}{service.nombre}</h3>
+                            <h3 className="font-bold text-sm leading-snug text-slate-950 flex items-center gap-2">{!service.imagen && <CategoryIcon iconName={cat.icono} className="w-4 h-4 shrink-0 text-[#1B4965]" />}{service.nombre}</h3>
                             {service.descripcion && <p className="text-slate-600 text-xs mt-1.5 leading-relaxed">{service.descripcion}</p>}
                             {service.precio && <span className="mt-2 mb-1 inline-flex rounded-full px-2 py-1 text-[11px] font-bold bg-amber-100 text-amber-950">{service.precio}</span>}
-                            {admiteLead && <button type="button" onClick={() => {setFormData(prev => ({...prev, descripcion: service.nombre}));setShowPresupuesto(true);}} className="mt-2 text-left text-xs text-indigo-700 font-semibold hover:underline">Solicitar información →</button>}
-                            {!admiteLead && phone && <a className="mt-auto text-[11px] text-indigo-700 font-semibold" href={`tel:${phone}`}>Consultar por teléfono →</a>}
+                            {admiteLead && <button type="button" onClick={() => {setFormData(prev => ({...prev, descripcion: service.nombre}));setShowPresupuesto(true);}} className="mt-2 text-left text-xs text-[#1B4965] font-semibold hover:underline">Solicitar información →</button>}
+                            {!admiteLead && phone && <a className="mt-auto text-[11px] text-[#1B4965] font-semibold" href={`tel:${phone}`}>Consultar por teléfono →</a>}
                           </div>
                         </article>
                       ))}
@@ -702,7 +702,7 @@ export default function NegocioPage() {
                   <TabsTrigger
                     key={tab.id}
                     value={tab.id}
-                    className="data-[state=active]:bg-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-md rounded-lg px-4 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-all duration-200 flex items-center gap-2"
+                    className="data-[state=active]:bg-[#1B4965] data-[state=active]:text-white data-[state=active]:shadow-md rounded-lg px-4 py-2.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-all duration-200 flex items-center gap-2"
                   >
                     {tab.icon}
                     {tab.label}
@@ -714,15 +714,15 @@ export default function NegocioPage() {
                 {neg.resumen_resenas?.texto && (
                   <motion.div
                     {...fadeIn}
-                    className="bg-white rounded-2xl border border-indigo-100 shadow-sm p-5 sm:p-6"
+                    className="bg-white rounded-2xl border border-[#1B4965]/15 shadow-sm p-5 sm:p-6"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                       <h2 className="text-lg font-bold text-slate-950 flex items-center gap-2">
-                        <Sparkles className="w-5 h-5 text-indigo-600 shrink-0" />
+                        <Sparkles className="w-5 h-5 text-[#1B4965] shrink-0" />
                         Resumen de opiniones de clientes
                       </h2>
                       {neg.resumen_resenas.num_resenas_analizadas ? (
-                        <span className="inline-flex items-center rounded-full bg-indigo-50 text-indigo-800 border border-indigo-100 px-3 py-1 text-xs font-medium">
+                        <span className="inline-flex items-center rounded-full bg-[#1B4965]/[0.06] text-[#1B4965] border border-[#1B4965]/15 px-3 py-1 text-xs font-medium">
                           Basado en {neg.resumen_resenas.num_resenas_analizadas} opiniones
                         </span>
                       ) : null}
@@ -752,7 +752,7 @@ export default function NegocioPage() {
                           href={neg.url_google_maps}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-indigo-700 font-semibold hover:underline"
+                          className="text-[#1B4965] font-semibold hover:underline"
                         >
                           Ver reseñas en Google Maps →
                         </a>
@@ -760,7 +760,7 @@ export default function NegocioPage() {
                     </div>
                   </motion.div>
                 )}
-                {!neg.resumen_resenas?.texto && !neg.resenas_clientes?.length && !neg.resenas_empleados?.length && <div className="rounded-xl bg-indigo-50 border border-indigo-100 px-4 py-4 text-sm text-indigo-950"><strong>No hay opiniones externas detalladas en esta ficha.</strong>{neg.url_google_maps && <a href={neg.url_google_maps} target="_blank" rel="noopener noreferrer" className="block text-indigo-700 font-semibold mt-1">Consultar ficha en Google Maps →</a>}</div>}
+                {!neg.resumen_resenas?.texto && !neg.resenas_clientes?.length && !neg.resenas_empleados?.length && <div className="rounded-xl bg-[#1B4965]/[0.06] border border-[#1B4965]/15 px-4 py-4 text-sm text-slate-900"><strong>No hay opiniones externas detalladas en esta ficha.</strong>{neg.url_google_maps && <a href={neg.url_google_maps} target="_blank" rel="noopener noreferrer" className="block text-[#1B4965] font-semibold mt-1">Consultar ficha en Google Maps →</a>}</div>}
                 {/* Client reviews */}
                 {neg.resenas_clientes && neg.resenas_clientes.length > 0 && (
                   <motion.div {...fadeIn}>
@@ -1079,21 +1079,21 @@ export default function NegocioPage() {
             <div className="min-[900px]:sticky min-[900px]:top-20 space-y-3">
               <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
                 <div className="min-h-[110px] flex flex-col items-center justify-center text-center pb-4 gap-1.5">
-                  <div className="flex items-center justify-center gap-2"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-emerald-700 shrink-0" /><h2 className="font-extrabold tracking-tight text-3xl text-slate-950 break-words">{neg.nombre}</h2></div>
+                  <div className="flex items-center justify-center gap-2"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-[#1B4965] shrink-0" /><h2 className="font-extrabold tracking-tight text-3xl text-slate-950 break-words">{neg.nombre}</h2></div>
                   <p className="uppercase tracking-[.15em] text-[10px] font-medium text-slate-500">{specialty}</p>
                 </div>
                 <div className="grid gap-2">
                 {admiteLead && <LeadForm ruta={rutaFicha} categoria={neg.categoria_slug} ciudad={neg.ciudad_slug} negocio={neg.slug} />}
-                  {phone && <a href={`tel:${phone}`} onClick={() => registrar("clic_telefono", rutaFicha)} className="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl p-3 font-semibold text-sm"><Phone className="w-4 h-4" /> Llamar ahora <span className="ml-auto text-xs">{neg.telefono}</span></a>}
+                  {phone && <a href={`tel:${phone}`} onClick={() => registrar("clic_telefono", rutaFicha)} className="flex items-center justify-center gap-2 bg-[#1B4965] hover:bg-[#143950] text-white rounded-xl p-3 font-semibold text-sm transition-colors"><Phone className="w-4 h-4" /> Llamar ahora <span className="ml-auto text-xs">{neg.telefono}</span></a>}
                   {canWhatsApp && <a href={`https://wa.me/${whatsappPhone}`} onClick={() => registrar("clic_whatsapp", rutaFicha)} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl p-3 font-semibold text-sm"><MessageCircle className="w-4 h-4" /> Contactar por WhatsApp</a>}
                   {neg.web && <a href={neg.web} onClick={() => registrar("clic_web", rutaFicha)} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 rounded-xl p-3 font-semibold text-sm text-slate-800"><Globe className="w-4 h-4" /> {esDestacado(neg) ? "Visitar web" : "Visitar página web"} <ExternalLink className="ml-auto w-4 h-4" /></a>}
-                  {admiteLead && <button onClick={() => setShowPresupuesto(true)} className="flex items-center gap-3 bg-indigo-50 hover:bg-indigo-100 rounded-xl p-3 text-indigo-800 text-left"><FileText className="w-5 h-5 shrink-0" /><span><strong className="block text-sm">Solicitar presupuesto</strong><span className="text-xs">Cuéntanos qué necesitas</span></span><ChevronRight className="ml-auto w-4 h-4" /></button>}
+                  {admiteLead && <button onClick={() => setShowPresupuesto(true)} className="flex items-center gap-3 border border-slate-300 bg-white hover:bg-slate-50 rounded-xl p-3 text-[#1B4965] text-left"><FileText className="w-5 h-5 shrink-0" /><span><strong className="block text-sm">Solicitar presupuesto</strong><span className="text-xs">Cuéntanos qué necesitas</span></span><ChevronRight className="ml-auto w-4 h-4" /></button>}
                 </div>
                 <div className="mt-5 divide-y divide-slate-100 border-t border-slate-100 text-sm">
                   {neg.direccion && <div className="flex gap-3 py-3"><MapPin className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" /><div><strong className="block text-slate-900">Dirección</strong><p className="text-slate-600">{neg.direccion}</p></div></div>}
                   {textoHorario(neg.horario) && <div className="flex gap-3 py-3"><Clock className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" /><div><strong className="block text-slate-900">Horario</strong><p className="text-slate-600 whitespace-pre-line">{textoHorario(neg.horario)}</p></div></div>}
-                  {neg.email && <div className="flex gap-3 py-3"><Mail className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" /><div className="min-w-0"><strong className="block text-slate-900">Correo electrónico</strong><a href={`mailto:${neg.email}`} className="text-indigo-700 break-all">{neg.email}</a></div></div>}
-                  {neg.url_google_maps && <a href={neg.url_google_maps} target="_blank" rel="noopener noreferrer" className="flex gap-3 py-3 text-indigo-700 font-medium"><ExternalLink className="w-4 h-4 mt-0.5" /> Ver ficha en Google Maps</a>}
+                  {neg.email && <div className="flex gap-3 py-3"><Mail className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" /><div className="min-w-0"><strong className="block text-slate-900">Correo electrónico</strong><a href={`mailto:${neg.email}`} className="text-[#1B4965] break-all">{neg.email}</a></div></div>}
+                  {neg.url_google_maps && <a href={neg.url_google_maps} target="_blank" rel="noopener noreferrer" className="flex gap-3 py-3 text-[#1B4965] font-medium"><ExternalLink className="w-4 h-4 mt-0.5" /> Ver ficha en Google Maps</a>}
                 </div>
               </div>
 
@@ -1158,11 +1158,11 @@ export default function NegocioPage() {
           </aside>
         </div>
         {(admiteLead || phone || canWhatsApp || neg.email || neg.web) && <div className="lg:hidden fixed z-40 bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] flex gap-2 shadow-lg">
-          {phone && <a href={`tel:${phone}`} onClick={() => registrar("clic_telefono", rutaFicha)} className="flex-1 rounded-xl bg-indigo-600 text-white py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><Phone className="w-4 h-4" /> Llamar</a>}
+          {phone && <a href={`tel:${phone}`} onClick={() => registrar("clic_telefono", rutaFicha)} className="flex-1 rounded-xl bg-[#1B4965] hover:bg-[#143950] text-white py-3 flex items-center justify-center gap-1.5 font-semibold text-xs transition-colors"><Phone className="w-4 h-4" /> Llamar</a>}
           {canWhatsApp && <a href={`https://wa.me/${whatsappPhone}`} onClick={() => registrar("clic_whatsapp", rutaFicha)} target="_blank" rel="noopener noreferrer" className="flex-1 rounded-xl bg-emerald-600 text-white py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><MessageCircle className="w-4 h-4" /> WhatsApp</a>}
-          {admiteLead && <button onClick={() => setShowPresupuesto(true)} className="flex-1 rounded-xl border border-indigo-200 text-indigo-800 py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><FileText className="w-4 h-4" /> Presupuesto</button>}
+          {admiteLead && <button onClick={() => setShowPresupuesto(true)} className="flex-1 rounded-xl border border-slate-300 bg-white text-[#1B4965] py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><FileText className="w-4 h-4" /> Presupuesto</button>}
           {!admiteLead && !phone && !canWhatsApp && neg.email && <a href={`mailto:${neg.email}`} className="flex-1 rounded-xl border border-slate-200 text-slate-800 py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><Mail className="w-4 h-4" /> Email</a>}
-          {!phone && !canWhatsApp && neg.web && <a href={neg.web} onClick={() => registrar("clic_web", rutaFicha)} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex-1 rounded-xl bg-indigo-600 text-white py-3 text-center text-sm font-semibold">Visitar web</a>}
+          {!phone && !canWhatsApp && neg.web && <a href={neg.web} onClick={() => registrar("clic_web", rutaFicha)} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex-1 rounded-xl bg-[#1B4965] hover:bg-[#143950] text-white py-3 text-center text-sm font-semibold">Visitar web</a>}
         </div>}
 
         {/* ============================================================ */}
@@ -1320,15 +1320,15 @@ export default function NegocioPage() {
               </select>
             </div>
 
-            {admiteLead && <div className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3">
-              <p className="text-sm font-bold text-indigo-900">Gestionar mi presupuesto gratis</p>
-              <p className="text-xs text-indigo-900">El equipo de Visto en Maps recibirá tu solicitud y te contactará. No se enviará a empresas sin tu autorización adicional.</p>
+            {admiteLead && <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <p className="text-sm font-bold text-[#1B4965]">Gestionar mi presupuesto gratis</p>
+              <p className="text-xs text-slate-700">El equipo de Visto en Maps recibirá tu solicitud y te contactará. No se enviará a empresas sin tu autorización adicional.</p>
               <div aria-hidden="true" className="hidden"><input tabIndex={-1} autoComplete="off" value={trampaLead} onChange={e => setTrampaLead(e.target.value)} /></div>
               <label className="flex items-start gap-2 text-xs text-slate-800">
                 <input type="checkbox" className="mt-0.5" checked={consentimientoLead} onChange={e => setConsentimientoLead(e.target.checked)} />
                 <span>Solicito que Visto en Maps gestione mi petición y me contacte. He leído la <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="underline">política de privacidad</a>.</span>
               </label>
-              <button type="button" onClick={handleLead} disabled={enviandoLead || !consentimientoLead} className="w-full rounded-xl bg-indigo-700 hover:bg-indigo-800 disabled:opacity-50 py-3 px-4 font-bold text-white text-sm">{enviandoLead ? "Enviando…" : "Enviar solicitud a Visto en Maps"}</button>
+              <button type="button" onClick={handleLead} disabled={enviandoLead || !consentimientoLead} className="w-full rounded-xl bg-[#1B4965] hover:bg-[#143950] disabled:opacity-50 py-3 px-4 font-bold text-white text-sm">{enviandoLead ? "Enviando…" : "Enviar solicitud a Visto en Maps"}</button>
             </div>}
             {(canWhatsApp || neg.email) && <p className="text-xs text-muted-foreground">O contacta directamente con el negocio:</p>}
             <div className="flex flex-col sm:flex-row gap-2 pt-2">
