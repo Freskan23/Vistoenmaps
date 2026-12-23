@@ -25,6 +25,7 @@ import Footer from "@/components/Footer";
 import NotFound from "./NotFound";
 import { motion } from "framer-motion";
 import SEOHead from "@/components/SEOHead";
+import { robotsDeBarrio } from "@shared/indexacion.mjs";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
@@ -55,7 +56,7 @@ export default function BarrioPage() {
 
   const cat = getCategoria(categoria);
   // Solo los negocios de ESTA categoria (~120 KB), no los 20.253.
-  const { negocios: allNegocios } = useNegociosCategoria(categoria);
+  const { negocios: allNegocios, loaded } = useNegociosCategoria(categoria);
   const { allBarrios } = useAllBarrios();
   const { allCiudades } = useAllCiudades();
 
@@ -65,6 +66,12 @@ export default function BarrioPage() {
   if (!cat || !ciu || !bar) return <NotFound />;
 
   const negociosData = filterByBarrio(allNegocios, cat.slug, ciu.slug, bar.slug);
+  const barriosConFichasEnCiudad = new Set(
+    allNegocios
+      .filter((n) => n.categoria_slug === cat.slug && n.ciudad_slug === ciu.slug)
+      .map((n) => n.barrio_slug),
+  ).size;
+  const barrioIgualCiudad = barriosConFichasEnCiudad === 1;
 
   // Extract unique services for filter badges
   const allServices = useMemo(() => {
@@ -194,7 +201,8 @@ export default function BarrioPage() {
       <SEOHead
         title={`${cat.nombre} en ${bar.nombre}, ${ciu.nombre} | Visto en Maps`}
         description={`${negociosData.length} ${cat.nombre.toLowerCase()} en ${bar.nombre}, ${ciu.nombre}. Telefonos, horarios, valoraciones y direccion. Verificados en Google Maps.`}
-        canonical={`https://vistoenmaps.com/${cat.slug}/${ciu.slug}/${bar.slug}`}
+        canonical={barrioIgualCiudad ? `https://vistoenmaps.com/${cat.slug}/${ciu.slug}` : `https://vistoenmaps.com/${cat.slug}/${ciu.slug}/${bar.slug}`}
+        robots={loaded ? robotsDeBarrio(negociosData.length, barrioIgualCiudad) : null}
       />
       <Header />
 

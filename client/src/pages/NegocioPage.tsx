@@ -68,6 +68,7 @@ import Breadcrumb from "@/components/Breadcrumb";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
+import { robotsDeFicha } from "@shared/indexacion.mjs";
 import { MapView, type MapaSimple } from "@/components/Map";
 import NotFound from "./NotFound";
 import EsTuNegocio from "@/components/EsTuNegocio";
@@ -525,6 +526,7 @@ export default function NegocioPage() {
           "Ficha del directorio Visto en Maps.",
         ])}
         canonical={`https://vistoenmaps.com/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`}
+        robots={robotsDeFicha(neg)}
         ogImage={neg.fotos && neg.fotos.length > 0 ? neg.fotos[0] : undefined}
         ogType="business.business"
       />

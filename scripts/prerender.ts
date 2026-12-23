@@ -5,7 +5,7 @@ import { guiaTatuajesCoruna as gt, mapaEstudio, mapaResenasTatuajeria as mr } fr
 import { comunidadDeCiudad } from "../client/src/lib/comunidades.ts";
 import { TEXTO_IVA, TITULAR, etiquetaPrecio, PRECIO_REGIONAL_CENTIMOS, PRECIO_NACIONAL_CENTIMOS } from "../client/src/lib/destacadosContrato.ts";
 import { negocioFueraDeEspana } from "../shared/fuera-espana.mjs";
-import { MIN_FICHAS_INDEXABLES } from "../shared/indexacion.mjs";
+import { esFichaTier1, robotsDeBarrio, robotsDeCategoria, robotsDeCiudad, robotsDeFicha } from "../shared/indexacion.mjs";
 import { htmlAnuncioCiudad } from "../client/src/data/anunciosCiudad.ts";
 /**
  * Pre-rendering script for SEO.
@@ -263,6 +263,15 @@ function ordenar(lista: any[]): any[] {
     const da = a.destacado === true ? 1 : 0;
     const db = b.destacado === true ? 1 : 0;
     if (da !== db) return db - da;
+    const va = a.verificado === true ? 1 : 0;
+    const vb = b.verificado === true ? 1 : 0;
+    if (va !== vb) return vb - va;
+    const resa = typeof a.resumen_resenas?.texto === "string" && a.resumen_resenas.texto.trim().length > 0 ? 1 : 0;
+    const resb = typeof b.resumen_resenas?.texto === "string" && b.resumen_resenas.texto.trim().length > 0 ? 1 : 0;
+    if (resa !== resb) return resb - resa;
+    const t1a = esFichaTier1(a) ? 1 : 0;
+    const t1b = esFichaTier1(b) ? 1 : 0;
+    if (t1a !== t1b) return t1b - t1a;
     const ca = a.categoria_ok === true ? 1 : 0;
     const cb = b.categoria_ok === true ? 1 : 0;
     if (ca !== cb) return cb - ca;
@@ -454,12 +463,29 @@ const costes: any[] = JSON.parse(
 
 let count = 0;
 
+let ultimasResenas: any[] = [];
+try {
+  ultimasResenas = JSON.parse(fs.readFileSync(path.join(dataDir, "ultimasResenas.json"), "utf-8"));
+} catch {
+  ultimasResenas = [];
+}
+const ultimasResenasHtml = ultimasResenas.length
+  ? "<section><h2>Últimas fichas con análisis de opiniones</h2><p>Negocios locales con resumen editorial reciente basado en reseñas reales de clientes.</p><ul>" +
+    ultimasResenas
+      .map((n: any) => {
+        const nota = n.valoracion_media > 0 ? " (" + n.valoracion_media + "/5, " + n.num_resenas + " opiniones)" : "";
+        return "<li><a href=\"/" + n.categoria_slug + "/" + n.ciudad_slug + "/" + n.barrio_slug + "/" + n.slug + "\">" + esc(n.nombre) + "</a> — " + esc(n.categoria_nombre) + " en " + esc(n.ciudad_nombre) + nota + "</li>";
+      })
+      .join("") +
+    "</ul></section>"
+  : "";
+
 // Home
 generatePage({
   route: "/",
   title: "Visto en Maps — Directorio de profesionales verificados en España",
   description: `Encuentra profesionales verificados en ${ciudades.length} ciudades de España. ${negocios.length} negocios con teléfono, dirección, valoraciones y horarios.`,
-  canonical: BASE_URL,
+  canonical: `${BASE_URL}/`,
   schemaJson: [{
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -476,6 +502,7 @@ generatePage({
     <header><h1>Encuentra al profesional que necesitas hoy</h1>
     <p>${negocios.length} negocios de toda España con su ficha real de Google Maps: valoración, teléfono y horario. Sin registros ni intermediarios. ${ciudades.length} ciudades · ${categorias.length} sectores.</p></header>
     <main>
+    ${ultimasResenasHtml}
     <section><h2>Antes de llamar, infórmate</h2>
     <p>Cuántos profesionales hay en tu ciudad, cuántos atienden urgencias y qué preguntar por teléfono.</p>
     <ul>${costes
@@ -1110,7 +1137,7 @@ for (const cat of categorias) {
       "Directorio Visto en Maps.",
     ]),
     canonical: `${BASE_URL}/${cat.slug}`,
-    robots: categoriaVacia ? "noindex,follow" : undefined,
+    robots: robotsDeCategoria(_porCat.get(cat.slug) || 0),
     schemaJson: [
       migas([
         { name: "Inicio", item: BASE_URL },
@@ -1162,7 +1189,7 @@ for (const cat of categorias) {
         "Directorio Visto en Maps.",
       ]),
       canonical: `${BASE_URL}/${cat.slug}/${ciu.slug}`,
-      robots: locales.length < MIN_FICHAS_INDEXABLES ? "noindex,follow" : undefined,
+      robots: robotsDeCiudad(locales.length),
       schemaJson: [
         migas([
           { name: "Inicio", item: BASE_URL },
@@ -1203,7 +1230,6 @@ for (const cat of categorias) {
         })()}
         <h2>Todos los ${esc(cat.nombre.toLowerCase())} en ${esc(ciu.nombre)}</h2>
         ${cityNegocios.slice(0, 30).map(renderNegocioCard).join("")}
-        ${cityNegocios.length > 30 ? `<section><h2>Mas ${esc(cat.nombre.toLowerCase())} en ${esc(ciu.nombre)}</h2><ul class="lista-enlaces">${cityNegocios.slice(30, 400).map((n: any) => `<li><a href="/${n.categoria_slug}/${n.ciudad_slug}/${n.barrio_slug}/${n.slug}">${esc(n.nombre)}</a></li>`).join("")}</ul></section>` : ""}
         </main>`,
     });
     count++;
@@ -1226,7 +1252,7 @@ for (const cat of categorias) {
         canonical: barrioIgualCiudad
           ? `${BASE_URL}/${cat.slug}/${ciu.slug}`
           : `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}`,
-        robots: barrioIgualCiudad || barNegocios.length < MIN_FICHAS_INDEXABLES ? "noindex,follow" : undefined,
+        robots: robotsDeBarrio(barNegocios.length, barrioIgualCiudad),
         schemaJson: [
           migas([
             { name: "Inicio", item: BASE_URL },
@@ -1248,8 +1274,7 @@ for (const cat of categorias) {
           ])}
           <header><h1>${esc(cat.nombre)} en ${esc(bar.nombre)}, ${esc(ciu.nombre)}</h1>
           <p>${barNegocios.length} profesionales verificados en este barrio</p></header>
-          <main>${barNegocios.slice(0, 30).map(renderNegocioCard).join("")}
-          ${barNegocios.length > 30 ? `<section><h2>Todos los ${esc(cat.nombre.toLowerCase())} de ${esc(bar.nombre)}</h2><ul class="lista-enlaces">${barNegocios.slice(30).map((n: any) => `<li><a href="/${cat.slug}/${ciu.slug}/${bar.slug}/${n.slug}">${esc(n.nombre)}</a></li>`).join("")}</ul></section>` : ""}</main>`,
+          <main>${barNegocios.slice(0, 30).map(renderNegocioCard).join("")}</main>`,
       });
       count++;
 
@@ -1261,7 +1286,7 @@ for (const cat of categorias) {
           title: tituloFicha(neg, ciu),
           description: descripcionFicha(neg, cat, ciu, bar),
           canonical: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`,
-          robots: neg.categoria_rechazada === true ? "noindex,follow" : undefined,
+          robots: robotsDeFicha(neg),
           schemaJson: [{
             "@context": "https://schema.org",
             "@type": "LocalBusiness",

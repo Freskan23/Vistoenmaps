@@ -16,6 +16,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import NotFound from "./NotFound";
 import SEOHead from "@/components/SEOHead";
+import { robotsDeCategoria } from "@shared/indexacion.mjs";
 import AdSlot from "@/components/ads/AdSlot";
 
 // Color accents per city card for visual variety
@@ -32,7 +33,7 @@ export default function CategoriaPage() {
   const { categoria } = useParams<{ categoria: string }>();
   const cat = getCategoria(categoria);
   // Solo los negocios de ESTA categoria (~120 KB), no los 20.253.
-  const { negocios: allNegocios } = useNegociosCategoria(categoria);
+  const { negocios: allNegocios, loaded } = useNegociosCategoria(categoria);
   const { allCiudades } = useAllCiudades();
 
   if (!cat) return <NotFound />;
@@ -59,6 +60,7 @@ export default function CategoriaPage() {
         title={`${cat.nombre} en España | Visto en Maps`}
         description={`Encuentra ${cat.nombre.toLowerCase()} profesionales en toda España. ${cat.descripcion}`}
         canonical={`https://vistoenmaps.com/${cat.slug}`}
+        robots={loaded ? robotsDeCategoria(allNegocios.length) : null}
       />
       <Header />
 

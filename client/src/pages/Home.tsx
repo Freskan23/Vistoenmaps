@@ -19,6 +19,7 @@ import { useEventos } from "@/hooks/useEventos";
 import { useBlogDestacado } from "@/hooks/useBlogPosts";
 import AdSlot from "@/components/ads/AdSlot";
 import portada from "@/data/portada.json";
+import ultimasResenas from "@/data/ultimasResenas.json";
 import { valoracionVisible } from "@/lib/seo";
 
 const aiPlatforms = [
@@ -38,7 +39,7 @@ export default function Home() {
       <SEOHead
         title="Visto en Maps — Profesionales verificados en Google Maps"
         description="Cerrajeros, fontaneros, dentistas, restaurantes... Solo negocios reales con reseñas verificadas en Google Maps. Encuentra al mejor profesional de tu ciudad en segundos."
-        canonical="https://vistoenmaps.com"
+        canonical="https://vistoenmaps.com/"
       />
       <Header variant="home" />
 
@@ -125,6 +126,59 @@ export default function Home() {
         </section>
       </div>
       <div className="border-t border-slate-100 mt-5" id="mas-directorio">
+      {ultimasResenas.length > 0 && (
+        <section className="container py-10 md:py-12" aria-labelledby="ultimas-fichas-opiniones">
+          <div className="flex items-end justify-between mb-6">
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-1 h-6 bg-amber-500 rounded-full" />
+                <span className="text-xs font-bold text-amber-600 uppercase tracking-wider">Análisis reciente</span>
+              </div>
+              <h2 id="ultimas-fichas-opiniones" className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight">
+                Últimas fichas con análisis de opiniones
+              </h2>
+              <p className="text-muted-foreground mt-1">
+                Negocios locales recién analizados a partir de reseñas reales de clientes en Google Maps.
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {ultimasResenas.map((n) => (
+              <Link
+                key={`${n.categoria_slug}/${n.ciudad_slug}/${n.barrio_slug}/${n.slug}`}
+                href={`/${n.categoria_slug}/${n.ciudad_slug}/${n.barrio_slug}/${n.slug}`}
+                className="group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 hover:border-amber-400/70 hover:shadow-md transition-all"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500 mb-2">
+                    <span className="truncate font-medium text-slate-600">
+                      {n.categoria_nombre} · {n.ciudad_nombre}
+                    </span>
+                    {n.valoracion_media > 0 && (
+                      <span className="inline-flex items-center gap-1 shrink-0 font-semibold text-amber-600">
+                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" aria-hidden="true" />
+                        {n.valoracion_media.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="font-bold text-slate-900 group-hover:text-amber-600 transition-colors line-clamp-2 leading-snug mb-2">
+                    {n.nombre}
+                  </h3>
+                  <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
+                    {n.extracto}
+                  </p>
+                </div>
+                <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                  <span>{n.num_resenas > 0 ? `${n.num_resenas.toLocaleString("es-ES")} opiniones` : "Resumen verificado"}</span>
+                  <span className="inline-flex items-center gap-1 font-semibold text-slate-800 group-hover:text-amber-600">
+                    Ver ficha <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
       <OpinionShowcase />
 
       <HiringGuides />

@@ -26,6 +26,7 @@ import AnuncioCiudad from "@/components/ads/AnuncioCiudad";
 import NotFound from "./NotFound";
 import { motion } from "framer-motion";
 import SEOHead from "@/components/SEOHead";
+import { robotsDeCiudad } from "@shared/indexacion.mjs";
 
 const CARD_ACCENTS = [
   { border: "hover:border-blue-400", bg: "group-hover:bg-blue-500/10", text: "text-blue-500", icon: "group-hover:text-blue-500", ring: "hover:ring-blue-400/20" },
@@ -40,7 +41,7 @@ export default function CiudadPage() {
   const { categoria, ciudad } = useParams<{ categoria: string; ciudad: string }>();
   const cat = getCategoria(categoria);
   // Solo los negocios de ESTA categoria (~120 KB), no los 20.253.
-  const { negocios: allNegocios } = useNegociosCategoria(categoria);
+  const { negocios: allNegocios, loaded } = useNegociosCategoria(categoria);
   const { allBarrios } = useAllBarrios();
   const { allCiudades } = useAllCiudades();
 
@@ -73,6 +74,7 @@ export default function CiudadPage() {
         title={`${cat.nombre} en ${ciu.nombre} | Visto en Maps`}
         description={`Encuentra ${cat.nombre.toLowerCase()} en ${ciu.nombre}. ${totalNegocios} profesionales en ${barriosData.length} barrios. Directorio verificado en Google Maps.`}
         canonical={`https://vistoenmaps.com/${cat.slug}/${ciu.slug}`}
+        robots={loaded ? robotsDeCiudad(totalNegocios) : null}
       />
       <Header />
 

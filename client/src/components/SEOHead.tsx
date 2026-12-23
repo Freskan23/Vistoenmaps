@@ -8,13 +8,28 @@ interface SEOHeadProps {
   canonical?: string;
   ogImage?: string;
   ogType?: string;
+  /**
+   * - string (ej. "noindex,follow"): escribe/actualiza <meta name="robots">.
+   * - undefined: elimina <meta name="robots"> (página indexable).
+   * - null: no toca la etiqueta actual (p. ej. mientras cargan datos asíncronos).
+   */
+  robots?: string | null;
 }
 
-export default function SEOHead({ title, description, canonical, ogImage, ogType }: SEOHeadProps) {
+export default function SEOHead({ title, description, canonical, ogImage, ogType, robots }: SEOHeadProps) {
   useEffect(() => {
     document.title = title;
 
     setMeta("name", "description", description);
+
+    if (robots !== null) {
+      const existingRobots = document.querySelector('meta[name="robots"]');
+      if (robots) {
+        setMeta("name", "robots", robots);
+      } else if (existingRobots) {
+        existingRobots.remove();
+      }
+    }
 
     const image = ogImage || DEFAULT_OG_IMAGE;
 
@@ -53,7 +68,7 @@ export default function SEOHead({ title, description, canonical, ogImage, ogType
     setMeta("name", "twitter:title", title);
     setMeta("name", "twitter:description", description);
     setMeta("name", "twitter:image", image);
-  }, [title, description, canonical, ogImage, ogType]);
+  }, [title, description, canonical, ogImage, ogType, robots]);
 
   return null;
 }
