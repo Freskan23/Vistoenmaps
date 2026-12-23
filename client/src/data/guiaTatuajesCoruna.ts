@@ -98,3 +98,28 @@ export const guiaTatuajesCoruna = {
   ]
 };
 export const mapaEstudio=(s:{nombre:string;place:string})=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.nombre+" A Coruña")+"&query_place_id="+s.place;
+
+export const mapaResenasTatuajeria = {
+  embed: "https://www.google.com/maps/d/embed?mid=1D5sx3nDR3AayHnMFSuxhb7bCIve8-u0&ll=43.36962006262853%2C-8.408595499999997&z=14",
+  viewer: "https://www.google.com/maps/d/viewer?mid=1D5sx3nDR3AayHnMFSuxhb7bCIve8-u0&ll=43.36962006262853%2C-8.408595499999997&z=14",
+  titulo: "Mapa de reseñas de clientes de La Tatuajería en A Coruña",
+  extractos: [
+    {tema:"Línea fina",cita:"Grandes profesionales además de amables. Los mejores en fine line de la ciudad. Me tatué una vez con Su y varias con Koseki y los dos genial."},
+    {tema:"Línea fina",cita:"Estuve buscando entre todos los estudios de tatuajes algún sitio donde hacerme un tatuaje de línea fina y finalmente me decante por este estudio. No puedo estar más contento con el resultado y con el trato."},
+    {tema:"Primer tatuaje",cita:"Vine aquí a hacerme mi primer tattoo hace un mes, fiándome de las buenas reseñas, y creo que no pude escoger mejor lugar. Muy buena relación calidad/precio."},
+    {tema:"Primer tatuaje",cita:"Muy buen trato. Te transmiten mucha confianza y te quitan los nervios rapidísimo."},
+    {tema:"Arreglos y repasos",cita:"Fui a varios estudios para arreglarme uno que me habían hecho mal, nadie me quiso ayudar. Susan, a parte de muy amable, me ayudó, asesoró y por supuesto arregló el tatoo."},
+    {tema:"Arreglos y repasos",cita:"Es la segunda vez que me tatúo con Richi y ha sido estupendo; el acabado es genial. Además de añadir nuevos detalles, ha repasado y arreglado un tatuaje antiguo."},
+    {tema:"Higiene",cita:"Me he hecho un tatuaje con Susan y he quedado muy contenta: es muy buena profesional, muy agradable al trato y estricta con las medidas de higiene."},
+    {tema:"Diseño personalizado",cita:"Es la segunda vez que me tatúo con Camilo. Se esfuerza por dar con el diseño que te gusta y adaptarlo a tu idea. Es muy meticuloso y cuida hasta el más mínimo detalle."}
+  ],
+  zonas: [
+    {zona:"Riazor",ref:"Estadio de Riazor",km:"0,5"},
+    {zona:"Ensanche",ref:"Praza de Pontevedra",km:"0,4"},
+    {zona:"Ciudad Vieja",ref:"Praza de María Pita",km:"1,3"},
+    {zona:"Monte Alto",ref:"centro del barrio de Monte Alto",km:"1,4"},
+    {zona:"Os Mallos",ref:"estación de tren de A Coruña (Os Mallos)",km:"1,7"}
+  ],
+  notaZonas: "Distancias aproximadas en línea recta hasta Av. Buenos Aires, 5, calculadas con coordenadas de OpenStreetMap. El recorrido real a pie o en coche puede ser algo mayor."
+};
+
