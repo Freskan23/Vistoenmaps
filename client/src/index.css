@@ -166,3 +166,28 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ===== Pulido móvil anti-slop ===== */
+/* Evita el zoom automático de iOS/Android al enfocar campos (mínimo 16 px en pantallas pequeñas). */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+/* Feedback táctil rápido (<200 ms) en botones y enlaces de acción. */
+@media (hover: none) and (pointer: coarse) {
+  button:not(:disabled),
+  a[href],
+  [role="button"]:not([aria-disabled="true"]) {
+    -webkit-tap-highlight-color: rgb(27 73 101 / 0.12);
+    transition-property: transform, opacity, background-color, color, border-color, box-shadow;
+    transition-duration: 150ms;
+  }
+  button:not(:disabled):active,
+  a[href]:active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    transform: scale(0.98);
+  }
+}

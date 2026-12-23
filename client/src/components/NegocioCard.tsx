@@ -54,6 +54,7 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
             <BadgeCheck className="w-3.5 h-3.5" />
             Recomendado
           </span>
+          <button type="button" aria-pressed={enComparar} className={`-my-1 ml-auto inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs font-semibold ${enComparar ? "text-amber-700" : "text-[#1B4965]"}`} onClick={() => alternarComparar(negocio.slug)}>{enComparar ? "✓ En la comparación" : "+ Comparar"}</button>
         </div>
       ) : destacado ? (
         <div className="flex items-center gap-1.5 mb-2 mt-1">
@@ -61,14 +62,16 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
           <span className="text-[11px] font-bold uppercase tracking-wide text-amber-600">
             Ficha verificada
           </span>
+          <button type="button" aria-pressed={enComparar} className={`-my-1 ml-auto inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs font-semibold ${enComparar ? "text-amber-700" : "text-[#1B4965]"}`} onClick={() => alternarComparar(negocio.slug)}>{enComparar ? "✓ En la comparación" : "+ Comparar"}</button>
         </div>
-      ) : null}
+      ) : (
+        <div className="mb-1 mt-1 flex items-center justify-end"><button type="button" aria-pressed={enComparar} className={`-my-1 ml-auto inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs font-semibold ${enComparar ? "text-amber-700" : "text-[#1B4965]"}`} onClick={() => alternarComparar(negocio.slug)}>{enComparar ? "✓ En la comparación" : "+ Comparar"}</button></div>
+      )}
 
       {/* Header */}
-      <div className="flex items-start justify-between gap-3 mb-3 mt-1">
-        <button type="button" className={`text-xs font-semibold ${enComparar ? "text-amber-700" : "text-[#1B4965]"}`} onClick={() => alternarComparar(negocio.slug)}>{enComparar ? "En la comparación" : "Comparar"}</button>
+      <div className="flex items-start justify-between gap-3 mb-3">
         <Link href={negocioUrl}>
-          <h3 className="font-bold text-foreground text-lg leading-tight group-hover:text-primary transition-colors cursor-pointer hover:underline">
+          <h3 className="font-bold text-foreground text-lg leading-tight text-balance break-words group-hover:text-primary transition-colors cursor-pointer hover:underline">
             {negocio.nombre}
           </h3>
         </Link>
@@ -140,7 +143,7 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
           {negocio.telefono ? (
             <a
               href={`tel:${negocio.telefono.replace(/\s/g, "")}`}
-              className="flex-1 flex items-center justify-center gap-2 bg-accent text-white font-semibold text-sm py-2.5 rounded-xl hover:opacity-90 transition-opacity shadow-[0_2px_8px_rgba(234,88,12,0.25)]"
+              className="flex-1 flex items-center justify-center gap-2 bg-[#1B4965] text-white font-semibold text-sm py-2.5 rounded-xl hover:bg-[#143950] transition-colors shadow-sm"
             >
               <Phone className="w-4 h-4" />
               Llamar
@@ -151,7 +154,11 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
               href={negocio.url_google_maps}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 flex items-center justify-center gap-2 bg-primary text-white font-semibold text-sm py-2.5 rounded-xl hover:opacity-90 transition-opacity shadow-[0_2px_8px_rgba(37,99,235,0.25)]"
+              className={`flex-1 flex items-center justify-center gap-2 font-semibold text-sm py-2.5 rounded-xl transition-colors ${
+                negocio.telefono
+                  ? "border border-slate-300 bg-white text-[#1B4965] hover:bg-slate-50"
+                  : "bg-[#1B4965] text-white hover:bg-[#143950] shadow-sm"
+              }`}
             >
               <ExternalLink className="w-4 h-4" />
               Ver en Maps

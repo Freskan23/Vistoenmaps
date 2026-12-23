@@ -6,6 +6,7 @@ import SEOHead from "@/components/SEOHead";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { comunidadDeCiudad } from "@/lib/comunidades";
+import { Check } from "lucide-react";
 import { TEXTO_IVA, TITULAR, etiquetaPrecio, type TipoDestacado } from "@/lib/destacadosContrato";
 
 interface Dispo {
@@ -112,20 +113,35 @@ export default function DestacadosPage() {
           <h1 className="mt-2 text-3xl md:text-5xl font-black text-[#102e45]">Destaca tu ficha</h1>
           <p className="mt-4 text-slate-700">Tu negocio sale el primero y marcado en su categoría, con enlace a tu web que se puede seguir. Un regional cubre una comunidad. Un nacional cubre toda España y, mientras esté vigente, esa categoría no admite regionales, ni al revés.</p>
           {aviso && <p className="mt-4 rounded-xl bg-emerald-50 text-emerald-900 px-4 py-3 text-sm">{aviso}</p>}
-          <div className="mt-6 grid sm:grid-cols-2 gap-3">
-            <button type="button" onClick={() => setTipo("regional")} className={`rounded-2xl border p-4 text-left ${tipo === "regional" ? "border-amber-500 bg-amber-50" : "border-slate-200 bg-white"}`}>
-              <p className="text-sm text-slate-500">Una comunidad</p>
-              <p className="text-2xl font-black text-[#102e45]">{dispo?.precios?.regional || "100 €/año (sin IVA)"}</p>
-              <p className="text-sm mt-1">{dispo?.libres?.regional == null ? "Plazas de lanzamiento: 10" : `${dispo.libres.regional} de ${dispo.cupos?.regional ?? 10} plazas libres`}</p>
-            </button>
-            <button type="button" onClick={() => setTipo("nacional")} className={`rounded-2xl border p-4 text-left ${tipo === "nacional" ? "border-amber-500 bg-amber-50" : "border-slate-200 bg-white"}`}>
-              <p className="text-sm text-slate-500">Toda España</p>
-              <p className="text-2xl font-black text-[#102e45]">{dispo?.precios?.nacional || "1.100 €/año (sin IVA)"}</p>
-              <p className="text-sm mt-1">{dispo?.libres?.nacional == null ? "Plazas de lanzamiento: 10" : `${dispo.libres.nacional} de ${dispo.cupos?.nacional ?? 10} plazas libres`}</p>
-            </button>
+          <div className="mt-6 grid sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Elige el plan destacado">
+            {([
+              { id: "regional" as TipoDestacado, ambito: "Regional · una comunidad", precio: dispo?.precios?.regional || "100 €/año (sin IVA)", libres: dispo?.libres?.regional, cupo: dispo?.cupos?.regional ?? 10, detalle: "Sales el primero en tu categoría dentro de tu comunidad autónoma." },
+              { id: "nacional" as TipoDestacado, ambito: "Nacional · toda España", precio: dispo?.precios?.nacional || "1.100 €/año (sin IVA)", libres: dispo?.libres?.nacional, cupo: dispo?.cupos?.nacional ?? 10, detalle: "Sales el primero en tu categoría en toda España, con exclusividad nacional." },
+            ]).map((plan) => {
+              const activo = tipo === plan.id;
+              return (
+                <button key={plan.id} type="button" role="radio" aria-checked={activo} onClick={() => setTipo(plan.id)} className={`relative rounded-2xl border-2 p-4 text-left transition-colors ${activo ? "border-amber-500 bg-amber-50 shadow-sm" : "border-slate-200 bg-white hover:border-slate-300"}`}>
+                  <span className="flex items-center justify-between gap-2">
+                    <span className={`text-xs font-bold uppercase tracking-wide ${activo ? "text-amber-800" : "text-slate-500"}`}>{plan.ambito}</span>
+                    <span aria-hidden="true" className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${activo ? "border-amber-500 bg-amber-500 text-white" : "border-slate-300 bg-white"}`}>{activo && <Check className="h-3.5 w-3.5" strokeWidth={3} />}</span>
+                  </span>
+                  <span className="mt-1.5 block text-2xl font-black text-[#102e45]">{plan.precio}</span>
+                  <span className="mt-1 block text-sm text-slate-700">{plan.detalle}</span>
+                  <span className="mt-2 block text-xs font-semibold text-slate-500">{plan.libres == null ? "Plazas de lanzamiento: 10" : `${plan.libres} de ${plan.cupo} plazas libres`}</span>
+                </button>
+              );
+            })}
           </div>
           <section className="mt-6 rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
-            {!isAuthenticated && <p>Para pagar tienes que <Link href="/login?volver=/destacados" className="font-bold text-[#9b4800]">entrar con la cuenta del negocio</Link>.</p>}
+            <p className="text-sm text-slate-600">Plan elegido: <strong className="text-[#102e45]">{tipo === "nacional" ? "Nacional · toda España" : "Regional · una comunidad"}</strong> · {precio}</p>
+            {!isAuthenticated && (
+              <div className="space-y-2">
+                <Link href={`/login?volver=${encodeURIComponent(`/destacados?plan=${tipo}`)}`} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-[#1B4965] px-5 py-3 text-center font-extrabold text-white hover:bg-[#143950] transition-colors sm:w-auto sm:inline-flex">
+                  Entrar con la cuenta del negocio
+                </Link>
+                <p className="text-sm text-slate-600">Después podrás pagar el plan elegido con tarjeta o Bizum.</p>
+              </div>
+            )}
             {isAuthenticated && !fichas.length && <p>No hay ninguna ficha aprobada en esta cuenta. Primero dala de alta o reclámala.</p>}
             {fichas.length > 0 && (
               <label className="block text-sm font-bold">Tu negocio
@@ -137,9 +153,11 @@ export default function DestacadosPage() {
             {ficha && <p className="text-sm text-slate-600">{tipo === "regional" ? `Comunidad: ${comunidad || "no consta en la ficha"}` : "Ámbito: toda España"} · Categoría: {ficha.categoria_slug}</p>}
             {hueco && !hueco.libre && <p className="text-sm text-red-800">{hueco.motivo}</p>}
             {error && <p className="text-sm text-red-800">{error}</p>}
-            <button type="button" disabled={!ficha || bloqueado || enviando || !session} onClick={pagar} className="rounded-xl bg-amber-400 px-5 py-3 font-extrabold text-[#102e45] disabled:opacity-50">
-              {dispo?.proximamente ? "Próximamente" : enviando ? "Abriendo el pago…" : `Pagar ${precio}`}
-            </button>
+            {isAuthenticated && (
+              <button type="button" disabled={!ficha || bloqueado || enviando || !session} onClick={pagar} className="min-h-12 w-full rounded-xl bg-amber-400 px-5 py-3 font-extrabold text-[#102e45] hover:bg-amber-500 disabled:opacity-50 sm:w-auto">
+                {dispo?.proximamente ? "Próximamente" : enviando ? "Abriendo el pago…" : `Pagar ${precio}`}
+              </button>
+            )}
             <p className="text-xs text-slate-500">Tarjeta o Bizum, en euros. Reservamos la plaza 30 minutos. {TITULAR.nombre} · EIN {TITULAR.ein} · {TITULAR.direccion} · {TITULAR.email}</p>
           </section>
           <p className="mt-6 text-sm text-slate-600">{TEXTO_IVA}</p>

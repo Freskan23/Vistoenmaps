@@ -83,9 +83,13 @@ export default function SearchBar({ variant = "header" }: SearchBarProps) {
   const isLanding = variant === "landing";
   const locating = status === "requesting";
   const locationText = nearestCity?.nombre || (status === "denied" ? "Dar permiso" : "Cerca de mí");
-  const placeholder = nearestCity
+  const placeholder = isLanding
+    ? "¿Qué servicio?"
+    : nearestCity
     ? `Buscar cerca de ${nearestCity.nombre}...`
-    : "Buscar servicio o profesional...";
+    : variant === "header"
+      ? "Buscar servicio..."
+      : "Buscar servicio o profesional...";
 
   return (
     <div ref={containerRef} className="relative w-full">
@@ -108,12 +112,12 @@ export default function SearchBar({ variant = "header" }: SearchBarProps) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => query.length >= 2 && setIsOpen(true)}
-            placeholder={isLanding ? "¿Qué servicio buscas?" : placeholder}
+            placeholder={placeholder}
             aria-label="Buscar servicios, profesionales o ciudades"
             className={
-              isLanding ? "min-w-0 flex-1 bg-transparent text-[#102b42] placeholder:text-slate-500 text-sm sm:text-base outline-none" : isHero
+              isLanding ? "min-w-0 flex-1 bg-transparent text-[#102b42] placeholder:text-slate-500 text-base outline-none" : isHero
                 ? "min-w-0 flex-1 bg-transparent text-white placeholder:text-white/50 text-base outline-none"
-                : "min-w-0 flex-1 bg-transparent text-foreground placeholder:text-muted-foreground text-sm outline-none"
+                : "min-w-0 flex-1 bg-transparent text-foreground placeholder:text-muted-foreground text-base outline-none"
             }
           />
         </div>

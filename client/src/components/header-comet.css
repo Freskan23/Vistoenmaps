@@ -44,3 +44,6 @@
  @keyframes vemStarLogo{0%,4%{opacity:0;transform:scale(.25) rotate(-12deg)}6.5%{opacity:1;transform:scale(1.15) rotate(0)}8%,16%{opacity:1;transform:scale(1) rotate(0)}18%{opacity:0;transform:scale(.4) rotate(12deg)}19%,100%{opacity:0;transform:scale(.25)}}
 }
 @media(max-width:420px){.vem-shooting-star{height:42px}.vem-star-head{width:29px;height:29px}.vem-star-brand img{width:21px;height:21px}}
+
+/* Móvil: la estrella fugaz es un adorno sin etiqueta que distrae junto al menú; se oculta por debajo de 768 px. */
+@media(max-width:767px){.vem-shooting-star{display:none}}

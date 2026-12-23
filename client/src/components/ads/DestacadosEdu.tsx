@@ -71,7 +71,7 @@ function Botones({ n, compacto }: { n: NegocioEdu; compacto?: boolean }) {
         </a>
       )}
       <Link href={fichaDe(n)} className={`${base} border border-[#1B4965] bg-white text-[#1B4965] hover:bg-slate-50`}>
-        <MapPin className="h-3.5 w-3.5" /> Ver ficha
+        <MapPin className="hidden h-3.5 w-3.5 shrink-0 min-[420px]:block" /> <span className="whitespace-nowrap">Ver ficha</span>
       </Link>
     </div>
   );
@@ -127,7 +127,7 @@ export function DestacadoNacionalEdu({ className = "" }: { className?: string })
               </a>
             )}
             <Link href={fichaDe(n)} className={`${btn} border border-[#1B4965] bg-white text-[#1B4965] hover:bg-slate-50`}>
-              <MapPin className="h-3.5 w-3.5 shrink-0" /> Ver ficha
+              <MapPin className="hidden h-3.5 w-3.5 shrink-0 min-[420px]:block" /> <span className="whitespace-nowrap">Ver ficha</span>
             </Link>
           </div>
           {n.foto && (

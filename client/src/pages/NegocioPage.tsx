@@ -514,7 +514,7 @@ export default function NegocioPage() {
   /*  RENDER                                                          */
   /* ================================================================ */
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] pb-20 lg:pb-0">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
       <SEOHead
         title={tituloPagina(`${neg.nombre} en ${ciu.nombre}`)}
         description={metaDescripcion([
@@ -569,7 +569,7 @@ export default function NegocioPage() {
               </div>
               <div className="mt-3 sm:mt-0 flex items-center gap-3 min-w-0">
                 {!heroPhoto && <span className="hidden sm:inline-flex shrink-0 rounded-xl bg-[#1B4965]/10 p-3"><CategoryIcon iconName={cat.icono} className="w-7 h-7 text-[#1B4965]" /></span>}
-                <h1 className="w-full min-w-0 text-2xl leading-tight sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-950 break-words">{neg.nombre}</h1>
+                <h1 className="w-full min-w-0 text-2xl leading-tight sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-950 break-words [text-wrap:balance]">{neg.nombre}</h1>
                 {(esDestacado(neg) || reclamacionAprobada) && <span className="hidden sm:inline-flex shrink-0"><VerifiedBadge /></span>}
               </div>
               <p className="mt-2 text-lg sm:text-2xl font-bold tracking-tight text-slate-950">{bathSpecialist ? "Especialistas en reformas de baños" : specialty} en {ciu.nombre}</p>
@@ -586,9 +586,9 @@ export default function NegocioPage() {
                 {Boolean(neg.anos_experiencia && neg.anos_experiencia > 0) && <span className="rounded-full bg-slate-100 px-3 py-1">{neg.anos_experiencia} años de experiencia</span>}
                 {neg.certificaciones?.map((cert,i) => <span key={i} className="rounded-full bg-emerald-50 text-emerald-800 px-3 py-1">{cert}</span>)}
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <a href="#opiniones-vem" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white text-[#1B4965] hover:bg-slate-50 px-3 py-2 text-sm font-bold transition-colors"><Star className="w-4 h-4"/> Escribir una reseña</a>
-                <button onClick={shareListing} className="inline-flex items-center gap-2 border border-slate-300 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#1B4965] hover:bg-slate-50 transition-colors"><ExternalLink className="w-4 h-4" /> Compartir ficha</button>
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+                <a href="#opiniones-vem" className="inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-[13px] font-semibold text-[#1B4965] transition-colors hover:bg-slate-50 sm:px-3 sm:text-sm"><Star className="w-4 h-4 shrink-0"/> Escribir una reseña</a>
+                <button onClick={shareListing} className="inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-[13px] font-semibold text-[#1B4965] transition-colors hover:bg-slate-50 sm:px-3 sm:text-sm"><ExternalLink className="w-4 h-4 shrink-0" /> Compartir ficha</button>
               </div>
             </div>
             <DestacadoNacionalEdu className="!px-0 pb-5 pt-1" />

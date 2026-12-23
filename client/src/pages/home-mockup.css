@@ -80,3 +80,5 @@
 .vem-ai-compact-note a{color:#1b4965;text-decoration:underline}
 @media(max-width:480px){.vem-ai-compact{margin-bottom:20px}.vem-ai-compact summary{gap:7px;padding:10px 11px;min-height:53px}.vem-ai-compact-title{font-size:11px;flex:1;min-width:0}.vem-ai-compact-title span{display:block}.vem-ai-compact-logos{gap:7px;padding-left:8px}.vem-ai-compact-logos img{width:19px;height:19px}.vem-ai-compact-more{font-size:11px;gap:3px}.vem-ai-compact-more svg{width:13px}}
 @media(max-width:350px){.vem-ai-compact summary{gap:5px;padding:9px 8px}.vem-ai-compact-logos{gap:4px;padding-left:6px}.vem-ai-compact-logos img{width:17px;height:17px}.vem-ai-compact-more{font-size:10px}}
+/* Móvil: el buscador va a 16 px (sin zoom en iOS); compactamos el relleno para que el texto de ejemplo se lea entero. */
+@media(max-width:420px){.vem-landing-input{gap:7px;padding-left:6px;padding-right:6px}.vem-landing-location{padding-left:8px;padding-right:6px}}
