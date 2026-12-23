@@ -1843,9 +1843,6 @@
     <loc>https://vistoenmaps.com/inmobiliarias/barcelona/centro/tenemos-tu-hipoteca-sl-barcelona</loc>
   </url>
   <url>
-    <loc>https://vistoenmaps.com/inmobiliarias/barcelona/centro/hipotecanow-barcelona</loc>
-  </url>
-  <url>
     <loc>https://vistoenmaps.com/inmobiliarias/barcelona/centro/credhipo-barcelona</loc>
   </url>
   <url>
@@ -1904,6 +1901,9 @@
   </url>
   <url>
     <loc>https://vistoenmaps.com/inmobiliarias/barcelona/eixample/prestamus-barcelona</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/inmobiliarias/barcelona/eixample/hipotecanow-barcelona</loc>
   </url>
   <url>
     <loc>https://vistoenmaps.com/inmobiliarias/barcelona/sant-marti/hibo-tu-socio-hipotecario-ideal-barcelona</loc>
