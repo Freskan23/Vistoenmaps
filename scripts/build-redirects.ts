@@ -38,6 +38,7 @@ const PAGINAS_FIJAS = [
   "opinar",
   "publicidad",
   "destacados",
+  "oferta-fundador",
   "condiciones-contratacion",
   "cancelaciones",
   "directorios",

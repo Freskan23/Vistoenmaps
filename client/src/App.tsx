@@ -24,6 +24,7 @@ const PrivacidadPage = lazy(() => import("@/pages/PrivacidadPage"));
 const CookiesPage = lazy(() => import("@/pages/CookiesPage"));
 const DestacadosPage = lazy(() => import("@/pages/DestacadosPage"));
 const CondicionesContratacionPage = lazy(() => import("@/pages/CondicionesContratacionPage"));
+const OfertaFundadorPage = lazy(() => import("@/pages/OfertaFundadorPage"));
 const CancelacionesPage = lazy(() => import("@/pages/CancelacionesPage"));
 const DirectoriosPage = lazy(() => import("./pages/DirectoriosPage"));
 const DirectorioDetallePage = lazy(() => import("./pages/DirectorioDetallePage"));
@@ -137,6 +138,7 @@ function Router() {
       <Route path="/privacidad" component={PrivacidadPage} />
       <Route path="/cookies" component={CookiesPage} />
       <Route path="/destacados" component={DestacadosPage} />
+      <Route path="/oferta-fundador" component={OfertaFundadorPage} />
       <Route path="/condiciones-contratacion" component={CondicionesContratacionPage} />
       <Route path="/cancelaciones" component={CancelacionesPage} />
       <Route path="/confirmar-datos" component={ConfirmarDatosPage} />

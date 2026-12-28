@@ -952,6 +952,16 @@ generatePage({
 });
 count++;
 generatePage({
+  route: "/oferta-fundador",
+  title: "Oferta Fundador: Negocio Destacado regional | Visto en Maps",
+  description: "Negocio Destacado regional en Visto en Maps con Tarifa Fundador: 50 €/año por 1 ficha o Pack Agencias de 5 fichas por 199 €/año. Sin IVA y sin renovación automática.",
+  canonical: `${BASE_URL}/oferta-fundador`,
+  robots: "noindex,follow",
+  schemaJson: [],
+  ssrHtml: `<main><h1>Tu negocio, el primero de su categoría en toda tu comunidad autónoma</h1><p>Con el Negocio Destacado regional, tu ficha queda fijada la primera y marcada como destacada en su categoría dentro de toda tu comunidad, con enlace directo a tu web y acceso inmediato a tu contacto.</p><h2>Tarifas de lanzamiento</h2><p>Tarifa Fundador: 1 ficha destacada regional, 50 €/año (sin IVA). <a href="https://buy.stripe.com/3cI3cu4X37Mb98D9nq6g80v">Activar Tarifa Fundador</a>.</p><p>Pack Agencias: 5 fichas destacadas regionales, 199 €/año (sin IVA). <a href="https://buy.stripe.com/dRm5kC89f6I770v2Z26g80w">Contratar Pack Agencias</a>.</p><p>Pago único anual, sin renovación automática. Solo existe 1 plaza regional por categoría y comunidad autónoma.</p><p>${esc(TITULAR.nombre)} · ${esc(TITULAR.email)}.</p><p><a href="/condiciones-contratacion">Condiciones de contratación</a> · <a href="/cancelaciones">Cancelaciones</a></p></main>`,
+});
+count++;
+generatePage({
   route: "/condiciones-contratacion",
   title: "Condiciones de contratación | Visto en Maps",
   description: "Condiciones del destacado: precio sin IVA, pago único y prestador PANOJITO LLC.",
