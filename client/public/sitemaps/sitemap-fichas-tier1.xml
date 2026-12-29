@@ -118,6 +118,27 @@
     <loc>https://vistoenmaps.com/cerrajeros/barcelona/centro/cerrajeros-24h-barcelona</loc>
   </url>
   <url>
+    <loc>https://vistoenmaps.com/cerrajeros/barcelona/centro/cerrajeros-horta-el-laberint-barcelona</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/barcelona/centro/cerrajeros-gracia-jordi-barcelona</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/barcelona/centro/cerrajeros-nou-barris-ramon-barcelona</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/barcelona/centro/cerrajeros-poblenou-la-rambleta-barcelona</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/barcelona/centro/cerrajeros-barceloneta-el-fanal-barcelona</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/barcelona/centro/cerrajeros-sants-pere-barcelona</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/barcelona/centro/cerrajeros-poble-sec-marta-barcelona</loc>
+  </url>
+  <url>
     <loc>https://vistoenmaps.com/cerrajeros/barcelona/eixample/cerrajeria-keur-24h-barcelona</loc>
   </url>
   <url>
@@ -143,6 +164,9 @@
   </url>
   <url>
     <loc>https://vistoenmaps.com/cerrajeros/barcelona/gracia/cerrajero-barcelona-barcelona</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/barcelona/gracia/cerrajeros-barcelona-24h-titeraper-barcelona</loc>
   </url>
   <url>
     <loc>https://vistoenmaps.com/cerrajeros/barcelona/horta-guinardo/cerrajeros-barcelona-barnaclau-barcelona</loc>
@@ -686,7 +710,13 @@
     <loc>https://vistoenmaps.com/cerrajeros/gijon/centro/cerrajero-en-gijon-multiservicios-platas-gijon</loc>
   </url>
   <url>
+    <loc>https://vistoenmaps.com/cerrajeros/vigo/centro/cerrajeros-vigo-a-meiga-vigo</loc>
+  </url>
+  <url>
     <loc>https://vistoenmaps.com/cerrajeros/l-hospitalet-de-llobregat/centro/toc-toc-cerrajeros-l-hospitalet-de-llobregat</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/l-hospitalet-de-llobregat/centro/cerrajeros-hospitalet-24h-carrubias-l-hospitalet-de-llobregat</loc>
   </url>
   <url>
     <loc>https://vistoenmaps.com/cerrajeros/oviedo/centro/noe-cerrajero-24h-oviedo</loc>
@@ -713,6 +743,9 @@
   </url>
   <url>
     <loc>https://vistoenmaps.com/cerrajeros/granollers/centro/puertas-industriales-granollers-germans-pujol-granollers</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/viladecans/centro/puertas-de-garaje-viladecans-garadelta-viladecans</loc>
   </url>
   <url>
     <loc>https://vistoenmaps.com/cerrajeros/terrassa/centro/cerrajeros-les-momies-terrassa</loc>
@@ -752,6 +785,9 @@
   </url>
   <url>
     <loc>https://vistoenmaps.com/cerrajeros/rubi/centro/cerrajeros-can-rubi-rubi</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/rubi/centro/puertas-industriales-rubi-taller-soler-rubi</loc>
   </url>
   <url>
     <loc>https://vistoenmaps.com/cerrajeros/vilassar-de-mar/centro/cerrajeros-can-marfa-vilassar-de-mar</loc>
@@ -12552,13 +12588,25 @@
     <lastmod>2026-11-11</lastmod>
   </url>
   <url>
+    <loc>https://vistoenmaps.com/ventanas-cerramientos/cerdanyola-del-valles/centro/persianas-cerdanyola-toni-garriga-cerdanyola-del-valles</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/ventanas-cerramientos/olesa-de-montserrat/centro/persianas-olesa-cal-miquel-olesa-de-montserrat</loc>
+  </url>
+  <url>
     <loc>https://vistoenmaps.com/ventanas-cerramientos/gava/centro/persianas-gava-lamamar-gava</loc>
   </url>
   <url>
     <loc>https://vistoenmaps.com/ventanas-cerramientos/arroyomolinos/centro/two-brothers-pergolas-bioclimaticas-arroyomolinos</loc>
   </url>
   <url>
+    <loc>https://vistoenmaps.com/ventanas-cerramientos/castelldefels/centro/persianas-castelldefels-pujabaixa-castelldefels</loc>
+  </url>
+  <url>
     <loc>https://vistoenmaps.com/ventanas-cerramientos/viladecans/centro/persianas-viladecans-marti-esteve-viladecans</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/ventanas-cerramientos/sant-cugat-del-valles/centro/persianas-sant-cugat-guillem-rovira-sant-cugat-del-valles</loc>
   </url>
   <url>
     <loc>https://vistoenmaps.com/ventanas-cerramientos/mostoles/centro/persianas-persora</loc>
