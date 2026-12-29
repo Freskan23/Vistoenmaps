@@ -1304,6 +1304,7 @@ for (const cat of categorias) {
             url: `${BASE_URL}/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`,
             address: addressDe(neg, ciu),
             ...(neg.telefono ? { telephone: neg.telefono } : {}),
+            ...(neg.email ? { email: neg.email } : {}),
             ...(neg.coordenadas ? { geo: { "@type": "GeoCoordinates", latitude: neg.coordenadas.lat, longitude: neg.coordenadas.lng } } : {}),
             ...(horarioTexto(neg.horario) ? { openingHours: horarioTexto(neg.horario) } : {}),
             ...construirJsonLdResenas(opinionesPorRuta.get(`/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`) || []),
@@ -1336,6 +1337,7 @@ for (const cat of categorias) {
               ${neg.telefono ? `<p>📞 <a href="tel:${neg.telefono}">${esc(neg.telefono)}</a></p>` : ""}
               ${horarioTexto(neg.horario) ? `<p>🕐 ${esc(horarioTexto(neg.horario) || "")}</p>` : ""}
               ${neg.web ? `<p>🌐 <a href="${esc(neg.web)}" rel="${neg.destacado || neg.super_destacado ? "noopener" : "nofollow"}">${neg.destacado || neg.super_destacado ? "Visitar web" : esc(neg.web)}</a></p>` : ""}
+              ${neg.email ? `<p>Correo electrónico: <a href="mailto:${esc(neg.email)}">${esc(neg.email)}</a></p>` : ""}
               ${neg.servicios_destacados?.length ? `<p>Servicios: ${neg.servicios_destacados.map(esc).join(", ")}</p>` : ""}
               ${neg.descripcion ? renderDescripcion(neg) : ""}
               ${neg.resumen_resenas?.texto ? `<section><h2>Resumen de opiniones de clientes</h2><p>${esc(neg.resumen_resenas.texto)}</p>${Array.isArray(neg.resumen_resenas.temas) && neg.resumen_resenas.temas.length ? `<ul>${neg.resumen_resenas.temas.map((t: string) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}</section>` : ""}
