@@ -42,6 +42,84 @@ const negocios = incorporarFichasEditoriales(
 
 const BASE_URL = "https://vistoenmaps.com";
 
+// Fechas reales por ficha (slug -> AAAA-MM-DD): última modificación real según el
+// historial del repositorio, updated_at/aprobado_at de Supabase o la fecha del
+// resumen de reseñas. Generado el 29-12-2026; las altas posteriores reciben su
+// fecha de Supabase más abajo.
+const fechasFichas: Record<string, string> = JSON.parse(
+  fs.readFileSync(path.join(dataDir, "fechas-fichas.json"), "utf-8"),
+);
+const fechasSupabase = new Map<string, string>();
+await (async () => {
+  try {
+    const url = process.env.VITE_SUPABASE_URL || "https://efywsccaxaxntmkeuqec.supabase.co";
+    const key = process.env.VITE_SUPABASE_ANON_KEY || "sb_publishable_ycwDkJ9E1USanHYKn-CouA_z9uPusCd";
+    const res = await fetch(
+      `${url}/rest/v1/negocios?estado=eq.aprobado&select=slug,updated_at,aprobado_at&limit=5000`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+    );
+    if (!res.ok) return;
+    for (const fila of (await res.json()) as any[]) {
+      const fechas = [fila?.updated_at, fila?.aprobado_at]
+        .filter((f: unknown) => typeof f === "string" && /^\d{4}-\d{2}-\d{2}/.test(f as string))
+        .map((f: string) => f.slice(0, 10))
+        .sort();
+      if (fila?.slug && fechas.length) fechasSupabase.set(fila.slug, fechas[fechas.length - 1]);
+    }
+    console.log("fechas de Supabase para lastmod:", fechasSupabase.size);
+  } catch {
+    console.warn("Supabase no respondió: lastmod solo con las fechas guardadas");
+  }
+})();
+
+function fechaMasReciente(...fechas: (string | undefined)[]): string | undefined {
+  const ok = fechas.filter((f): f is string => typeof f === "string" && /^\d{4}-\d{2}-\d{2}$/.test(f)).sort();
+  return ok.length ? ok[ok.length - 1] : undefined;
+}
+
+function lastmodDeFicha(neg: any): string | undefined {
+  return fechaMasReciente(fechaReal(neg), fechasFichas[neg?.slug], fechasSupabase.get(neg?.slug));
+}
+
+// Última modificación real de cada página estática (último cambio de su código).
+const LASTMOD_ESTATICAS: Record<string, string> = {
+  "/": "2026-12-23",
+  "/directorios": "2026-12-15",
+  "/contacto": "2026-12-15",
+  "/alta": "2026-12-21",
+  "/herramientas": "2026-09-12",
+  "/criterios": "2026-12-16",
+  "/eventos": "2026-12-15",
+  "/destacados": "2026-12-23",
+  "/blog": "2026-12-17",
+  "/precios": "2026-09-14",
+  "/blog/consultores-seo-local-espana": "2026-09-24",
+  "/aviso-legal": "2026-10-02",
+  "/privacidad": "2026-12-16",
+  "/cookies": "2026-09-11",
+  "/publicidad": "2026-12-16",
+  "/condiciones-contratacion": "2026-12-17",
+  "/cancelaciones": "2026-12-17",
+};
+const LASTMOD_PRECIOS_POR_DEFECTO = "2026-09-14";
+
+const maxPorCategoria = new Map<string, string>();
+const maxPorCiudad = new Map<string, string>();
+const maxPorBarrio = new Map<string, string>();
+function anotaMax(mapa: Map<string, string>, clave: string, fecha?: string) {
+  if (!fecha) return;
+  const previo = mapa.get(clave);
+  if (!previo || fecha > previo) mapa.set(clave, fecha);
+}
+for (const n of negocios as any[]) {
+  if (!n?.categoria_slug || !n.ciudad_slug || !n.barrio_slug || !n.slug) continue;
+  const f = lastmodDeFicha(n);
+  anotaMax(maxPorCategoria, n.categoria_slug, f);
+  anotaMax(maxPorCiudad, `${n.categoria_slug}|${n.ciudad_slug}`, f);
+  anotaMax(maxPorBarrio, `${n.categoria_slug}|${n.ciudad_slug}|${n.barrio_slug}`, f);
+}
+const maxGlobal = fechaMasReciente(...(negocios as any[]).map((n) => lastmodDeFicha(n)));
+
 type Entrada = { loc: string; lastmod?: string };
 
 function xml(texto: string): string {
@@ -116,27 +194,27 @@ const rutasNoIndex = new Set<string>();
 
 // 1. Sitemap Hubs (Home, static indexable pages, indexable categories, city hubs, rich barrios)
 const hubs: Entrada[] = [
-  { loc: "/" },
-  { loc: "/directorios" },
-  { loc: "/contacto" },
-  { loc: "/alta" },
-  { loc: "/herramientas" },
-  { loc: "/criterios" },
-  { loc: "/eventos" },
-  { loc: "/aviso-legal" },
-  { loc: "/privacidad" },
-  { loc: "/cookies" },
-  { loc: "/publicidad" },
-  { loc: "/destacados" },
-  { loc: "/condiciones-contratacion" },
-  { loc: "/cancelaciones" },
+  { loc: "/", lastmod: fechaMasReciente(LASTMOD_ESTATICAS["/"], maxGlobal) },
+  { loc: "/directorios", lastmod: LASTMOD_ESTATICAS["/directorios"] },
+  { loc: "/contacto", lastmod: LASTMOD_ESTATICAS["/contacto"] },
+  { loc: "/alta", lastmod: LASTMOD_ESTATICAS["/alta"] },
+  { loc: "/herramientas", lastmod: LASTMOD_ESTATICAS["/herramientas"] },
+  { loc: "/criterios", lastmod: LASTMOD_ESTATICAS["/criterios"] },
+  { loc: "/eventos", lastmod: LASTMOD_ESTATICAS["/eventos"] },
+  { loc: "/aviso-legal", lastmod: LASTMOD_ESTATICAS["/aviso-legal"] },
+  { loc: "/privacidad", lastmod: LASTMOD_ESTATICAS["/privacidad"] },
+  { loc: "/cookies", lastmod: LASTMOD_ESTATICAS["/cookies"] },
+  { loc: "/publicidad", lastmod: LASTMOD_ESTATICAS["/publicidad"] },
+  { loc: "/destacados", lastmod: LASTMOD_ESTATICAS["/destacados"] },
+  { loc: "/condiciones-contratacion", lastmod: LASTMOD_ESTATICAS["/condiciones-contratacion"] },
+  { loc: "/cancelaciones", lastmod: LASTMOD_ESTATICAS["/cancelaciones"] },
 ];
 
 for (const cat of categorias as any[]) {
   const totalCat = fichasPorCategoria.get(cat.slug) || 0;
   const rutaCat = `/${cat.slug}`;
   if (esCategoriaIndexable(totalCat)) {
-    hubs.push({ loc: rutaCat });
+    hubs.push({ loc: rutaCat, lastmod: maxPorCategoria.get(cat.slug) });
   } else {
     rutasNoIndex.add(rutaCat);
   }
@@ -144,10 +222,10 @@ for (const cat of categorias as any[]) {
 
 // 2. Sitemap Guías (/blog/* and /precios/*)
 const guias: Entrada[] = [
-  { loc: "/blog" },
+  { loc: "/blog", lastmod: LASTMOD_ESTATICAS["/blog"] },
   { loc: "/blog/mejores-estudios-tatuajes-a-coruna", lastmod: "2026-12-16" },
-  { loc: "/blog/consultores-seo-local-espana" },
-  { loc: "/precios" },
+  { loc: "/blog/consultores-seo-local-espana", lastmod: LASTMOD_ESTATICAS["/blog/consultores-seo-local-espana"] },
+  { loc: "/precios", lastmod: LASTMOD_ESTATICAS["/precios"] },
 ];
 
 try {
@@ -155,7 +233,7 @@ try {
     fs.readFileSync(path.join(publicDir, "datos", "costes.json"), "utf-8"),
   );
   for (const guia of costes) {
-    if (guia?.slug) guias.push({ loc: `/precios/${guia.slug}`, lastmod: fechaReal(guia) });
+    if (guia?.slug) guias.push({ loc: `/precios/${guia.slug}`, lastmod: fechaReal(guia) || LASTMOD_PRECIOS_POR_DEFECTO });
   }
   console.log("guias antes-de-contratar en sitemap:", costes.length);
 } catch {
@@ -191,7 +269,7 @@ for (const cat of categorias as any[]) {
     );
     const rutaCiudad = `/${cat.slug}/${ciu.slug}`;
     if (esCiudadIndexable(totalCiudad)) {
-      hubs.push({ loc: rutaCiudad });
+      hubs.push({ loc: rutaCiudad, lastmod: maxPorCiudad.get(`${cat.slug}|${ciu.slug}`) });
     } else {
       rutasNoIndex.add(rutaCiudad);
     }
@@ -201,7 +279,7 @@ for (const cat of categorias as any[]) {
       const grupo = porBarrio.get(`${cat.slug}|${ciu.slug}|${bar.slug}`) || [];
       const rutaBarrio = `/${cat.slug}/${ciu.slug}/${bar.slug}`;
       if (esBarrioIndexable(grupo.length, barrioIgualCiudad)) {
-        hubs.push({ loc: rutaBarrio });
+        hubs.push({ loc: rutaBarrio, lastmod: maxPorBarrio.get(`${cat.slug}|${ciu.slug}|${bar.slug}`) });
       } else {
         rutasNoIndex.add(rutaBarrio);
       }
@@ -214,7 +292,7 @@ for (const cat of categorias as any[]) {
           continue;
         }
         const entrada: Entrada = { loc: rutaFicha };
-        const fecha = fechaReal(neg);
+        const fecha = lastmodDeFicha(neg) || (neg?.slug === "la-tatuajeria-a-coruna" ? "2026-12-16" : undefined);
         if (fecha) entrada.lastmod = fecha;
         fichasTier1.push(entrada);
       }

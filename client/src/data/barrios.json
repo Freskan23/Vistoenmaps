@@ -12922,5 +12922,311 @@
       "lat": 37.2699,
       "lng": -4.8286
     }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "l-estartit",
+    "coordenadas": {
+      "lat": 42.0525,
+      "lng": 3.2006
+    }
+  },
+  {
+    "slug": "cabo-roig",
+    "nombre": "Cabo Roig",
+    "ciudad_slug": "orihuela",
+    "coordenadas": {
+      "lat": 38.027558,
+      "lng": -0.913096
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "mahon",
+    "coordenadas": {
+      "lat": 39.8874154,
+      "lng": 4.2396463
+    }
+  },
+  {
+    "slug": "fuencarral",
+    "nombre": "Fuencarral",
+    "ciudad_slug": "madrid",
+    "coordenadas": {
+      "lat": 40.5052514,
+      "lng": -3.6724044
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "cerezo-de-abajo",
+    "coordenadas": {
+      "lat": 41.2361,
+      "lng": -3.5847
+    }
+  },
+  {
+    "slug": "centre",
+    "nombre": "Centre",
+    "ciudad_slug": "rubi",
+    "coordenadas": {
+      "lat": 41.49226,
+      "lng": 2.03305
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "penarroya-pueblonuevo",
+    "coordenadas": {
+      "lat": 38.3006,
+      "lng": -5.2722
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "tordera",
+    "coordenadas": {
+      "lat": 41.7003,
+      "lng": 2.7197
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "la-carlota",
+    "coordenadas": {
+      "lat": 37.6742,
+      "lng": -4.9314
+    }
+  },
+  {
+    "slug": "centre",
+    "nombre": "Centre",
+    "ciudad_slug": "montornes-del-valles",
+    "coordenadas": {
+      "lat": 41.54206,
+      "lng": 2.26748
+    }
+  },
+  {
+    "slug": "collblanc-la-torrassa",
+    "nombre": "Collblanc - La Torrassa",
+    "ciudad_slug": "l-hospitalet-de-llobregat",
+    "coordenadas": {
+      "lat": 41.37678,
+      "lng": 2.085562
+    }
+  },
+  {
+    "slug": "centre",
+    "nombre": "Centre",
+    "ciudad_slug": "esparreguera",
+    "coordenadas": {
+      "lat": 41.53809,
+      "lng": 1.87025
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "ripoll",
+    "coordenadas": {
+      "lat": 42.2008,
+      "lng": 2.1903
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "banyoles",
+    "coordenadas": {
+      "lat": 42.1183,
+      "lng": 2.7656
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "celra",
+    "coordenadas": {
+      "lat": 42.0247,
+      "lng": 2.8786
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "corro-d-avall",
+    "coordenadas": {
+      "lat": 41.6364,
+      "lng": 2.2967
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "camprodon",
+    "coordenadas": {
+      "lat": 42.3172653,
+      "lng": 2.3545897
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "olot",
+    "coordenadas": {
+      "lat": 42.1921706,
+      "lng": 2.5017372
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "vidreres",
+    "coordenadas": {
+      "lat": 41.7572745,
+      "lng": 2.7997366
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "sant-feliu-de-guixols",
+    "coordenadas": {
+      "lat": 41.7902062,
+      "lng": 3.0264715
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "angles",
+    "coordenadas": {
+      "lat": 41.9571465,
+      "lng": 2.6430228
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "santa-coloma-de-farners",
+    "coordenadas": {
+      "lat": 41.86499,
+      "lng": 2.6617386
+    }
+  },
+  {
+    "slug": "centre",
+    "nombre": "Centre",
+    "ciudad_slug": "les-franqueses-del-valles",
+    "coordenadas": {
+      "lat": 41.6480232,
+      "lng": 2.2989477
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "pozoblanco",
+    "coordenadas": {
+      "lat": 38.3744601,
+      "lng": -4.8432396
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "cabra",
+    "coordenadas": {
+      "lat": 37.4703582,
+      "lng": -4.4269002
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "amer",
+    "coordenadas": {
+      "lat": 42.0120259,
+      "lng": 2.5982885
+    }
+  },
+  {
+    "slug": "centre",
+    "nombre": "Centre",
+    "ciudad_slug": "santa-perpetua-de-mogoda",
+    "coordenadas": {
+      "lat": 41.5347553,
+      "lng": 2.1822703
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "cadaques",
+    "coordenadas": {
+      "lat": 42.2899367,
+      "lng": 3.2806267
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "pals",
+    "coordenadas": {
+      "lat": 41.9677617,
+      "lng": 3.1505329
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "vilanova-del-cami",
+    "coordenadas": {
+      "lat": 41.575724,
+      "lng": 1.6439885
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "manlleu",
+    "coordenadas": {
+      "lat": 41.9994027,
+      "lng": 2.2821427
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "platja-d-aro",
+    "coordenadas": {
+      "lat": 41.8192304,
+      "lng": 3.0576106
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "llagostera",
+    "coordenadas": {
+      "lat": 41.8281388,
+      "lng": 2.8962341
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "calonge",
+    "coordenadas": {
+      "lat": 41.8643497,
+      "lng": 3.0704423
+    }
   }
 ]

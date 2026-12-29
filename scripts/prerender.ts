@@ -480,6 +480,39 @@ const ultimasResenasHtml = ultimasResenas.length
     "</ul></section>"
   : "";
 
+// Enlazado interno: fichas Tier 1 incorporadas o actualizadas hace poco, para que
+// Google las descubra desde la home y desde los hubs de categoría.
+const _fechasFichas: Record<string, string> = (() => {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(dataDir, "fechas-fichas.json"), "utf-8"));
+  } catch {
+    return {};
+  }
+})();
+const _tier1Recientes = (negocios as any[])
+  .filter((n: any) => n?.slug && n.categoria_slug && n.ciudad_slug && n.barrio_slug && esFichaTier1(n))
+  .map((n: any) => ({ n, fecha: _fechasFichas[n.slug] || "" }))
+  .filter((x) => x.fecha >= "2026-12-01")
+  .sort((a, b) => (a.fecha === b.fecha ? String(a.n.slug).localeCompare(String(b.n.slug)) : b.fecha.localeCompare(a.fecha)));
+const catNombrePorSlugRecientes = new Map<string, string>((categorias as any[]).map((c) => [c.slug, c.nombre]));
+const ciuNombrePorSlugRecientes = new Map<string, string>((ciudades as any[]).map((c) => [c.slug, c.nombre]));
+function enlaceFichaReciente(n: any, conCategoria: boolean): string {
+  const cat = conCategoria ? catNombrePorSlugRecientes.get(n.categoria_slug) : "";
+  const ciu = ciuNombrePorSlugRecientes.get(n.ciudad_slug) || n.ciudad_slug;
+  const detalle = [cat, ciu].filter(Boolean).join(" en ");
+  return "<li><a href=\"/" + n.categoria_slug + "/" + n.ciudad_slug + "/" + n.barrio_slug + "/" + n.slug + "\">" + esc(n.nombre) + "</a>" + (detalle ? " — " + esc(detalle) : "") + "</li>";
+}
+const recientesHomeHtml = (() => {
+  const lista = _tier1Recientes.slice(0, 12).map((x) => x.n);
+  if (!lista.length) return "";
+  return "<section><h2>Fichas incorporadas recientemente</h2><ul>" + lista.map((n: any) => enlaceFichaReciente(n, true)).join("") + "</ul></section>";
+})();
+function recientesCategoriaHtml(catSlug: string, catNombre: string): string {
+  const lista = _tier1Recientes.filter((x) => x.n.categoria_slug === catSlug).slice(0, 12).map((x) => x.n);
+  if (!lista.length) return "";
+  return "<section><h2>" + esc(catNombre) + ": fichas incorporadas recientemente</h2><ul>" + lista.map((n: any) => enlaceFichaReciente(n, false)).join("") + "</ul></section>";
+}
+
 // Home
 generatePage({
   route: "/",
@@ -536,6 +569,7 @@ generatePage({
         return `<li><a href="${href}">${esc(c.nombre)}</a> (${_porCiu.get(c.slug)} negocios)</li>`;
       }).join("")}</ul>
     </section>
+    ${recientesHomeHtml}
     </main>`,
 });
 count++;
@@ -1165,6 +1199,7 @@ for (const cat of categorias) {
       <header><h1>${esc(cat.nombre)} en España</h1><p>${esc(cat.descripcion)}</p></header>
       <main><h2>Ciudades con ${esc(cat.nombre.toLowerCase())}</h2>
       ${renderCategoryLinks(cat.slug)}
+      ${recientesCategoriaHtml(cat.slug, cat.nombre)}
       </main>`,
   });
   count++;

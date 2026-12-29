@@ -92,11 +92,11 @@ async function barrioAntiguo(origin, categoria, ciudad, barrio) {
   return `\n${texto}`.includes(`\n${ciudad}/${barrio}\n`);
 }
 
-async function altaAprobada(request, url, slug) {
+async function altaAprobada(request, url, slug, partes) {
   let filas = [];
   try {
     const consulta = await fetchSeguro(
-      `${SUPABASE_URL}/rest/v1/negocios?slug=eq.${encodeURIComponent(slug)}&estado=eq.aprobado&select=slug,tipo,categoria_slug,ciudad_slug,barrio_slug,nombre`,
+      `${SUPABASE_URL}/rest/v1/negocios?slug=eq.${encodeURIComponent(slug)}&estado=eq.aprobado&select=slug,tipo,categoria_slug,ciudad_slug,barrio_slug,nombre,telefono,direccion,web,horario,descripcion`,
       { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } },
     );
     if (!consulta || !consulta.ok) return;
@@ -118,6 +118,40 @@ async function altaAprobada(request, url, slug) {
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
     html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle} | Visto en Maps</title>`);
+  }
+  // La plantilla index.html trae el canonical de la home: esta ficha debe
+  // declarar su propia URL como canonical y llevar su contenido en el HTML.
+  const propia = "https://vistoenmaps.com" + esperada;
+  html = html.replace(
+    /<link\s+rel=["']canonical["']\s+href=["'][^"']*["']\s*\/?>/i,
+    '<link rel="canonical" href="' + propia + '" />',
+  );
+  html = html.replace(
+    /<meta\s+property=["']og:url["']\s+content=["'][^"']*["']\s*\/?>/i,
+    '<meta property="og:url" content="' + propia + '" />',
+  );
+  const esc = (v) =>
+    String(v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  const partesContenido = [];
+  if (fila.nombre) partesContenido.push("<h1>" + esc(fila.nombre) + "</h1>");
+  if (fila.direccion) partesContenido.push("<p>" + esc(fila.direccion) + "</p>");
+  if (fila.telefono) partesContenido.push('<p><a href="tel:' + esc(fila.telefono) + '">' + esc(fila.telefono) + "</a></p>");
+  if (fila.horario && typeof fila.horario === "string") partesContenido.push("<p>" + esc(fila.horario) + "</p>");
+  if (fila.descripcion && typeof fila.descripcion === "string") partesContenido.push("<p>" + esc(fila.descripcion) + "</p>");
+  if (fila.web) partesContenido.push('<p><a href="' + esc(fila.web) + '" rel="nofollow noopener">' + esc(fila.web) + "</a></p>");
+  const ciudad = partes && partes[1] ? "/" + partes[0] + "/" + partes[1] : "/";
+  partesContenido.push('<p><a href="' + esc(ciudad) + '">Ver más fichas en esta ciudad</a></p>');
+  const bloque = '<div id="ssr-content" aria-hidden="false"><main><article>' + partesContenido.join("") + "</article></main></div>";
+  // El contenido de la plantilla es el de la home (con anuncios): se sustituye
+  // entero por el de la ficha, desde <div id="root"> hasta el script que lo sigue.
+  const ini = html.indexOf('<div id="root">');
+  const fin = ini >= 0 ? html.indexOf("<script", ini) : -1;
+  if (ini >= 0 && fin > ini) {
+    html = html.slice(0, ini) + '<div id="root">' + bloque + "</div>\n" + html.slice(fin);
   }
   return new Response(html, {
     status: 200,
@@ -202,7 +236,7 @@ async function despachar(request) {
   const dest = await destinoSlug(url.origin, partes[3]);
   if (dest && dest.path !== url.pathname) return redir(dest.path, dest.noindex);
 
-  return altaAprobada(request, url, partes[3]);
+  return altaAprobada(request, url, partes[3], partes);
 }
 
 export default async function middleware(request) {

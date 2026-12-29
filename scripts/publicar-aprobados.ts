@@ -11,6 +11,87 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 const negociosPath = path.join(root, "client", "src", "data", "negocios.json");
 const datosDir = path.join(root, "client", "public", "datos");
+const ciudadesPath = path.join(root, "client", "src", "data", "ciudades.json");
+const barriosPath = path.join(root, "client", "src", "data", "barrios.json");
+
+// Sin su ciudad en ciudades.json o su barrio en barrios.json, el prerender y el
+// sitemap no generan la ficha (queda el HTML de la home con canonical a la home).
+// Por eso cada alta nueva da de alta también su ciudad y su barrio si faltan.
+const PROVINCIAS: Record<string, [string, string]> = {
+  girona: ["Província de Girona", "Cataluña"],
+  barcelona: ["Província de Barcelona", "Cataluña"],
+  lleida: ["Província de Lleida", "Cataluña"],
+  tarragona: ["Província de Tarragona", "Cataluña"],
+  cordoba: ["Córdoba", "Andalucía"],
+  segovia: ["Segovia", "Castilla y León"],
+  baleares: ["Illes Balears", "Islas Baleares"],
+  madrid: ["Madrid", "Comunidad de Madrid"],
+};
+
+function normalizaClave(v: unknown): string {
+  return String(v || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function asegurarLugar(filas: Record<string, any>[]) {
+  const ciudades = JSON.parse(fs.readFileSync(ciudadesPath, "utf-8")) as Record<string, any>[];
+  const barrios = JSON.parse(fs.readFileSync(barriosPath, "utf-8")) as Record<string, any>[];
+  const ciudadesPorSlug = new Map(ciudades.map((c) => [c.slug, c]));
+  const clavesBarrio = new Set(barrios.map((b) => b.ciudad_slug + "|" + b.slug));
+  let nuevasCiudades = 0;
+  let nuevosBarrios = 0;
+  // Solo cuentan las altas que aún no están en el JSON estático: si ya existe
+  // con otro barrio (p. ej. centro en vez de centre), su URL publicada es esa.
+  const slugsExistentes = new Set(
+    (JSON.parse(fs.readFileSync(negociosPath, "utf-8")) as Record<string, any>[]).map((n) => n.slug),
+  );
+  for (const fila of filas) {
+    if (!fila?.slug || !fila.ciudad_slug) continue;
+    if (fila.tipo && fila.tipo !== "alta") continue;
+    if (slugsExistentes.has(fila.slug)) continue;
+    const coords =
+      fila.lat != null && fila.lng != null && fila.lat !== "" && fila.lng !== ""
+        ? { lat: Number(fila.lat), lng: Number(fila.lng) }
+        : null;
+    if (!ciudadesPorSlug.has(fila.ciudad_slug)) {
+      const prov = PROVINCIAS[normalizaClave(fila.provincia)];
+      const ciudad: Record<string, any> = {
+        slug: fila.ciudad_slug,
+        nombre: fila.ciudad_nombre || fila.ciudad_slug,
+        provincia: prov ? prov[0] : "",
+        comunidad_autonoma: prov ? prov[1] : "",
+        coordenadas: coords || { lat: 0, lng: 0 },
+        imagen: "",
+      };
+      ciudades.push(ciudad);
+      ciudadesPorSlug.set(ciudad.slug, ciudad);
+      nuevasCiudades++;
+    }
+    const barrioSlug = fila.barrio_slug || "centro";
+    const clave = fila.ciudad_slug + "|" + barrioSlug;
+    if (!clavesBarrio.has(clave)) {
+      const ciudad = ciudadesPorSlug.get(fila.ciudad_slug);
+      barrios.push({
+        slug: barrioSlug,
+        nombre:
+          fila.barrio_nombre ||
+          (barrioSlug === "centro" ? "Centro" : barrioSlug === "centre" ? "Centre" : barrioSlug),
+        ciudad_slug: fila.ciudad_slug,
+        coordenadas: coords || ciudad?.coordenadas || { lat: 0, lng: 0 },
+      });
+      clavesBarrio.add(clave);
+      nuevosBarrios++;
+    }
+  }
+  if (nuevasCiudades) fs.writeFileSync(ciudadesPath, JSON.stringify(ciudades, null, 2) + "\n", "utf-8");
+  if (nuevosBarrios) fs.writeFileSync(barriosPath, JSON.stringify(barrios, null, 2) + "\n", "utf-8");
+  if (nuevasCiudades || nuevosBarrios) {
+    console.log("publicar-aprobados: ciudades nuevas " + nuevasCiudades + ", barrios nuevos " + nuevosBarrios);
+  }
+}
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || "https://efywsccaxaxntmkeuqec.supabase.co";
 const SUPABASE_KEY =
@@ -56,7 +137,7 @@ function anexar(archivo: string, ficha: Record<string, unknown>) {
 
 async function main() {
   const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/negocios?estado=eq.aprobado&select=slug,nombre,categoria_slug,ciudad_slug,barrio_slug,direccion,telefono,web,url_google_maps,lat,lng,valoracion_media,num_resenas,horario,servicios_destacados,descripcion,tipo`,
+    `${SUPABASE_URL}/rest/v1/negocios?estado=eq.aprobado&select=slug,nombre,categoria_slug,ciudad_slug,barrio_slug,direccion,telefono,web,url_google_maps,lat,lng,valoracion_media,num_resenas,horario,servicios_destacados,descripcion,tipo,provincia,ciudad_nombre,barrio_nombre`,
     { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } },
   );
   if (!res.ok) {
@@ -65,6 +146,7 @@ async function main() {
   }
   const filas = (await res.json()) as Record<string, any>[];
   let n = 0;
+  asegurarLugar(filas);
   for (const fila of filas) {
     if (!fila?.slug || !fila.nombre || !fila.categoria_slug || !fila.ciudad_slug) continue;
     if (fila.tipo && fila.tipo !== "alta") continue;

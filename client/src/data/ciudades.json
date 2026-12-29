@@ -11768,5 +11768,302 @@
       "lng": -4.8286
     },
     "imagen": ""
+  },
+  {
+    "slug": "l-estartit",
+    "nombre": "L'Estartit",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 42.0525,
+      "lng": 3.2006
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "mahon",
+    "nombre": "Mahón",
+    "provincia": "Illes Balears",
+    "comunidad_autonoma": "Islas Baleares",
+    "coordenadas": {
+      "lat": 39.8885,
+      "lng": 4.2658
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "cerezo-de-abajo",
+    "nombre": "Cerezo de Abajo",
+    "provincia": "Segovia",
+    "comunidad_autonoma": "Castilla y León",
+    "coordenadas": {
+      "lat": 41.2361,
+      "lng": -3.5847
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "penarroya-pueblonuevo",
+    "nombre": "Peñarroya-Pueblonuevo",
+    "provincia": "Córdoba",
+    "comunidad_autonoma": "Andalucía",
+    "coordenadas": {
+      "lat": 38.3006,
+      "lng": -5.2722
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "tordera",
+    "nombre": "Tordera",
+    "provincia": "Província de Barcelona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 41.7003,
+      "lng": 2.7197
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "la-carlota",
+    "nombre": "La Carlota",
+    "provincia": "Córdoba",
+    "comunidad_autonoma": "Andalucía",
+    "coordenadas": {
+      "lat": 37.6742,
+      "lng": -4.9314
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "ripoll",
+    "nombre": "Ripoll",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 42.2008,
+      "lng": 2.1903
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "banyoles",
+    "nombre": "Banyoles",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 42.1183,
+      "lng": 2.7656
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "celra",
+    "nombre": "Celrà",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 42.0247,
+      "lng": 2.8786
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "corro-d-avall",
+    "nombre": "Corró d'Avall",
+    "provincia": "Província de Barcelona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 41.6364,
+      "lng": 2.2967
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "camprodon",
+    "nombre": "Camprodon",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 42.3122,
+      "lng": 2.365
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "olot",
+    "nombre": "Olot",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 42.1817,
+      "lng": 2.4892
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "vidreres",
+    "nombre": "Vidreres",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 41.7897,
+      "lng": 2.7794
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "sant-feliu-de-guixols",
+    "nombre": "Sant Feliu de Guíxols",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 41.7833,
+      "lng": 3.0333
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "angles",
+    "nombre": "Anglès",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 41.9553,
+      "lng": 2.6361
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "santa-coloma-de-farners",
+    "nombre": "Santa Coloma de Farners",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 41.8667,
+      "lng": 2.6667
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "les-franqueses-del-valles",
+    "nombre": "Les Franqueses del Vallès",
+    "provincia": "Província de Barcelona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 41.6206,
+      "lng": 2.2986
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "pozoblanco",
+    "nombre": "Pozoblanco",
+    "provincia": "Córdoba",
+    "comunidad_autonoma": "Andalucía",
+    "coordenadas": {
+      "lat": 38.3786,
+      "lng": -4.8483
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "cabra",
+    "nombre": "Cabra",
+    "provincia": "Córdoba",
+    "comunidad_autonoma": "Andalucía",
+    "coordenadas": {
+      "lat": 37.4725,
+      "lng": -4.4425
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "amer",
+    "nombre": "Amer",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 42.0103,
+      "lng": 2.6022
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "cadaques",
+    "nombre": "Cadaqués",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 42.2887,
+      "lng": 3.2779
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "pals",
+    "nombre": "Pals",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 41.9706,
+      "lng": 3.1478
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "vilanova-del-cami",
+    "nombre": "Vilanova del Camí",
+    "provincia": "Província de Barcelona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 41.5717,
+      "lng": 1.6375
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "manlleu",
+    "nombre": "Manlleu",
+    "provincia": "Província de Barcelona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 42.0022,
+      "lng": 2.2847
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "platja-d-aro",
+    "nombre": "Platja d'Aro",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 41.8172,
+      "lng": 3.0658
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "llagostera",
+    "nombre": "Llagostera",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 41.8269,
+      "lng": 2.8931
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "calonge",
+    "nombre": "Calonge",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 41.8586,
+      "lng": 3.0764
+    },
+    "imagen": ""
   }
 ]
