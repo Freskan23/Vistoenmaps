@@ -168,6 +168,9 @@
     <loc>https://vistoenmaps.com/cerrajeros/barcelona/sarria-sant-gervasi/key-rapid-cerrajeros-barcelona-barcelona</loc>
   </url>
   <url>
+    <loc>https://vistoenmaps.com/cerrajeros/barcelona/sarria-sant-gervasi/cerrajeros-barcelona-cerrajeroplus-barcelona</loc>
+  </url>
+  <url>
     <loc>https://vistoenmaps.com/cerrajeros/barcelona/sarria-sant-gervasi/cerrajeros-24h-aseguritanca-barcelona</loc>
   </url>
   <url>
@@ -667,6 +670,9 @@
     <loc>https://vistoenmaps.com/cerrajeros/canovelles/centro/cerrajeros-canovelles-panyexpress-canovelles</loc>
   </url>
   <url>
+    <loc>https://vistoenmaps.com/cerrajeros/manresa/centro/puertas-automaticas-manresa-ca-l-oller-manresa</loc>
+  </url>
+  <url>
     <loc>https://vistoenmaps.com/cerrajeros/mataro/centro/puertas-de-garaje-mataro-portamar-mataro-l9720x</loc>
   </url>
   <url>
@@ -686,6 +692,9 @@
     <loc>https://vistoenmaps.com/cerrajeros/oviedo/centro/noe-cerrajero-24h-oviedo</loc>
   </url>
   <url>
+    <loc>https://vistoenmaps.com/cerrajeros/vic/centro/puertas-de-garaje-vic-cal-manya-vic</loc>
+  </url>
+  <url>
     <loc>https://vistoenmaps.com/cerrajeros/montilla/centro/cerrajeros-montilla-el-ramos-montilla</loc>
   </url>
   <url>
@@ -703,19 +712,43 @@
     <loc>https://vistoenmaps.com/cerrajeros/ecija/centro/cerrajeros-ecija-rafa-romero-ecija</loc>
   </url>
   <url>
+    <loc>https://vistoenmaps.com/cerrajeros/granollers/centro/puertas-industriales-granollers-germans-pujol-granollers</loc>
+  </url>
+  <url>
     <loc>https://vistoenmaps.com/cerrajeros/terrassa/centro/cerrajeros-les-momies-terrassa</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/terrassa/centro/puertas-automaticas-terrassa-egaraport-terrassa</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/sant-cugat-del-valles/centro/cerrajeros-sant-cugat-el-joaner-sant-cugat-del-valles</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/sant-cugat-del-valles/centro/puertas-de-garaje-sant-cugat-jordi-casals-sant-cugat-del-valles</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/el-prat-de-llobregat/centro/cerrajeros-viladecans-24h-lotilock-el-prat-de-llobregat</loc>
   </url>
   <url>
     <loc>https://vistoenmaps.com/cerrajeros/el-prat-de-llobregat/centro/cerrajeros-el-patio-el-prat-de-llobregat</loc>
   </url>
   <url>
+    <loc>https://vistoenmaps.com/cerrajeros/el-prat-de-llobregat/centro/puertas-industriales-el-prat-biel-ferran-el-prat-de-llobregat</loc>
+  </url>
+  <url>
     <loc>https://vistoenmaps.com/cerrajeros/pamplona/centro/cerrajeria-go-urgencias-24h-pamplona-pamplona</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/cordoba/centro/cerrajeros-cordoba-lozano-martin-cordoba</loc>
   </url>
   <url>
     <loc>https://vistoenmaps.com/cerrajeros/macanet-de-la-selva/centro/cerrajeros-macanet-de-la-selva-forrellatrapid-macanet-de-la-selva</loc>
   </url>
   <url>
     <loc>https://vistoenmaps.com/cerrajeros/la-llagosta/centro/cerrajeros-la-llagosta-accesrapid-la-llagosta</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/mollet-del-valles/centro/puertas-automaticas-mollet-mollafort-mollet-del-valles</loc>
   </url>
   <url>
     <loc>https://vistoenmaps.com/cerrajeros/rubi/centro/cerrajeros-can-rubi-rubi</loc>
@@ -730,7 +763,13 @@
     <loc>https://vistoenmaps.com/cerrajeros/mostoles/centro/abre-facil-cerrajeros-mostoles</loc>
   </url>
   <url>
+    <loc>https://vistoenmaps.com/cerrajeros/badalona/centro/cerrajeros-badalona-24h-aperclau-badalona</loc>
+  </url>
+  <url>
     <loc>https://vistoenmaps.com/cerrajeros/badalona/centro/cerrajeros-forum-badalona-badalona</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/cerrajeros/esplugues-de-llobregat/centro/cerrajeros-esplugues-escutsegur-esplugues-de-llobregat</loc>
   </url>
   <url>
     <loc>https://vistoenmaps.com/cerrajeros/las-rozas-de-madrid/centro/carlos-gonzalez-cerrajero-las-rozas-las-rozas-de-madrid</loc>
@@ -12513,10 +12552,19 @@
     <lastmod>2026-11-11</lastmod>
   </url>
   <url>
+    <loc>https://vistoenmaps.com/ventanas-cerramientos/gava/centro/persianas-gava-lamamar-gava</loc>
+  </url>
+  <url>
     <loc>https://vistoenmaps.com/ventanas-cerramientos/arroyomolinos/centro/two-brothers-pergolas-bioclimaticas-arroyomolinos</loc>
   </url>
   <url>
+    <loc>https://vistoenmaps.com/ventanas-cerramientos/viladecans/centro/persianas-viladecans-marti-esteve-viladecans</loc>
+  </url>
+  <url>
     <loc>https://vistoenmaps.com/ventanas-cerramientos/mostoles/centro/persianas-persora</loc>
+  </url>
+  <url>
+    <loc>https://vistoenmaps.com/ventanas-cerramientos/esplugues-de-llobregat/centro/persianas-esplugues-germans-riera-esplugues-de-llobregat</loc>
   </url>
   <url>
     <loc>https://vistoenmaps.com/ventanas-cerramientos/alcorcon/centro/1-sdc-cristaleria-en-madrid-cristaleros-cristales-a-medida-alcorcon</loc>
