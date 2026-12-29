@@ -50,7 +50,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { getCategoria, ordenarNegocios } from "@/data";
-import { esDestacado, textoHorario } from "@/lib/destacados";
+import { esDestacado, relWeb, textoHorario } from "@/lib/destacados";
 import FichaAmpliada from "@/components/FichaAmpliada";
 import AdSlot from "@/components/ads/AdSlot";
 import OpinionesVem, { type ResumenOpinionesVem } from "@/components/OpinionesVem";
@@ -1088,7 +1088,7 @@ export default function NegocioPage() {
                 {admiteLead && <LeadForm ruta={rutaFicha} categoria={neg.categoria_slug} ciudad={neg.ciudad_slug} negocio={neg.slug} />}
                   {phone && <a href={`tel:${phone}`} onClick={() => registrar("clic_telefono", rutaFicha)} className="flex items-center justify-center gap-2 bg-[#1B4965] hover:bg-[#143950] text-white rounded-xl p-3 font-semibold text-sm transition-colors"><Phone className="w-4 h-4" /> Llamar ahora <span className="ml-auto text-xs">{neg.telefono}</span></a>}
                   {canWhatsApp && <a href={`https://wa.me/${whatsappPhone}`} onClick={() => registrar("clic_whatsapp", rutaFicha)} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl p-3 font-semibold text-sm"><MessageCircle className="w-4 h-4" /> Contactar por WhatsApp</a>}
-                  {neg.web && <a href={neg.web} onClick={() => registrar("clic_web", rutaFicha)} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 rounded-xl p-3 font-semibold text-sm text-slate-800"><Globe className="w-4 h-4" /> {esDestacado(neg) ? "Visitar web" : "Visitar página web"} <ExternalLink className="ml-auto w-4 h-4" /></a>}
+                  {neg.web && <a href={neg.web} onClick={() => registrar("clic_web", rutaFicha)} target="_blank" rel={relWeb(neg)} className="flex items-center justify-center gap-2 border border-slate-200 hover:bg-slate-50 rounded-xl p-3 font-semibold text-sm text-slate-800"><Globe className="w-4 h-4" /> {esDestacado(neg) ? "Visitar web" : "Visitar página web"} <ExternalLink className="ml-auto w-4 h-4" /></a>}
                   {admiteLead && <button onClick={() => setShowPresupuesto(true)} className="flex items-center gap-3 border border-slate-300 bg-white hover:bg-slate-50 rounded-xl p-3 text-[#1B4965] text-left"><FileText className="w-5 h-5 shrink-0" /><span><strong className="block text-sm">Solicitar presupuesto</strong><span className="text-xs">Cuéntanos qué necesitas</span></span><ChevronRight className="ml-auto w-4 h-4" /></button>}
                 </div>
                 <div className="mt-5 divide-y divide-slate-100 border-t border-slate-100 text-sm">
@@ -1164,7 +1164,7 @@ export default function NegocioPage() {
           {canWhatsApp && <a href={`https://wa.me/${whatsappPhone}`} onClick={() => registrar("clic_whatsapp", rutaFicha)} target="_blank" rel="noopener noreferrer" className="flex-1 rounded-xl bg-emerald-600 text-white py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><MessageCircle className="w-4 h-4" /> WhatsApp</a>}
           {admiteLead && <button onClick={() => setShowPresupuesto(true)} className="flex-1 rounded-xl border border-slate-300 bg-white text-[#1B4965] py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><FileText className="w-4 h-4" /> Presupuesto</button>}
           {!admiteLead && !phone && !canWhatsApp && neg.email && <a href={`mailto:${neg.email}`} className="flex-1 rounded-xl border border-slate-200 text-slate-800 py-3 flex items-center justify-center gap-1.5 font-semibold text-xs"><Mail className="w-4 h-4" /> Email</a>}
-          {!phone && !canWhatsApp && neg.web && <a href={neg.web} onClick={() => registrar("clic_web", rutaFicha)} target="_blank" rel={esDestacado(neg) ? "noopener" : "noopener noreferrer"} className="flex-1 rounded-xl bg-[#1B4965] hover:bg-[#143950] text-white py-3 text-center text-sm font-semibold">Visitar web</a>}
+          {!phone && !canWhatsApp && neg.web && <a href={neg.web} onClick={() => registrar("clic_web", rutaFicha)} target="_blank" rel={relWeb(neg)} className="flex-1 rounded-xl bg-[#1B4965] hover:bg-[#143950] text-white py-3 text-center text-sm font-semibold">Visitar web</a>}
         </div>}
 
         {/* ============================================================ */}

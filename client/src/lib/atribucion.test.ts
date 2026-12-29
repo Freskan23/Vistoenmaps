@@ -9,6 +9,9 @@ describe("fusionarLlegada", () => {
       utm_source: "newsletter",
       utm_medium: "email",
       utm_campaign: "marzo",
+      landing: "",
+      utm_term: "",
+      utm_content: "",
     });
   });
 

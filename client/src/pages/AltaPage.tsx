@@ -66,6 +66,8 @@ export default function AltaPage() {
   const [enviando, setEnviando] = useState(false);
   const [avisoEmail, setAvisoEmail] = useState(false);
   const reclamacionAplicada = useRef(false);
+  const inicioFormulario = useRef<number>(Date.now());
+  const [trampa, setTrampa] = useState("");
 
   useEffect(() => {
     let vivo = true;
@@ -125,6 +127,10 @@ export default function AltaPage() {
   }, [ciudad]);
 
   useEffect(() => { registrar("alta_vista", "/alta"); }, []);
+
+  useEffect(() => {
+    if (paso === "formulario") inicioFormulario.current = Date.now();
+  }, [paso]);
 
   function abrirAlta() {
     setModo("alta");
@@ -230,8 +236,30 @@ export default function AltaPage() {
 
     setEnviando(true);
     try {
+      const cabeceras: Record<string, string> = { "Content-Type": "application/json" };
       if (isAuthenticated && user) {
-        await guardarConSesion(user.id, user.email, solicitud);
+        const { data: sesionActual } = await supabase.auth.getSession();
+        if (sesionActual.session?.access_token) cabeceras.Authorization = "Bearer " + sesionActual.session.access_token;
+      }
+      const respuesta = await fetch("/api/alta", {
+        method: "POST",
+        headers: cabeceras,
+        body: JSON.stringify({
+          solicitud,
+          email: email.trim(),
+          password: isAuthenticated ? undefined : password,
+          sitio_web_empresa: trampa,
+          inicio_ms: inicioFormulario.current,
+          origen: atribucionDeEnvio(),
+        }),
+      });
+      const resultado = await respuesta.json().catch(() => ({} as { error?: string; sesion?: { access_token: string; refresh_token: string } | null; user_id?: string | null }));
+      if (!respuesta.ok) {
+        toast.error(resultado?.error || "No se ha podido enviar la solicitud. Inténtalo de nuevo.");
+        return;
+      }
+
+      if (isAuthenticated && user) {
         avisarAdmin(user.email || email.trim(), user.id, false);
         toast.success("Solicitud enviada. La revisamos antes de publicarla.");
         setPaso("listo");
@@ -239,26 +267,12 @@ export default function AltaPage() {
         return;
       }
 
-      const { data, error } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-        options: {
-          data: {
-            role: "business",
-            nombre_negocio: nombre.trim(),
-            categoria_negocio: categoria,
-            ciudad: ciudad.trim(),
-            alta_solicitud: solicitud,
-          },
-          emailRedirectTo: `${window.location.origin}/login`,
-        },
-      });
-      if (error) {
-        toast.error(error.message);
-        return;
-      }
-      avisarAdmin(email.trim(), data.user?.id, true);
-      if (data.session) {
+      avisarAdmin(email.trim(), resultado?.user_id || undefined, true);
+      if (resultado?.sesion?.access_token && resultado?.sesion?.refresh_token) {
+        await supabase.auth.setSession({
+          access_token: resultado.sesion.access_token,
+          refresh_token: resultado.sesion.refresh_token,
+        });
         toast.success("Cuenta creada y solicitud enviada. La revisamos antes de publicarla.");
         registrar(modo === "reclamacion" ? "reclamacion_enviada" : "alta_enviada", "/alta");
         setLocation("/dashboard");
@@ -478,6 +492,19 @@ export default function AltaPage() {
               </div>
             )}
 
+            <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: "1px", height: "1px", overflow: "hidden" }}>
+              <label htmlFor="sitio_web_empresa">No rellenes este campo</label>
+              <input
+                id="sitio_web_empresa"
+                name="sitio_web_empresa"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={trampa}
+                onChange={(e) => setTrampa(e.target.value)}
+              />
+            </div>
+
             <Button type="submit" disabled={enviando} className="gap-2">
               {enviando ? "Enviando…" : isAuthenticated ? "Enviar solicitud" : "Crear cuenta y enviar"}
               <ArrowRight className="w-4 h-4" />
@@ -512,98 +539,4 @@ export default function AltaPage() {
       <Footer />
     </div>
   );
-}
-
-function numeroONull(valor: number | string): number | null {
-  if (typeof valor === "number") return Number.isFinite(valor) ? valor : null;
-  if (!valor.trim()) return null;
-  const n = Number(valor);
-  return Number.isFinite(n) ? n : null;
-}
-
-async function guardarConSesion(
-  userId: string,
-  emailCuenta: string | undefined,
-  solicitud: {
-    modo: "alta" | "reclamacion";
-    nombre: string;
-    slug: string;
-    categoria_slug: string;
-    ciudad_slug: string;
-    ciudad_nombre: string;
-    barrio_slug: string;
-    direccion: string;
-    telefono: string;
-    web: string;
-    url_google_maps: string;
-    place_id: string;
-    lat: number | string;
-    lng: number | string;
-    verificacion_dominio: string;
-    ficha: {
-      slug: string;
-      categoria_slug: string;
-      ciudad_slug: string;
-      barrio_slug: string;
-      nombre: string;
-    } | null;
-  },
-) {
-  if (solicitud.modo === "reclamacion" && solicitud.ficha) {
-    const { error } = await supabase.from("reclamaciones").insert({
-      user_id: userId,
-      ficha_slug: solicitud.ficha.slug,
-      ficha_categoria_slug: solicitud.ficha.categoria_slug,
-      ficha_ciudad_slug: solicitud.ficha.ciudad_slug,
-      ficha_barrio_slug: solicitud.ficha.barrio_slug,
-      ficha_nombre: solicitud.ficha.nombre,
-      nombre: solicitud.nombre,
-      categoria_slug: solicitud.categoria_slug,
-      ciudad_slug: solicitud.ciudad_slug,
-      ciudad_nombre: solicitud.ciudad_nombre,
-      direccion: solicitud.direccion,
-      telefono: solicitud.telefono,
-      email: emailCuenta || null,
-      web: solicitud.web || null,
-      url_google_maps: solicitud.url_google_maps || null,
-      place_id: solicitud.place_id || null,
-      lat: numeroONull(solicitud.lat),
-      lng: numeroONull(solicitud.lng),
-      estado: "pendiente",
-      verificacion_dominio: solicitud.verificacion_dominio,
-    });
-    if (error) throw new Error(error.message);
-    return;
-  }
-
-  let slug = solicitud.slug;
-  for (let intento = 0; intento < 2; intento++) {
-    const { error } = await supabase.from("negocios").insert({
-      nombre: solicitud.nombre,
-      slug,
-      categoria_slug: solicitud.categoria_slug,
-      ciudad_slug: solicitud.ciudad_slug,
-      barrio_slug: solicitud.barrio_slug || "centro",
-      ciudad_nombre: solicitud.ciudad_nombre,
-      direccion: solicitud.direccion,
-      telefono: solicitud.telefono,
-      email: emailCuenta || null,
-      web: solicitud.web || null,
-      url_google_maps: solicitud.url_google_maps || null,
-      place_id: solicitud.place_id || null,
-      lat: numeroONull(solicitud.lat),
-      lng: numeroONull(solicitud.lng),
-      user_id: userId,
-      estado: "pendiente",
-      origen: "alta",
-      tipo: "alta",
-      verificacion_dominio: solicitud.verificacion_dominio,
-    });
-    if (!error) return;
-    if (error.code === "23505" && intento === 0) {
-      slug = slugAlta(solicitud.nombre, solicitud.ciudad_slug);
-      continue;
-    }
-    throw new Error(error.message);
-  }
 }
