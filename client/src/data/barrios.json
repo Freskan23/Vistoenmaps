@@ -13237,5 +13237,50 @@
       "lat": 38.9875878,
       "lng": -3.9104636
     }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "vilafant",
+    "coordenadas": {
+      "lat": 42.250339,
+      "lng": 2.9418113
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "sant-hilari-sacalm",
+    "coordenadas": {
+      "lat": 41.8751144,
+      "lng": 2.5150447
+    }
+  },
+  {
+    "slug": "sant-joan-de-palamos",
+    "nombre": "Sant Joan de Palamós",
+    "ciudad_slug": "palamos",
+    "coordenadas": {
+      "lat": 41.8536914,
+      "lng": 3.133337
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "aguilar-de-la-frontera",
+    "coordenadas": {
+      "lat": 37.5238242,
+      "lng": -4.6567108
+    }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "sils",
+    "coordenadas": {
+      "lat": 41.8531674,
+      "lng": 2.7381204
+    }
   }
 ]

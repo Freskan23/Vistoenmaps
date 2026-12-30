@@ -12065,5 +12065,60 @@
       "lng": 3.0764
     },
     "imagen": ""
+  },
+  {
+    "slug": "vilafant",
+    "nombre": "Vilafant",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 42.250339,
+      "lng": 2.9418113
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "sant-hilari-sacalm",
+    "nombre": "Sant Hilari Sacalm",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 41.8751144,
+      "lng": 2.5150447
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "palamos",
+    "nombre": "Palamós",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 41.8536914,
+      "lng": 3.133337
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "aguilar-de-la-frontera",
+    "nombre": "Aguilar de la Frontera",
+    "provincia": "Córdoba",
+    "comunidad_autonoma": "Andalucía",
+    "coordenadas": {
+      "lat": 37.5238242,
+      "lng": -4.6567108
+    },
+    "imagen": ""
+  },
+  {
+    "slug": "sils",
+    "nombre": "Sils",
+    "provincia": "Província de Girona",
+    "comunidad_autonoma": "Cataluña",
+    "coordenadas": {
+      "lat": 41.8531674,
+      "lng": 2.7381204
+    },
+    "imagen": ""
   }
 ]
