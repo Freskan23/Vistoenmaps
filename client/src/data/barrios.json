@@ -13228,5 +13228,14 @@
       "lat": 41.8643497,
       "lng": 3.0704423
     }
+  },
+  {
+    "slug": "poligono-carretera-de-carrion",
+    "nombre": "Polígono Carretera de Carrión",
+    "ciudad_slug": "ciudad-real",
+    "coordenadas": {
+      "lat": 38.9875878,
+      "lng": -3.9104636
+    }
   }
 ]
