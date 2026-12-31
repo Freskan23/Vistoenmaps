@@ -100,7 +100,7 @@ function preguntasFrecuentes(terminada: boolean): [string, string][] {
     terminada
       ? [
           "¿Cuánto cuesta un Destacado?",
-          "Los Destacados se contratan por semanas (sin IVA): 8 €/semana por código postal, 15 €/semana por ciudad, 25 €/semana por comunidad autónoma y 80 €/semana en toda España. Para solicitarlo, escríbenos desde la página de contacto o a hola@vistoenmaps.com.",
+          "Los Destacados se contratan por semanas (sin IVA): 8 €/semana por código postal, 15 €/semana por ciudad, 25 €/semana por comunidad autónoma y 80 €/semana en toda España. Puedes contratar cada zona en Stripe desde esta página o solicitarla desde la página de contacto.",
         ]
       : [
           "¿Por qué es una Edición Fundador?",
@@ -108,7 +108,9 @@ function preguntasFrecuentes(terminada: boolean): [string, string][] {
         ],
     [
       "¿Qué pasa cuando termina el periodo contratado?",
-      "El destacado caduca y tu ficha vuelve a su posición normal en el listado. No se te cobra nada más. Si quieres seguir, lo contratas de nuevo al precio vigente en ese momento.",
+      terminada
+        ? "La suscripción semanal se renueva automáticamente cada semana. Para detener las siguientes renovaciones, escribe a hola@vistoenmaps.com. Cuando termine la suscripción, tu ficha vuelve a su posición normal en el listado."
+        : "El destacado caduca y tu ficha vuelve a su posición normal en el listado. No se te cobra nada más. Si quieres seguir, lo contratas de nuevo al precio vigente en ese momento.",
     ],
     [
       "¿Cómo funciona la factura sin IVA?",
@@ -356,7 +358,7 @@ function AnimacionPlazas({ plazas, terminada }: { plazas: Plazas; terminada: boo
           ))}
         </dl>
         <p className="mt-3 text-xs leading-relaxed text-slate-500">
-          {terminada ? "Solicítalo desde la página de contacto y te confirmamos la disponibilidad." : "La Tarifa Fundador de 50 €/año termina el 31 de diciembre de 2026 a las 23:59 (hora de Madrid)."}
+          {terminada ? "Contrata la zona que quieras en Stripe o solicítala desde la página de contacto." : "La Tarifa Fundador de 50 €/año termina el 31 de diciembre de 2026 a las 23:59 (hora de Madrid)."}
         </p>
       </div>
     </div>
@@ -423,14 +425,16 @@ export default function OfertaFundadorPage() {
               {terminada ? (
                 <>
                   <p className="mt-5 text-lg font-semibold text-[#f3dca6]">La Tarifa Fundador ha terminado. Ahora los Destacados se contratan por semanas.</p>
-                  <dl className="mt-3 grid max-w-xl grid-cols-2 gap-2 sm:grid-cols-4">
+                  <ul className="mt-3 grid max-w-xl grid-cols-2 gap-2">
                     {PRECIOS_SEMANALES.map((p) => (
-                      <div key={p.id} className="rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2.5">
-                        <dt className="text-xs text-slate-300">{p.ambito}</dt>
-                        <dd className="mt-0.5 whitespace-nowrap text-base font-semibold text-white sm:text-lg">{p.precio}</dd>
-                      </div>
+                      <li key={p.id}>
+                        <a href={p.urlPago} target="_blank" rel="noopener noreferrer" className="flex h-full min-h-12 flex-col justify-center rounded-xl bg-[#e3b75a] px-3 py-2.5 text-[#102e45] transition-colors hover:bg-[#d4a648] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                          <span className="text-sm font-semibold leading-snug">{p.accion}</span>
+                          <span className="mt-auto whitespace-nowrap pt-0.5 text-base font-semibold sm:text-lg">{p.precio}</span>
+                        </a>
+                      </li>
                     ))}
-                  </dl>
+                  </ul>
                   <p className="mt-2 text-sm text-slate-300">Precios sin IVA.</p>
                 </>
               ) : (
@@ -443,17 +447,19 @@ export default function OfertaFundadorPage() {
                 </>
               )}
               <p className="mt-2 text-sm text-slate-300">
-                {terminada ? "Solicítalo desde la página de contacto y te confirmamos la disponibilidad." : `Pack Agencias: 199 €/año por 5 fichas. ${plazas ? `Quedan ${plazas.libres} de ${plazas.cupos} plazas de lanzamiento.` : "Solo 10 plazas de lanzamiento."}`}
+                {terminada ? "En Stripe indicas el nombre del negocio y el enlace de tu ficha." : `Pack Agencias: 199 €/año por 5 fichas. ${plazas ? `Quedan ${plazas.libres} de ${plazas.cupos} plazas de lanzamiento.` : "Solo 10 plazas de lanzamiento."}`}
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row md:mt-7">
                 {terminada ? (
-                  <Link href={RUTA_SOLICITUD} className={botonDorado.replace("whitespace-nowrap", "whitespace-normal")}>Solicitar un destacado</Link>
+                  <Link href={RUTA_SOLICITUD} className={botonClaro}>Solicitar un destacado</Link>
                 ) : (
-                  <a href={STRIPE_FUNDADOR} target="_blank" rel="noopener noreferrer" className={botonDorado}>Activar Tarifa Fundador, 50 €/año</a>
+                  <>
+                    <a href={STRIPE_FUNDADOR} target="_blank" rel="noopener noreferrer" className={botonDorado}>Activar Tarifa Fundador, 50 €/año</a>
+                    <a href="#tarifas" className={botonClaro}>Ver las dos tarifas</a>
+                  </>
                 )}
-                <a href="#tarifas" className={botonClaro}>{terminada ? "Ver tarifas semanales" : "Ver las dos tarifas"}</a>
               </div>
-              <p className="mt-4 text-sm text-slate-300">{terminada ? "Cobro por semanas, sin IVA. 1 plaza regional por categoría y comunidad autónoma." : "Pago único anual, sin IVA y sin renovación automática. 1 plaza regional por categoría y comunidad autónoma."}</p>
+              <p className="mt-4 text-sm text-slate-300">{terminada ? "Se renueva automáticamente cada semana, sin IVA. 1 plaza regional por categoría y comunidad autónoma." : "Pago único anual, sin IVA y sin renovación automática. 1 plaza regional por categoría y comunidad autónoma."}</p>
             </div>
             <AnimacionPosicion />
           </div>
@@ -583,19 +589,24 @@ export default function OfertaFundadorPage() {
               <div className="max-w-3xl">
                 <h2 className="text-2xl font-semibold text-[#102e45] md:text-3xl">Destacados por semanas</h2>
                 <p className="mt-3 leading-relaxed text-slate-700">
-                  La Tarifa Fundador terminó el 31 de diciembre de 2026. Elige el alcance del destacado. Precios sin IVA, cobro por semanas.
+                  La Tarifa Fundador terminó el 31 de diciembre de 2026. Elige el alcance del destacado. Precios sin IVA. Los Destacados semanales se renuevan automáticamente cada semana. Para detener las siguientes renovaciones, escribe a hola@vistoenmaps.com.
                 </p>
               </div>
-              <dl className="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white md:mt-8 lg:max-w-3xl">
+              <ul className="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white md:mt-8 lg:max-w-3xl">
                 {PRECIOS_SEMANALES.map((p) => (
-                  <div key={p.id} className="flex items-baseline justify-between gap-4 px-5 py-4 md:px-6">
-                    <dt className="text-slate-700">{p.ambito}</dt>
-                    <dd className="whitespace-nowrap text-2xl font-semibold text-[#102e45]">{p.precio}</dd>
-                  </div>
+                  <li key={p.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-6">
+                    <div className="flex flex-1 items-baseline justify-between gap-4">
+                      <span className="text-slate-700">{p.ambito}</span>
+                      <span className="whitespace-nowrap text-xl font-semibold text-[#102e45]">{p.precio}</span>
+                    </div>
+                    <div className="sm:w-72 sm:shrink-0">
+                      <a href={p.urlPago} target="_blank" rel="noopener noreferrer" className={botonPrimario.replace("whitespace-nowrap", "whitespace-normal").replace("sm:w-auto", "sm:w-full")}>{p.accion}</a>
+                    </div>
+                  </li>
                 ))}
-              </dl>
+              </ul>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <Link href={RUTA_SOLICITUD} className={botonPrimario}>Solicitar un destacado</Link>
+                <Link href={RUTA_SOLICITUD} className={botonSecundario}>Solicitar un destacado</Link>
               </div>
               <p className="mt-3 text-sm text-slate-600">
                 También puedes escribirnos a{" "}
@@ -721,8 +732,8 @@ export default function OfertaFundadorPage() {
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">{TEXTO_IVA}</p>
                 </div>
                 <div>
-                  <h3 className="font-semibold text-[#102e45]">Pago único, sin renovación</h3>
-                  <p className="mt-1 leading-relaxed text-slate-700">{terminada ? "El cobro es por semanas. No hay renovación automática ni permanencias." : "Pagas una vez por el año. No hay renovación automática ni permanencias."}</p>
+                  <h3 className="font-semibold text-[#102e45]">{terminada ? "Suscripción semanal" : "Pago único, sin renovación"}</h3>
+                  <p className="mt-1 leading-relaxed text-slate-700">{terminada ? "Los Destacados semanales se renuevan automáticamente cada semana. Para detener las siguientes renovaciones, escribe a hola@vistoenmaps.com." : "Pagas una vez por el año. No hay renovación automática ni permanencias."}</p>
                 </div>
                 <div>
                   <h3 className="font-semibold text-[#102e45]">Cancelación y devoluciones</h3>
@@ -779,7 +790,12 @@ export default function OfertaFundadorPage() {
               {!terminada && <CuentaAtrasFundador className="mt-5" />}
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 {terminada ? (
-                  <Link href={RUTA_SOLICITUD} className={botonDorado.replace("whitespace-nowrap", "whitespace-normal")}>Solicitar un destacado</Link>
+                  <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
+                    {PRECIOS_SEMANALES.map((p) => (
+                      <a key={p.id} href={p.urlPago} target="_blank" rel="noopener noreferrer" className={botonDorado.replace("whitespace-nowrap", "whitespace-normal").replace("sm:w-auto", "sm:w-full")}>{p.accion}, {p.precio}</a>
+                    ))}
+                    <Link href={RUTA_SOLICITUD} className={botonClaro}>Solicitar un destacado</Link>
+                  </div>
                 ) : (
                   <a href={STRIPE_FUNDADOR} target="_blank" rel="noopener noreferrer" className={botonDorado}>Activar Tarifa Fundador, 50 €/año</a>
                 )}

@@ -19,10 +19,10 @@ export function tarifaFundadorTerminada(ahora: number = Date.now()): boolean {
 
 /** Precios semanales de los Destacados desde el 1 de enero de 2027 (sin IVA). */
 export const PRECIOS_SEMANALES = [
-  { id: "codigo_postal", ambito: "Código postal", precio: "8 €/semana" },
-  { id: "ciudad", ambito: "Ciudad", precio: "15 €/semana" },
-  { id: "comunidad", ambito: "Comunidad autónoma", precio: "25 €/semana" },
-  { id: "espana", ambito: "Toda España", precio: "80 €/semana" },
+  { id: "codigo_postal", ambito: "Código postal", precio: "8 €/semana", accion: "Contratar código postal", urlPago: "https://buy.stripe.com/aFa5kCgFL8QfesXbvy6g80y" },
+  { id: "ciudad", ambito: "Ciudad", precio: "15 €/semana", accion: "Contratar ciudad", urlPago: "https://buy.stripe.com/aFacN4ahnfeD2Kf6be6g80z" },
+  { id: "comunidad", ambito: "Comunidad autónoma", precio: "25 €/semana", accion: "Contratar comunidad autónoma", urlPago: "https://buy.stripe.com/aFadR80GNc2r70veHK6g80x" },
+  { id: "espana", ambito: "Toda España", precio: "80 €/semana", accion: "Contratar toda España", urlPago: "https://buy.stripe.com/6oU6oG89fd6vfx10QU6g80A" },
 ] as const;
 
 export const TEXTO_PRECIOS_SEMANALES =

@@ -5,7 +5,7 @@ export default function CondicionesContratacionPage() {
   return (
     <PaginaLegal
       titulo="Condiciones de contratación"
-      descripcion="Condiciones del destacado de pago en Visto en Maps: precio sin IVA, pago único y sin renovación automática."
+      descripcion="Condiciones del destacado de pago en Visto en Maps: precio sin IVA, contratación y renovación."
       ruta="condiciones-contratacion"
       actualizado="31 de diciembre de 2026"
       secciones={[
@@ -22,7 +22,8 @@ export default function CondicionesContratacionPage() {
             "El servicio es para empresas y profesionales (B2B). Consiste en destacar una ficha ya aprobada en el directorio: aparece la primera y marcada en su categoría, dentro del ámbito contratado (código postal, ciudad, comunidad autónoma o toda España), y el enlace a su web se puede seguir.",
             TEXTO_FUNDADOR_HASTA,
             TEXTO_PRECIOS_SEMANALES,
-            "No hay renovación automática: al terminar el periodo contratado, para seguir hay que contratar de nuevo.",
+            "La Tarifa Fundador y el Pack Agencias son pagos únicos anuales, sin renovación automática. Al terminar el año, para seguir hay que contratar de nuevo.",
+            "Los Destacados semanales se renuevan automáticamente cada semana. Para detener las siguientes renovaciones, escribe a hola@vistoenmaps.com.",
             "En una categoría solo puede haber un destacado nacional o destacados regionales, no las dos cosas a la vez. Dentro de una comunidad, una categoría solo tiene un destacado regional.",
           ],
         },

@@ -47,17 +47,22 @@ export default function DestacadosPage() {
           {terminada ? (
             <section className="mt-8" aria-labelledby="tarifas-semanales">
               <h2 id="tarifas-semanales" className="text-xl font-semibold text-[#102e45]">Destacados por semanas</h2>
-              <p className="mt-2 text-slate-700">Elige el alcance del destacado. Precios sin IVA, cobro por semanas.</p>
-              <dl className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+              <p className="mt-2 text-slate-700">Elige el alcance del destacado. Precios sin IVA. Los Destacados semanales se renuevan automáticamente cada semana. Para detener las siguientes renovaciones, escribe a hola@vistoenmaps.com.</p>
+              <ul className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
                 {PRECIOS_SEMANALES.map((p) => (
-                  <div key={p.id} className="flex items-baseline justify-between gap-4 px-5 py-4">
-                    <dt className="text-slate-700">{p.ambito}</dt>
-                    <dd className="text-xl font-semibold text-[#102e45] whitespace-nowrap">{p.precio}</dd>
-                  </div>
+                  <li key={p.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-6">
+                    <div className="flex flex-1 items-baseline justify-between gap-4">
+                      <span className="text-slate-700">{p.ambito}</span>
+                      <span className="whitespace-nowrap text-xl font-semibold text-[#102e45]">{p.precio}</span>
+                    </div>
+                    <div className="sm:w-72 sm:shrink-0">
+                      <a href={p.urlPago} target="_blank" rel="noopener noreferrer" className={botonPrimario.replace("whitespace-nowrap", "whitespace-normal").replace("sm:w-auto", "sm:w-full")}>{p.accion}</a>
+                    </div>
+                  </li>
                 ))}
-              </dl>
+              </ul>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <Link href="/contacto" className={botonPrimario}>Solicitar un destacado</Link>
+                <Link href="/contacto" className={botonSecundario}>Solicitar un destacado</Link>
               </div>
               <p className="mt-3 text-sm text-slate-600">
                 También puedes escribirnos a{" "}

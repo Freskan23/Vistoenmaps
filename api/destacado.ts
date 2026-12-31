@@ -1688,9 +1688,9 @@ export default async function handler(req: any, res: any) {
       const db = servicio();
       if (!db) return res.status(200).json({ proximamente: true });
       // El checkout anual (100 €/año regional, 1.100 €/año nacional) ya no existe: no se cobra ningún importe antiguo.
-      // Hasta el 31/12/2026 la Tarifa Fundador se activa desde /oferta-fundador; desde el 1/1/2027 se solicita por contacto.
+      // Hasta el 31/12/2026 la Tarifa Fundador se activa desde /oferta-fundador; desde el 1/1/2027 se contrata con los enlaces semanales de /destacados.
       if (tarifaFundadorTerminada()) {
-        return res.status(409).json({ error: "Los Destacados se contratan por semanas. Escríbenos desde la página de contacto para solicitarlo.", contacto: "/contacto", semanal: true });
+        return res.status(409).json({ error: "Los Destacados se contratan por semanas desde la página de Destacados o puedes solicitarlos desde la página de contacto.", contacto: "/contacto", semanal: true });
       }
       return res.status(409).json({ error: "La Tarifa Fundador se activa desde la página de la oferta, hasta el 31 de diciembre a las 23:59.", oferta: "/oferta-fundador" });
       const user = await usuarioDe(req.headers.authorization);
