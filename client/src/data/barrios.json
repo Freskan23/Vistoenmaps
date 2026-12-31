@@ -13282,5 +13282,14 @@
       "lat": 41.8531674,
       "lng": 2.7381204
     }
+  },
+  {
+    "slug": "centro",
+    "nombre": "Centro",
+    "ciudad_slug": "fuente-palmera",
+    "coordenadas": {
+      "lat": 37.707388699999996,
+      "lng": -5.1048257999999995
+    }
   }
 ]

@@ -12120,5 +12120,16 @@
       "lng": 2.7381204
     },
     "imagen": ""
+  },
+  {
+    "slug": "fuente-palmera",
+    "nombre": "Fuente Palmera",
+    "provincia": "Córdoba",
+    "comunidad_autonoma": "Andalucía",
+    "coordenadas": {
+      "lat": 37.707388699999996,
+      "lng": -5.1048257999999995
+    },
+    "imagen": ""
   }
 ]
