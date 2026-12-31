@@ -37,7 +37,6 @@ const AdminDashboardPage = lazy(() => import("./pages/admin/AdminDashboardPage")
 const AdminNegociosPage = lazy(() => import("./pages/admin/AdminNegociosPage"));
 const AdminOpinionesPage = lazy(() => import("./pages/admin/AdminOpinionesPage"));
 const AdminPatrociniosPage = lazy(() => import("./pages/admin/AdminPatrociniosPage"));
-const PublicidadPage = lazy(() => import("./pages/PublicidadPage"));
 const TerritorioPage = lazy(() => import("./pages/TerritorioPage"));
 const AdminUsuariosPage = lazy(() => import("./pages/admin/AdminUsuariosPage"));
 const AdminNotificacionesPage = lazy(() => import("./pages/admin/AdminNotificacionesPage"));
@@ -109,7 +108,7 @@ function Router() {
       <Route path="/admin/notificaciones">{() => <AdminRoute component={AdminNotificacionesPage} />}</Route>
       <Route path="/admin/configuracion">{() => <AdminRoute component={AdminConfiguracionPage} />}</Route>
       <Route path="/contacto" component={ContactoPage} />
-      <Route path="/publicidad" component={PublicidadPage} />
+      <Route path="/publicidad"><Redirect to="/destacados" replace /></Route>
       <Route path="/comunidades/:territorio/:sector" component={TerritorioPage} />
       <Route path="/provincias/:territorio/:sector" component={TerritorioPage} />
       <Route path="/comunidades/:territorio" component={TerritorioPage} />

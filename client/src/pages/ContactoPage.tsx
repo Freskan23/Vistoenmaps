@@ -7,7 +7,6 @@ import SEOHead from "@/components/SEOHead";
 import EyeLogo from "@/components/EyeLogo";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import PlanDestacado from "@/components/PlanDestacado";
 import { atribucionDeEnvio } from "@/lib/atribucion";
 
 export default function ContactoPage() {
@@ -147,9 +146,6 @@ export default function ContactoPage() {
               </Link>
               . Este formulario es solo para escribirnos.
             </div>
-            <div className="mb-4">
-              <PlanDestacado />
-            </div>
             <div className="bg-white border border-gray-200/80 rounded-2xl shadow-sm p-6 md:p-8">
               {/*
                 CONFIRMACION. Antes, tras pulsar Enviar solo salia un aviso
@@ -221,7 +217,7 @@ export default function ContactoPage() {
                     <option value="Reportar error">Reportar un error</option>
                     <option value="Colaboración">Propuesta de colaboración</option>
                     <option value="Interés en leads">Recibir solicitudes de clientes</option>
-                    <option value="Patrocinio local">Patrocinar mi sector y ciudad</option>
+                    <option value="Patrocinio local">Destacar mi negocio</option>
                     <option value="Otro">Otro</option>
                   </select>
                   {formErrors.asunto && <p className="text-xs text-red-500 mt-1">{formErrors.asunto}</p>}

@@ -15,7 +15,6 @@ import {
 import Header from '@/components/Header';
 import BusinessWorkspace from '@/components/BusinessWorkspace';
 import MailPreferences from '@/components/MailPreferences';
-import PlanDestacado from '@/components/PlanDestacado';
 import { getRecomendaciones, getResumenRecomendaciones, type Recomendacion } from '@/lib/recomendaciones';
 import { categorias, ciudades } from '@/data';
 import { supabase } from '@/lib/supabase';

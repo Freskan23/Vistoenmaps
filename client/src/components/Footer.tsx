@@ -26,7 +26,6 @@ const profesionales:FooterLink[]=[
   {href:"/alta",label:"Registrar negocio"},
   {href:"/alta",label:"Reclamar ficha"},
   {href:"/destacados",label:"Destacar mi ficha"},
-  {href:"/publicidad",label:"Contratar publicidad"},
   {href:"/para-negocios",label:"Soluciones para negocios"},
   {href:"/agencias",label:"Panel agencias (CSV)"},
   {href:"/dashboard",label:"Panel privado"},
@@ -59,7 +58,7 @@ export default function Footer(){
   ];
   return <>
     {!excluir&&<DestacadoProvincialEdu className="pb-2"/>}
-    {!excluir&&<div className="container pt-6 pb-8"><AdSlot slot="footer"/></div>}
+    {!excluir&&<AdSlot slot="footer" wrapperClassName="container pt-6 pb-8"/>}
     <footer className="vem-footer" aria-label="Pie de página">
       <div className="container vem-footer-inner">
         {!excluir&&<section className="vem-footer-commercial" aria-labelledby="vem-footer-cta-title">
@@ -68,7 +67,7 @@ export default function Footer(){
             <h2 id="vem-footer-cta-title">Haz que tu negocio destaque <span>en Visto en Maps</span></h2>
             <p>Da a conocer tus servicios, llega a nuevos clientes y gana presencia en el directorio.</p>
             <div className="vem-footer-actions">
-              <Link href="/publicidad" className="vem-footer-primary"><Megaphone size={19} aria-hidden="true"/> Contratar publicidad <ArrowRight size={17} aria-hidden="true"/></Link>
+              <Link href="/destacados" className="vem-footer-primary"><Megaphone size={19} aria-hidden="true"/> Destacar mi ficha <ArrowRight size={17} aria-hidden="true"/></Link>
               <Link href="/alta" className="vem-footer-secondary"><Store size={19} aria-hidden="true"/> Reclamar mi negocio</Link>
             </div>
           </div>

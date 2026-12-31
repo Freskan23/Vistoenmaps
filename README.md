@@ -6,14 +6,14 @@ La Tarifa Fundador y el Pack Agencias son pagos únicos, duran un año y no se r
 
 ## Exclusividad
 
-La base de datos impide dos contrataciones vivas (reservada, pagada o activa) en el mismo hueco:
+Desde el 1 de enero de 2027: Los Destacados semanales tienen 1 sola plaza exclusiva por categoría y zona, en cada nivel: código postal, ciudad, comunidad autónoma y toda España. La Tarifa Fundador y el Pack Agencias terminan el 31 de diciembre de 2026 a las 23:59 (hora de Madrid); desde el 1 de enero de 2027 ya no se ofrecen.
+
+Para los planes anteriores, la base de datos impide dos contrataciones vivas (reservada, pagada o activa) en el mismo hueco:
 
 - Un regional es único por categoría y comunidad.
 - Un nacional es único por categoría.
 - Si hay un nacional vigente en una categoría, no se vende ningún regional de esa categoría.
 - Si hay un regional vigente, no se vende el nacional de esa categoría.
-
-El cupo de lanzamiento es de 10 regionales y 10 nacionales. Cuenta reservas vigentes, pagos, activos y ya vencidos. Las canceladas no cuentan. Los números están en `destacados_config`.
 
 Los destacados escritos a mano en el JSON siguen igual. Uno pagado se pinta en el navegador al leer `/api/destacados/activos`, sin un despliegue manual. El HTML estático lo recoge en el siguiente build.
 

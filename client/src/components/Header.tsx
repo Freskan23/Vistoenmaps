@@ -63,7 +63,7 @@ export default function Header({variant="solid"}:HeaderProps){
  <Link href="/comunidades" className={navLink}>Comunidades</Link><Link href="/provincias" className={navLink}>Provincias</Link><Link href="/eventos" className={navLink}>Eventos</Link><Link href="/blog" className={navLink}>Blog</Link>
  </nav>
  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
- <Link href="/publicidad" className="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#e87500] hover:bg-[#c85f00] text-white text-sm font-bold px-3 py-2.5"><Megaphone className="w-4 h-4"/>Publicidad</Link>
+ <Link href="/destacados" className="hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#e87500] hover:bg-[#c85f00] text-white text-sm font-bold px-3 py-2.5"><Megaphone className="w-4 h-4"/>Destacados</Link>
  <Link href="/alta" className={navLink+" hidden xl:inline-flex"}>Añade tu negocio</Link>
  <Link href={cuenta} className={cn("hidden lg:inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2.5 text-sm font-semibold whitespace-nowrap",isTransparent?"text-white hover:bg-white/10":"text-[#1B4965] hover:bg-slate-100")}><User className="w-4 h-4"/><span className="hidden 2xl:inline">{cuentaLabel}</span><span className="sr-only 2xl:hidden">{cuentaLabel}</span></Link>
  <Dialog.Root open={menuOpen} onOpenChange={v=>{setMenuOpen(v);if(!v){setFiltro("");setGrupo(null)}}}>
@@ -74,7 +74,7 @@ export default function Header({variant="solid"}:HeaderProps){
  <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4">
  <nav aria-label="Menú completo" className="space-y-5">
  <div className="grid gap-2">
- <Link href="/publicidad" onClick={close} className="rounded-xl bg-[#102e45] text-white p-3 flex items-center gap-3"><Megaphone className="w-5 h-5 shrink-0 text-orange-300"/><span className="flex-1"><strong className="block text-sm">Anuncia tu negocio</strong><span className="block text-xs text-orange-200">Publicidad exclusiva desde 100 €/año</span></span><ArrowRight className="w-4 h-4"/></Link>
+ <Link href="/destacados" onClick={close} className="rounded-xl bg-[#102e45] text-white p-3 flex items-center gap-3"><Megaphone className="w-5 h-5 shrink-0 text-orange-300"/><span className="flex-1"><strong className="block text-sm">Destaca tu negocio</strong><span className="block text-xs text-orange-200">Tu ficha, la primera de su categoría</span></span><ArrowRight className="w-4 h-4"/></Link>
  <div className="grid grid-cols-2 gap-2"><Link href="/alta" onClick={close} className="flex items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs sm:text-sm font-bold text-[#102e45]"><Store className="w-4 h-4 shrink-0 text-orange-600"/>Añadir o reclamar</Link><Link href={cuenta} onClick={close} className="flex items-center gap-2 rounded-xl border border-slate-200 p-3 text-xs sm:text-sm font-bold text-[#102e45]"><User className="w-4 h-4 shrink-0"/>{cuentaLabel}</Link></div>
  </div>
  <section><p className="text-[11px] uppercase tracking-widest font-bold text-slate-500 px-2 mb-2">Explorar</p><Link href="/" onClick={close} className={drawerLink}><HomeIcon className="w-5 h-5 text-[#1B4965]"/>Inicio</Link><div className="grid grid-cols-2 gap-1">{explorar.map(item=><Link key={item.href} href={item.href} onClick={close} className={drawerLink+" text-xs sm:text-sm"}><item.icon className="w-4 h-4 shrink-0 text-[#1B4965]"/>{item.label}</Link>)}</div></section>

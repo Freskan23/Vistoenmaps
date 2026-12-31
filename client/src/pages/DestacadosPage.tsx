@@ -47,6 +47,7 @@ export default function DestacadosPage() {
           {terminada ? (
             <section className="mt-8" aria-labelledby="tarifas-semanales">
               <h2 id="tarifas-semanales" className="text-xl font-semibold text-[#102e45]">Destacados por semanas</h2>
+              <p className="mt-3 font-medium text-[#102e45]">Los Destacados semanales tienen 1 sola plaza exclusiva por categoría y zona, en cada nivel: código postal, ciudad, comunidad autónoma y toda España.</p>
               <p className="mt-2 text-slate-700">Elige el alcance del destacado. Precios sin IVA. Los Destacados semanales se renuevan automáticamente cada semana. Para detener las siguientes renovaciones, escribe a hola@vistoenmaps.com.</p>
               <ul className="mt-4 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
                 {PRECIOS_SEMANALES.map((p) => (
@@ -100,7 +101,7 @@ export default function DestacadosPage() {
                     </div>
                   ))}
                 </dl>
-                <p className="mt-2 text-sm text-slate-600">Precios sin IVA.</p>
+                <p className="mt-2 text-sm text-slate-600">Precios sin IVA. Los Destacados semanales tienen 1 sola plaza exclusiva por categoría y zona, en cada nivel: código postal, ciudad, comunidad autónoma y toda España.</p>
               </div>
             </section>
           )}

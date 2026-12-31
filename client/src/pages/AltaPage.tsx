@@ -29,7 +29,6 @@ import {
   type FichaIndice,
 } from "@/lib/alta";
 import { toast } from "sonner";
-import PlanDestacado from "@/components/PlanDestacado";
 import { registrar } from "@/lib/metricas";
 import { atribucionDeEnvio } from "@/lib/atribucion";
 import {
@@ -392,7 +391,6 @@ export default function AltaPage() {
       </section>
 
       <main className="container py-8 md:py-12 flex-1 max-w-3xl space-y-6">
-        {paso !== "listo" && <PlanDestacado />}
         {paso === "buscar" && (
           <div className="space-y-6">
             <div className="bg-white border border-border/60 rounded-2xl p-5 md:p-6 shadow-sm space-y-4">
@@ -799,7 +797,6 @@ export default function AltaPage() {
             </Link>
           </div>
         )}
-        {paso === "listo" && <PlanDestacado />}
 
         {paso === "buscar" && (
           <p className="mt-8 text-sm text-muted-foreground flex items-start gap-2">

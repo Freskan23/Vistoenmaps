@@ -28,6 +28,12 @@ export const PRECIOS_SEMANALES = [
 export const TEXTO_PRECIOS_SEMANALES =
   "Desde el 1 de enero de 2027, los Destacados se contratan por semanas (sin IVA): 8 €/semana por código postal, 15 €/semana por ciudad, 25 €/semana por comunidad autónoma y 80 €/semana en toda España.";
 
+export const TEXTO_EXCLUSIVIDAD_SEMANAL =
+  "Los Destacados semanales tienen 1 sola plaza exclusiva por categoría y zona, en cada nivel: código postal, ciudad, comunidad autónoma y toda España.";
+
+export const TEXTO_FIN_PLANES_ANUALES =
+  "La Tarifa Fundador y el Pack Agencias terminaron el 31 de diciembre de 2026 a las 23:59 (hora de Madrid) y ya no están disponibles.";
+
 export const TEXTO_FUNDADOR_HASTA =
   "Hasta el 31 de diciembre de 2026 a las 23:59 (hora de Madrid) siguen vigentes la Tarifa Fundador, de 50 €/año por 1 ficha destacada regional, y el Pack Agencias, de 199 €/año por 5 fichas destacadas regionales (sin IVA, pago único y sin renovación automática).";
 

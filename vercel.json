@@ -19,6 +19,16 @@
   ],
   "redirects": [
     {
+      "source": "/publicidad",
+      "destination": "/destacados",
+      "statusCode": 301
+    },
+    {
+      "source": "/publicidad/",
+      "destination": "/destacados",
+      "statusCode": 301
+    },
+    {
       "source": "/:path(.*)/",
       "has": [
         {
@@ -360,10 +370,6 @@
     {
       "source": "/guias/:slug",
       "destination": "/api/guia-html?slug=:slug"
-    },
-    {
-      "source": "/publicidad",
-      "destination": "/index.html"
     },
     {
       "source": "/comunidades",

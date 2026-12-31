@@ -97,7 +97,6 @@ const LASTMOD_ESTATICAS: Record<string, string> = {
   "/aviso-legal": "2026-10-02",
   "/privacidad": "2026-12-16",
   "/cookies": "2026-09-11",
-  "/publicidad": "2026-12-16",
   "/condiciones-contratacion": "2026-12-17",
   "/cancelaciones": "2026-12-17",
 };
@@ -204,7 +203,6 @@ const hubs: Entrada[] = [
   { loc: "/aviso-legal", lastmod: LASTMOD_ESTATICAS["/aviso-legal"] },
   { loc: "/privacidad", lastmod: LASTMOD_ESTATICAS["/privacidad"] },
   { loc: "/cookies", lastmod: LASTMOD_ESTATICAS["/cookies"] },
-  { loc: "/publicidad", lastmod: LASTMOD_ESTATICAS["/publicidad"] },
   { loc: "/destacados", lastmod: LASTMOD_ESTATICAS["/destacados"] },
   { loc: "/condiciones-contratacion", lastmod: LASTMOD_ESTATICAS["/condiciones-contratacion"] },
   { loc: "/cancelaciones", lastmod: LASTMOD_ESTATICAS["/cancelaciones"] },

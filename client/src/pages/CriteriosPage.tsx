@@ -120,9 +120,6 @@ export default function CriteriosPage() {
               categoría y las opiniones.
             </p>
             <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-              La publicidad regional cuesta 100&nbsp;€/año; la nacional, 1.100&nbsp;€/año.
-              Son precios de lanzamiento para las primeras diez plazas de cada modalidad.
-              Solo un anunciante por sector en cada territorio o modalidad nacional.
               Los anuncios se identifican como publicidad y no modifican las notas ni el orden orgánico.
             </p>
           </section>

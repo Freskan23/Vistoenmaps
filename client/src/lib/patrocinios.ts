@@ -34,4 +34,4 @@ export async function leerPatrocinios(force=false):Promise<Patrocinio[]>{
 }
 export function plazasLibres(filas:Patrocinio[],m:Modalidad){return 10-new Set(filas.filter(p=>p.modalidad===m&&p.estado!=="cancelado").map(p=>p.plaza)).size}
 export function ocupado(filas:Patrocinio[],m:Modalidad,sector:string,comunidad:string){return filas.some(p=>p.modalidad===m&&p.sector===sector&&p.comunidad===(m==="regional"?comunidad:"")&&(p.estado==="activo"||p.estado==="reservado"))}
-export function enlacePublicidad(path:string){const c=ubicacionPublicidad(path);return "/publicidad?"+new URLSearchParams({plan:c.modalidad,sector:c.sector,comunidad:c.comunidad,origen:path}).toString()}
+export function enlacePublicidad(path:string){const c=ubicacionPublicidad(path);return "/destacados"}
