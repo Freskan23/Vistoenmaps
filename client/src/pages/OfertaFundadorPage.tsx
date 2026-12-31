@@ -127,12 +127,6 @@ function preguntasFrecuentes(terminada: boolean): [string, string][] {
           "¿La plaza cubre toda mi comunidad autónoma?",
           "Sí. El destacado regional fija tu ficha la primera en tu categoría en toda tu comunidad autónoma, no solo en tu ciudad o barrio.",
         ],
-    ...(terminada
-      ? [[
-          "¿Sigue disponible el Pack Agencias?",
-          "No. La Tarifa Fundador y el Pack Agencias terminaron el 31 de diciembre de 2026 a las 23:59 (hora de Madrid) y ya no están disponibles.",
-        ] as [string, string]]
-      : []),
     [
       "¿Y si todavía no tengo ficha publicada?",
       "Puedes darla de alta gratis en vistoenmaps.com/alta o escribirnos a hola@vistoenmaps.com. La ficha tiene que estar aprobada antes de activar el destacado, y lo resolvemos contigo en el correo de confirmación.",
@@ -153,7 +147,7 @@ function preguntasFrecuentes(terminada: boolean): [string, string][] {
 /* ---------- Motion graphic del hero ---------- */
 
 const FASES = [
-  "Búsqueda en tu comunidad",
+  "Búsqueda en tu zona",
   "Tu ficha sube al puesto #1",
   "La plaza queda bloqueada",
   "Señales hacia Google y la IA",
@@ -164,7 +158,7 @@ const competidores = [
   { id: "c2", nombre: "Otro negocio del listado" },
 ];
 
-function AnimacionPosicion() {
+function AnimacionPosicion({ terminada }: { terminada: boolean }) {
   const reducir = useReducedMotion();
   const [fase, setFase] = useState(3);
   const [manual, setManual] = useState(false);
@@ -185,7 +179,7 @@ function AnimacionPosicion() {
     <div className="rounded-2xl border border-white/10 bg-[#0b2235] p-4 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.8)] sm:p-5" aria-label="Animación: tu ficha sube al puesto 1 y bloquea la plaza">
       <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2.5 text-sm text-slate-200">
         <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
-        <span className="truncate">Cerrajeros · Comunidad de Madrid</span>
+        <span className="truncate">{terminada ? "Cerrajeros · Madrid" : "Cerrajeros · Comunidad de Madrid"}</span>
       </div>
 
       <LayoutGroup>
@@ -238,7 +232,7 @@ function AnimacionPosicion() {
                             transition={reducir ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 18 }}
                             className="inline-flex items-center gap-1 rounded-md border-2 border-[#b8862f] bg-[#fbf3df] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#7a5a17] sm:ml-auto"
                           >
-                            <Lock className="h-3 w-3" aria-hidden="true" /> Plaza exclusiva · 12 meses
+                            <Lock className="h-3 w-3 shrink-0" aria-hidden="true" /> {terminada ? "Plaza exclusiva · Semanal" : "Plaza exclusiva · 12 meses"}
                           </motion.span>
                         )}
                       </AnimatePresence>
@@ -409,7 +403,7 @@ export default function OfertaFundadorPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#fafaf7] text-slate-800">
       <SEOHead
-        title="Oferta Fundador: Negocio Destacado regional | Visto en Maps"
+        title={terminada ? "Destacados por semanas | Visto en Maps" : "Oferta Fundador: Negocio Destacado regional | Visto en Maps"}
         description={terminada
           ? "Destacados por semanas en Visto en Maps: 8 € por código postal, 15 € por ciudad, 25 € por comunidad autónoma y 80 € en toda España. Precios sin IVA."
           : "Edición Fundador del Negocio Destacado regional en Visto en Maps: 50 €/año por 1 ficha o Pack Agencias de 5 fichas por 199 €/año, hasta el 31 de diciembre de 2026. Sin IVA y sin renovación automática."}
@@ -435,7 +429,7 @@ export default function OfertaFundadorPage() {
               </p>
               {terminada ? (
                 <>
-                  <p className="mt-5 text-lg font-semibold text-[#f3dca6]">La Tarifa Fundador ha terminado. Ahora los Destacados se contratan por semanas.</p>
+                  <p className="mt-5 text-lg font-semibold text-[#f3dca6]">Elige la zona donde quieres destacar tu negocio y contrátala por semanas.</p>
                   <ul className="mt-3 grid max-w-xl grid-cols-2 gap-2">
                     {PRECIOS_SEMANALES.map((p) => (
                       <li key={p.id}>
@@ -472,7 +466,7 @@ export default function OfertaFundadorPage() {
               </div>
               <p className="mt-4 text-sm text-slate-300">{terminada ? "Se renueva automáticamente cada semana, sin IVA." : "Pago único anual, sin IVA y sin renovación automática. 1 plaza regional por categoría y comunidad autónoma."}</p>
             </div>
-            <AnimacionPosicion />
+            <AnimacionPosicion terminada={terminada} />
           </div>
         </section>
 
@@ -483,7 +477,7 @@ export default function OfertaFundadorPage() {
               <h2 className="text-2xl font-semibold text-[#102e45] md:text-3xl [text-wrap:balance]">{terminada ? "Destacados por semanas" : "La Tarifa Fundador termina el 31 de diciembre."}</h2>
               <p className="mt-4 leading-relaxed text-slate-700">
                 {terminada
-                  ? "La Tarifa Fundador y el Pack Agencias terminaron el 31 de diciembre de 2026 a las 23:59 (hora de Madrid) y ya no están disponibles. Los Destacados se contratan por semanas: 8 € por código postal, 15 € por ciudad, 25 € por comunidad autónoma y 80 € en toda España (sin IVA)."
+                  ? "Los Destacados se contratan por semanas: 8 € por código postal, 15 € por ciudad, 25 € por comunidad autónoma y 80 € en toda España (sin IVA)."
                   : <>La Edición Fundador de 50 €/año está disponible hasta el <strong className="font-semibold text-[#102e45]">31 de diciembre de 2026 a las 23:59</strong> (hora de Madrid). Desde el 1 de enero de 2027, los Destacados se contratan por semanas.</>}
               
               </p>
@@ -538,7 +532,7 @@ export default function OfertaFundadorPage() {
               </figure>
             </div>
             <p className="mt-4 max-w-3xl text-sm leading-relaxed text-slate-600">
-              En la captura, el distintivo dice «Toda España» porque ese destacado es nacional. El destacado regional usa el mismo formato de tarjeta fijada en primer lugar, y se reserva a una sola ficha por categoría dentro de tu comunidad autónoma.
+              En la captura, el distintivo dice «Toda España» porque ese destacado es nacional. {terminada ? "En el código postal, la ciudad y la comunidad autónoma se usa el mismo formato de tarjeta fijada en primer lugar, con una sola plaza exclusiva por categoría y zona." : "El destacado regional usa el mismo formato de tarjeta fijada en primer lugar, y se reserva a una sola ficha por categoría dentro de tu comunidad autónoma."}
             </p>
 
             <div className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-8">
@@ -609,7 +603,7 @@ export default function OfertaFundadorPage() {
               <div className="max-w-3xl">
                 <h2 className="text-2xl font-semibold text-[#102e45] md:text-3xl">Destacados por semanas</h2>
                 <p className="mt-3 leading-relaxed text-slate-700">
-                  La Tarifa Fundador y el Pack Agencias terminaron el 31 de diciembre de 2026 a las 23:59 (hora de Madrid) y ya no están disponibles. Los Destacados semanales tienen 1 sola plaza exclusiva por categoría y zona, en cada nivel: código postal, ciudad, comunidad autónoma y toda España. Elige el alcance del destacado. Precios sin IVA. Los Destacados semanales se renuevan automáticamente cada semana. Para detener las siguientes renovaciones, escribe a hola@vistoenmaps.com.
+                  Los Destacados semanales tienen 1 sola plaza exclusiva por categoría y zona, en cada nivel: código postal, ciudad, comunidad autónoma y toda España. Elige el alcance del destacado. Precios sin IVA. Los Destacados semanales se renuevan automáticamente cada semana. Para detener las siguientes renovaciones, escribe a hola@vistoenmaps.com.
                 </p>
               </div>
               <ul className="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white md:mt-8 lg:max-w-3xl">
@@ -808,7 +802,7 @@ export default function OfertaFundadorPage() {
               <h2 className="mt-3 text-2xl font-semibold md:text-3xl">Reserva la plaza de tu categoría antes de que se cierre</h2>
               <p className="mt-3 leading-relaxed text-slate-200">
                 {terminada
-                  ? "La Tarifa Fundador y el Pack Agencias han terminado. Los Destacados se contratan por semanas: 8 € por código postal, 15 € por ciudad, 25 € por comunidad autónoma y 80 € en toda España (sin IVA)."
+                  ? "Los Destacados se contratan por semanas: 8 € por código postal, 15 € por ciudad, 25 € por comunidad autónoma y 80 € en toda España (sin IVA)."
                   : `${TEXTO_FIN_TARIFA}: 50 €/año por 1 ficha o 199 €/año el Pack Agencias de 5 fichas.`} {terminada ? "Cuando se ocupa la plaza de tu categoría y zona, queda cerrada mientras dure ese destacado." : "Cuando la plaza de tu categoría en tu comunidad se ocupa, queda cerrada el resto del año."}
               </p>
               {!terminada && <CuentaAtrasFundador className="mt-5" />}
