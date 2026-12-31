@@ -26,6 +26,8 @@ import {
 } from 'lucide-react';
 import { categorias } from '@/data';
 import { directorios } from '@/data/directorios';
+import { ciudades as catalogoCiudades } from '@/data';
+import { DEFAULT_RADIO_SAB_KM, MAX_RADIO_SAB_KM, normalizarNombreLugar, validarMunicipiosSab } from '@/lib/sab';
 import { COMUNIDADES_AUTONOMAS, PROVINCIAS, getProvinciasByComunidad } from '@/data/provincias';
 
 function slugify(text: string): string {
@@ -46,6 +48,10 @@ interface NegocioForm {
   ciudad: string;
   barrio: string;
   direccion: string;
+  es_sab: boolean;
+  area_radio_km: number;
+  area_municipios_texto: string;
+  area_codigo_postal: string;
   telefono: string;
   email: string;
   web: string;
@@ -75,6 +81,10 @@ const emptyForm: NegocioForm = {
   ciudad: '',
   barrio: '',
   direccion: '',
+  es_sab: false,
+  area_radio_km: DEFAULT_RADIO_SAB_KM,
+  area_municipios_texto: '',
+  area_codigo_postal: '',
   telefono: '',
   email: '',
   web: '',
@@ -154,7 +164,11 @@ export default function MiNegocioPage() {
           provincia: data.provincia || '',
           ciudad: data.ciudad_nombre || data.ciudad_slug || '',
           barrio: data.barrio_nombre || data.barrio_slug || '',
-          direccion: data.direccion || '',
+          direccion: data.es_sab ? '' : (data.direccion || ''),
+          es_sab: data.es_sab === true,
+          area_radio_km: data.area_radio_km ? Math.min(MAX_RADIO_SAB_KM, Math.max(1, Number(data.area_radio_km))) : DEFAULT_RADIO_SAB_KM,
+          area_municipios_texto: Array.isArray(data.area_municipios) ? data.area_municipios.join(', ') : '',
+          area_codigo_postal: data.area_codigo_postal || '',
           telefono: data.telefono || '',
           email: data.email || '',
           web: data.web || '',
@@ -399,6 +413,31 @@ export default function MiNegocioPage() {
     const valorAnadidoClean = form.valor_anadido.filter(v => v.trim() !== '');
     const certificacionesClean = form.certificaciones.filter(c => c.trim() !== '');
 
+    const radioVal = Number(form.area_radio_km);
+    if (form.es_sab && (!Number.isInteger(radioVal) || radioVal < 1 || radioVal > MAX_RADIO_SAB_KM)) {
+      toast.error(`El radio de servicio debe estar entre 1 y ${MAX_RADIO_SAB_KM} km desde el punto central.`);
+      setSaving(false);
+      return;
+    }
+    const ciuMatch = catalogoCiudades.find(
+      (c) => normalizarNombreLugar(c.nombre) === normalizarNombreLugar(form.ciudad) || c.slug === slugify(form.ciudad),
+    );
+    const centroSab = ciuMatch?.coordenadas && (ciuMatch.coordenadas.lat || ciuMatch.coordenadas.lng) ? ciuMatch.coordenadas : undefined;
+    const rawMunis = form.area_municipios_texto
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const validSab = form.es_sab
+      ? validarMunicipiosSab(centroSab, rawMunis, catalogoCiudades, MAX_RADIO_SAB_KM)
+      : { validos: [], fueraDeRango: [] };
+    if (form.es_sab && validSab.fueraDeRango.length > 0) {
+      toast.error(
+        `Municipios a más de ${MAX_RADIO_SAB_KM} km: ${validSab.fueraDeRango.map((f) => `${f.nombre} (${f.distanciaKm} km)`).join(', ')}`,
+      );
+      setSaving(false);
+      return;
+    }
+
     const negocioData = {
       nombre: form.nombre,
       slug,
@@ -410,7 +449,13 @@ export default function MiNegocioPage() {
       comunidad: form.comunidad,
       ciudad_nombre: form.ciudad,
       barrio_nombre: form.barrio || null,
-      direccion: form.direccion || null,
+      direccion: form.es_sab ? null : (form.direccion || null),
+      es_sab: form.es_sab,
+      area_centro_lat: form.es_sab && centroSab ? centroSab.lat : null,
+      area_centro_lng: form.es_sab && centroSab ? centroSab.lng : null,
+      area_radio_km: form.es_sab ? radioVal : null,
+      area_municipios: form.es_sab ? validSab.validos : [],
+      area_codigo_postal: form.es_sab && form.area_codigo_postal.trim() ? form.area_codigo_postal.trim() : null,
       telefono: form.telefono || null,
       email: form.email || null,
       web: form.web || null,
@@ -669,18 +714,81 @@ export default function MiNegocioPage() {
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="direccion" className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-muted-foreground" />
-                  Direccion completa
-                </Label>
-                <Input
-                  id="direccion"
-                  placeholder="Calle, numero, piso..."
-                  value={form.direccion}
-                  onChange={(e) => updateField('direccion', e.target.value)}
-                />
+              <div className="rounded-xl border border-border/70 bg-slate-50/70 p-4 space-y-4">
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.es_sab}
+                    onChange={(e) => {
+                      const marcado = e.target.checked;
+                      setForm((prev) => ({
+                        ...prev,
+                        es_sab: marcado,
+                        ...(marcado ? { direccion: '' } : {}),
+                      }));
+                    }}
+                    className="mt-1 h-4 w-4 rounded border-slate-300 text-[#1B4965]"
+                  />
+                  <span>
+                    <span className="block text-sm font-semibold text-foreground">
+                      Trabajo a domicilio / sin local abierto al público
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      Oculta tu calle y define un área de servicio de hasta {MAX_RADIO_SAB_KM} km desde tu municipio base.
+                    </span>
+                  </span>
+                </label>
+
+                {form.es_sab && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-border/60">
+                    <div className="space-y-2">
+                      <Label htmlFor="area_radio_km">Radio de servicio (1–{MAX_RADIO_SAB_KM} km)</Label>
+                      <Input
+                        id="area_radio_km"
+                        type="number"
+                        min={1}
+                        max={MAX_RADIO_SAB_KM}
+                        value={form.area_radio_km}
+                        onChange={(e) => setForm((prev) => ({ ...prev, area_radio_km: Number(e.target.value) }))}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="area_codigo_postal">Código postal base (opcional)</Label>
+                      <Input
+                        id="area_codigo_postal"
+                        placeholder="43830"
+                        maxLength={5}
+                        value={form.area_codigo_postal}
+                        onChange={(e) => updateField('area_codigo_postal', e.target.value.replace(/[^0-9]/g, '').slice(0, 5))}
+                      />
+                    </div>
+                    <div className="md:col-span-2 space-y-2">
+                      <Label htmlFor="area_municipios_texto">Municipios donde das servicio (separados por comas, máx. {MAX_RADIO_SAB_KM} km)</Label>
+                      <Input
+                        id="area_municipios_texto"
+                        placeholder="Torredembarra, Altafulla, Tarragona, Vila-seca, Salou"
+                        value={form.area_municipios_texto}
+                        onChange={(e) => updateField('area_municipios_texto', e.target.value)}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
+
+              {!form.es_sab && (
+                <div className="space-y-2">
+                  <Label htmlFor="direccion" className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-muted-foreground" />
+                    Direccion completa
+                  </Label>
+                  <Input
+                    id="direccion"
+                    placeholder="Calle, numero, piso..."
+                    value={form.direccion}
+                    onChange={(e) => updateField('direccion', e.target.value)}
+                  />
+                </div>
+              )}
             </CardContent>
           </Card>
 

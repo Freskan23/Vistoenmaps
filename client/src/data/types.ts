@@ -155,6 +155,12 @@ export interface Negocio {
    */
   servicios_destacados?: string[];
   url_google_maps: string;
+  // Negocio de área de servicio sin dirección abierta al público (SAB)
+  es_sab?: boolean;
+  area_centro?: { lat: number; lng: number };
+  area_radio_km?: number;
+  area_municipios?: string[];
+  area_codigo_postal?: string;
   // Campos extendidos (opcionales — negocios de Supabase)
   descripcion?: string;
   /** Texto largo de una ficha destacada. Solo se pinta si viene relleno. */

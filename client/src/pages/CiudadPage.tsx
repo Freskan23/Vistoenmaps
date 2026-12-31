@@ -13,6 +13,7 @@ import {
 } from "@/data";
 import { useNegociosCategoria, useAllBarrios, useAllCiudades } from "@/hooks/useSupabaseNegocios";
 import { esDestacado, listadoEnCiudad } from "@/lib/destacados";
+import { cubreCiudad, distanciaEfectivaKm, esNegocioSab } from "@/lib/sab";
 import NegocioCard from "@/components/NegocioCard";
 import CompararBarra from "@/components/CompararBarra";
 import LeadForm from "@/components/LeadForm";
@@ -68,6 +69,20 @@ export default function CiudadPage() {
   const barriosData = allBarrios
     .filter((b) => b.ciudad_slug === ciu.slug && (conteoPorBarrio[b.slug] || 0) > 0)
     .sort((a, b) => (conteoPorBarrio[b.slug] || 0) - (conteoPorBarrio[a.slug] || 0));
+
+  const sabsCobertura = allNegocios
+    .filter(
+      (n) =>
+        n.categoria_slug === cat.slug &&
+        esNegocioSab(n) &&
+        n.ciudad_slug !== ciu.slug &&
+        cubreCiudad(n, ciu),
+    )
+    .sort((a, b) =>
+      ciu.coordenadas
+        ? distanciaEfectivaKm(ciu.coordenadas, a) - distanciaEfectivaKm(ciu.coordenadas, b)
+        : 0,
+    );
 
   return (
     <div className="min-h-screen flex flex-col bg-[#fafaf7]">
@@ -231,7 +246,23 @@ export default function CiudadPage() {
           })}
         </div>
 
-        {barriosData.length === 0 && (
+        {sabsCobertura.length > 0 && (
+          <div className="mt-10">
+            <h2 className="text-xl font-bold text-foreground mb-2">
+              Profesionales a domicilio que dan servicio en {ciu.nombre}
+            </h2>
+            <p className="text-sm text-muted-foreground mb-5">
+              Negocios sin local abierto al público que se desplazan a {ciu.nombre} dentro de su zona de servicio.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {sabsCobertura.map((negocio) => (
+                <NegocioCard key={negocio.slug} negocio={negocio} />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {barriosData.length === 0 && sabsCobertura.length === 0 && (
           <div className="text-center py-16">
             <MapPin className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
             <p className="text-muted-foreground">

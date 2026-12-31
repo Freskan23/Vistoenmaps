@@ -80,16 +80,30 @@ export function filasAprobadas(): Promise<Record<string, any>[]> {
 }
 
 function mapFila(sn: Record<string, any>): Negocio {
+  const esSab = sn.es_sab === true;
+  const centroValido =
+    esSab && sn.area_centro_lat != null && sn.area_centro_lng != null
+      ? { lat: Number(sn.area_centro_lat), lng: Number(sn.area_centro_lng) }
+      : undefined;
   return {
     nombre: sn.nombre,
     slug: sn.slug || slugify(sn.nombre),
     categoria_slug: sn.categoria_slug || '',
     ciudad_slug: sn.ciudad_slug || '',
     barrio_slug: sn.barrio_slug || 'centro',
-    direccion: direccionPublica(sn.direccion) || '',
+    direccion: esSab ? '' : (direccionPublica(sn.direccion) || ''),
     telefono: sn.telefono || '',
     horario: sn.horario || '',
-    coordenadas: { lat: sn.lat || 0, lng: sn.lng || 0 },
+    coordenadas: esSab ? { lat: 0, lng: 0 } : { lat: Number(sn.lat) || 0, lng: Number(sn.lng) || 0 },
+    ...(esSab
+      ? {
+          es_sab: true,
+          area_centro: centroValido,
+          area_radio_km: sn.area_radio_km != null ? Math.min(40, Math.max(1, Number(sn.area_radio_km))) : 20,
+          area_municipios: Array.isArray(sn.area_municipios) ? sn.area_municipios : [],
+          area_codigo_postal: sn.area_codigo_postal || undefined,
+        }
+      : {}),
     valoracion_media: sn.valoracion_media || 0,
     num_resenas: sn.num_resenas || 0,
     servicios_destacados: Array.isArray(sn.servicios_destacados) && sn.servicios_destacados.length > 0 ? sn.servicios_destacados : [],

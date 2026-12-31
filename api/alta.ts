@@ -1,12 +1,15 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 
 /**
  * Alta y reclamación desde /alta.
  * - Comprueba honeypot y tiempo mínimo de rellenado.
  * - Limita por IP (hash) y por cuenta en la base de datos.
  * - Guarda el origen (referrer, landing, UTM, user agent, hash de IP).
+ * - Soporta negocios de área de servicio sin dirección (SAB), con radio máximo de 40 km.
  * La ficha sigue quedando pendiente: la aprueba el administrador como hasta ahora.
  */
 
@@ -14,6 +17,7 @@ const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL |
 const SUPABASE_ANON = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || "";
 const SUPABASE_SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const TIEMPO_MINIMO_MS = 3000;
+const MAX_RADIO_SAB_KM = 40;
 
 const ALLOWED_ORIGINS = [
   "https://vistoenmaps.vercel.app",
@@ -25,6 +29,56 @@ const ALLOWED_ORIGINS = [
 const MSG_LIMITE_IP = "Hemos recibido demasiadas solicitudes desde esta conexión en las últimas 24 horas. Si necesitas dar de alta o reclamar otra ficha, escríbenos desde la página de contacto y lo revisamos.";
 const MSG_LIMITE_CUENTA = "Tu cuenta ya ha enviado 5 solicitudes en las últimas 24 horas. Si necesitas añadir más fichas, escríbenos desde la página de contacto y lo revisamos.";
 const MSG_ANTIBOT = "No hemos podido validar el envío. Recarga la página y vuelve a intentarlo con calma.";
+
+interface CiudadCatalogo {
+  slug: string;
+  nombre: string;
+  coordenadas?: { lat: number; lng: number };
+}
+
+let _ciudadesCache: CiudadCatalogo[] | null = null;
+function cargarCiudades(): CiudadCatalogo[] {
+  if (_ciudadesCache) return _ciudadesCache;
+  try {
+    const p = path.join(process.cwd(), "client", "src", "data", "ciudades.json");
+    if (fs.existsSync(p)) {
+      _ciudadesCache = JSON.parse(fs.readFileSync(p, "utf-8"));
+      return _ciudadesCache || [];
+    }
+  } catch { /* fallback vacío */ }
+  _ciudadesCache = [];
+  return _ciudadesCache;
+}
+
+function normalizarLugar(t: string): string {
+  return (t || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const rad = (v: number) => (v * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+function coordsValidas(c?: { lat: number; lng: number } | null): c is { lat: number; lng: number } {
+  return Boolean(
+    c &&
+      Number.isFinite(c.lat) &&
+      Number.isFinite(c.lng) &&
+      Math.abs(c.lat) <= 90 &&
+      Math.abs(c.lng) <= 180 &&
+      (c.lat !== 0 || c.lng !== 0),
+  );
+}
 
 function texto(v: unknown, max = 500): string {
   if (typeof v === "number") return String(v);
@@ -125,17 +179,97 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   // 2. Validación básica (igual que el formulario)
   const modo = s.modo === "reclamacion" ? "reclamacion" : "alta";
+  const esSab = modo === "alta" && Boolean(s.es_sab);
   const nombre = texto(s.nombre, 200);
   const categoria = texto(s.categoria_slug, 100);
   const ciudadSlug = texto(s.ciudad_slug, 120);
-  const direccion = texto(s.direccion, 300);
+  const ciudadNombre = texto(s.ciudad_nombre, 150);
+  const direccion = esSab ? "" : texto(s.direccion, 300);
   const telefono = texto(s.telefono, 50);
-  if (!nombre || !categoria || !ciudadSlug || !direccion || !telefono) {
-    return res.status(400).json({ error: "Nombre, categoría, ciudad, dirección y teléfono son obligatorios" });
+
+  if (!nombre || !categoria || !ciudadSlug || !telefono || (!esSab && !direccion)) {
+    return res.status(400).json({
+      error: esSab
+        ? "Nombre, categoría, municipio base, radio de servicio y teléfono son obligatorios"
+        : "Nombre, categoría, ciudad, dirección y teléfono son obligatorios",
+    });
   }
   if (telefono.replace(/\D/g, "").length < 9) {
     return res.status(400).json({ error: "El teléfono necesita al menos 9 dígitos" });
   }
+
+  // Validación de área de servicio (SAB, máx. 40 km)
+  let areaRadioKm: number | null = null;
+  let areaCentroLat: number | null = null;
+  let areaCentroLng: number | null = null;
+  let areaMunicipios: string[] = [];
+  let areaCodigoPostal = "";
+
+  if (esSab) {
+    const rawRadio = numeroONull(s.area_radio_km);
+    if (rawRadio === null || !Number.isInteger(rawRadio) || rawRadio < 1 || rawRadio > MAX_RADIO_SAB_KM) {
+      return res.status(400).json({
+        error: `El radio de servicio debe ser un número entero entre 1 y ${MAX_RADIO_SAB_KM} km desde el punto central.`,
+        motivo: "sab_radio_invalido",
+      });
+    }
+    areaRadioKm = rawRadio;
+    areaCodigoPostal = texto(s.area_codigo_postal, 12);
+
+    const catalogo = cargarCiudades();
+    const porNombre = new Map<string, CiudadCatalogo>();
+    const porSlug = new Map<string, CiudadCatalogo>();
+    for (const c of catalogo) {
+      porSlug.set(c.slug, c);
+      porNombre.set(normalizarLugar(c.nombre), c);
+      porNombre.set(normalizarLugar(c.slug), c);
+    }
+
+    const latIn = numeroONull(s.area_centro_lat);
+    const lngIn = numeroONull(s.area_centro_lng);
+    if (latIn !== null && lngIn !== null && coordsValidas({ lat: latIn, lng: lngIn })) {
+      areaCentroLat = latIn;
+      areaCentroLng = lngIn;
+    } else {
+      const ciuBase = porSlug.get(ciudadSlug) || porNombre.get(normalizarLugar(ciudadNombre));
+      if (ciuBase && coordsValidas(ciuBase.coordenadas)) {
+        areaCentroLat = ciuBase.coordenadas.lat;
+        areaCentroLng = ciuBase.coordenadas.lng;
+      }
+    }
+
+    const rawMunis = Array.isArray(s.area_municipios) ? s.area_municipios : [];
+    const vistos = new Set<string>();
+    const fueraDeRango: string[] = [];
+    const centro = areaCentroLat !== null && areaCentroLng !== null ? { lat: areaCentroLat, lng: areaCentroLng } : null;
+
+    for (const item of rawMunis) {
+      const limpio = texto(item, 120);
+      if (!limpio) continue;
+      const norm = normalizarLugar(limpio);
+      if (!norm || vistos.has(norm)) continue;
+      vistos.add(norm);
+
+      const encontrado = porNombre.get(norm);
+      if (centro && encontrado && coordsValidas(encontrado.coordenadas)) {
+        const km = haversineKm(centro, encontrado.coordenadas);
+        if (km > MAX_RADIO_SAB_KM + 0.01) {
+          fueraDeRango.push(`${limpio} (${Math.round(km)} km)`);
+          continue;
+        }
+      }
+      areaMunicipios.push(limpio);
+      if (areaMunicipios.length >= 30) break;
+    }
+
+    if (fueraDeRango.length > 0) {
+      return res.status(400).json({
+        error: `Estos municipios superan el límite de ${MAX_RADIO_SAB_KM} km desde el punto central: ${fueraDeRango.join(", ")}.`,
+        motivo: "sab_municipio_fuera_de_rango",
+      });
+    }
+  }
+
   const password = typeof body.password === "string" ? body.password : "";
   if (!usuario) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6) {
@@ -150,19 +284,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const solicitud = {
     modo,
+    es_sab: esSab,
     nombre,
     slug: texto(s.slug, 200) || "negocio",
     categoria_slug: categoria,
     ciudad_slug: ciudadSlug,
-    ciudad_nombre: texto(s.ciudad_nombre, 150),
+    ciudad_nombre: ciudadNombre,
     barrio_slug: texto(s.barrio_slug, 120) || "centro",
     direccion,
     telefono,
     web: texto(s.web, 300),
     url_google_maps: texto(s.url_google_maps, 1000),
     place_id: texto(s.place_id, 200),
-    lat: s.lat === undefined || s.lat === null ? "" : s.lat,
-    lng: s.lng === undefined || s.lng === null ? "" : s.lng,
+    lat: esSab ? "" : (s.lat === undefined || s.lat === null ? "" : s.lat),
+    lng: esSab ? "" : (s.lng === undefined || s.lng === null ? "" : s.lng),
+    area_radio_km: esSab ? areaRadioKm : null,
+    area_centro_lat: esSab ? areaCentroLat : null,
+    area_centro_lng: esSab ? areaCentroLng : null,
+    area_municipios: esSab ? areaMunicipios : [],
+    area_codigo_postal: esSab ? areaCodigoPostal : "",
     verificacion_dominio: verif,
     ficha: ficha ? {
       slug: texto(ficha.slug, 200),
@@ -233,14 +373,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           ciudad_slug: solicitud.ciudad_slug,
           barrio_slug: solicitud.barrio_slug || "centro",
           ciudad_nombre: solicitud.ciudad_nombre,
-          direccion: solicitud.direccion,
+          direccion: esSab ? null : solicitud.direccion,
           telefono: solicitud.telefono,
           email: email || null,
           web: solicitud.web || null,
           url_google_maps: solicitud.url_google_maps || null,
           place_id: solicitud.place_id || null,
-          lat: numeroONull(solicitud.lat),
-          lng: numeroONull(solicitud.lng),
+          lat: esSab ? null : numeroONull(solicitud.lat),
+          lng: esSab ? null : numeroONull(solicitud.lng),
+          es_sab: esSab,
+          area_centro_lat: esSab ? areaCentroLat : null,
+          area_centro_lng: esSab ? areaCentroLng : null,
+          area_radio_km: esSab ? areaRadioKm : null,
+          area_municipios: esSab ? areaMunicipios : [],
+          area_codigo_postal: esSab && areaCodigoPostal ? areaCodigoPostal : null,
           user_id: usuario.id,
           estado: "pendiente",
           origen: "alta",
@@ -288,6 +434,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     await registrarIntento("error_registro", null, email);
     const msg = String(error.message || "");
     if (/vem_alta_limite/.test(msg)) return res.status(429).json({ error: MSG_LIMITE_IP, motivo: "limite_ip" });
+    if (/vem_sab_radio/.test(msg)) return res.status(400).json({ error: `El radio de servicio no puede superar los ${MAX_RADIO_SAB_KM} km.`, motivo: "sab_radio_invalido" });
     if (/vem_alta_/.test(msg) || /database error/i.test(msg)) return res.status(400).json({ error: MSG_ANTIBOT, motivo: "antibot" });
     return res.status(400).json({ error: msg || "No se ha podido crear la cuenta." });
   }

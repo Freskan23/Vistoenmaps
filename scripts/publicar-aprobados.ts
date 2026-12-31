@@ -106,14 +106,29 @@ function fichaDe(fila: Record<string, any>) {
     ciudad_slug: fila.ciudad_slug,
     barrio_slug: barrio,
   };
-  const direccion = direccionPublica(fila.direccion);
-  if (direccion) ficha.direccion = direccion;
+  const esSab = fila.es_sab === true;
+  if (esSab) {
+    ficha.es_sab = true;
+    if (fila.area_centro_lat != null && fila.area_centro_lng != null && fila.area_centro_lat !== "" && fila.area_centro_lng !== "") {
+      ficha.area_centro = { lat: Number(fila.area_centro_lat), lng: Number(fila.area_centro_lng) };
+    }
+    if (fila.area_radio_km != null) {
+      ficha.area_radio_km = Math.min(40, Math.max(1, Number(fila.area_radio_km)));
+    }
+    if (Array.isArray(fila.area_municipios) && fila.area_municipios.length) {
+      ficha.area_municipios = fila.area_municipios;
+    }
+    if (fila.area_codigo_postal) ficha.area_codigo_postal = fila.area_codigo_postal;
+  } else {
+    const direccion = direccionPublica(fila.direccion);
+    if (direccion) ficha.direccion = direccion;
+    if (fila.lat != null && fila.lng != null && fila.lat !== "" && fila.lng !== "") {
+      ficha.coordenadas = { lat: Number(fila.lat), lng: Number(fila.lng) };
+    }
+  }
   if (fila.telefono) ficha.telefono = fila.telefono;
   if (fila.web) ficha.web = fila.web;
   if (fila.horario) ficha.horario = fila.horario;
-  if (fila.lat != null && fila.lng != null && fila.lat !== "" && fila.lng !== "") {
-    ficha.coordenadas = { lat: Number(fila.lat), lng: Number(fila.lng) };
-  }
   if (fila.valoracion_media != null && fila.valoracion_media !== "") {
     ficha.valoracion_media = Number(fila.valoracion_media);
   }
@@ -128,7 +143,25 @@ function fichaDe(fila: Record<string, any>) {
 
 function anexar(archivo: string, ficha: Record<string, unknown>) {
   const raw = fs.readFileSync(archivo, "utf-8");
-  if (raw.includes(`"slug":"${ficha.slug}"`) || raw.includes(`"slug": "${ficha.slug}"`)) return false;
+  const existe = raw.includes(`"slug":"${ficha.slug}"`) || raw.includes(`"slug": "${ficha.slug}"`);
+  if (existe) {
+    if (ficha.es_sab === true) {
+      const lista = JSON.parse(raw) as Record<string, unknown>[];
+      const idx = lista.findIndex((item) => item.slug === ficha.slug);
+      if (idx >= 0) {
+        const prev = lista[idx];
+        const next: Record<string, unknown> = { ...prev, ...ficha };
+        delete next.direccion;
+        delete next.coordenadas;
+        if (JSON.stringify(prev) !== JSON.stringify(next)) {
+          lista[idx] = next;
+          fs.writeFileSync(archivo, JSON.stringify(lista), "utf-8");
+          return true;
+        }
+      }
+    }
+    return false;
+  }
   const limpio = raw.replace(/\s+$/, "");
   if (!limpio.endsWith("]")) throw new Error(`JSON inesperado en ${archivo}`);
   fs.writeFileSync(archivo, `${limpio.slice(0, -1)},${JSON.stringify(ficha)}]`, "utf-8");
@@ -137,7 +170,7 @@ function anexar(archivo: string, ficha: Record<string, unknown>) {
 
 async function main() {
   const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/negocios?estado=eq.aprobado&select=slug,nombre,categoria_slug,ciudad_slug,barrio_slug,direccion,telefono,web,url_google_maps,lat,lng,valoracion_media,num_resenas,horario,servicios_destacados,descripcion,tipo,provincia,ciudad_nombre,barrio_nombre`,
+    `${SUPABASE_URL}/rest/v1/negocios?estado=eq.aprobado&select=slug,nombre,categoria_slug,ciudad_slug,barrio_slug,direccion,telefono,web,url_google_maps,lat,lng,valoracion_media,num_resenas,horario,servicios_destacados,descripcion,tipo,provincia,ciudad_nombre,barrio_nombre,es_sab,area_centro_lat,area_centro_lng,area_radio_km,area_municipios,area_codigo_postal`,
     { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } },
   );
   if (!res.ok) {

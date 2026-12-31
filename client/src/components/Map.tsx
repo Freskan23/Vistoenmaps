@@ -24,6 +24,7 @@ export interface Punto {
 
 export interface MapaSimple {
   addMarker: (pos: Punto, titulo?: string, alPulsar?: () => void) => void;
+  addCircle: (centro: Punto, radioKm: number) => void;
   clearMarkers: () => void;
   fitTo: (puntos: Punto[]) => void;
   instancia: L.Map;
@@ -57,6 +58,7 @@ export function MapView({
   const contenedor = useRef<HTMLDivElement>(null);
   const mapa = useRef<L.Map | null>(null);
   const marcadores = useRef<L.Marker[]>([]);
+  const circulos = useRef<L.Circle[]>([]);
   const yaAvisado = useRef(false);
 
   useEffect(() => {
@@ -88,9 +90,25 @@ export function MapView({
           if (alPulsar) m.on("click", alPulsar);
           marcadores.current.push(m);
         },
+        addCircle: (centro, radioKm) => {
+          if (!mapa.current || !centro) return;
+          const radioM = Math.max(1000, Math.min(40000, radioKm * 1000));
+          const c = L.circle([centro.lat, centro.lng], {
+            radius: radioM,
+            color: "#1B4965",
+            weight: 2,
+            fillColor: "#1B4965",
+            fillOpacity: 0.12,
+          }).addTo(mapa.current);
+          circulos.current.push(c);
+          mapa.current.fitBounds(c.getBounds(), { padding: [20, 20] });
+        },
         clearMarkers: () => {
           marcadores.current.forEach((m) => m.remove());
           marcadores.current = [];
+      circulos.current = [];
+          circulos.current.forEach((c) => c.remove());
+          circulos.current = [];
         },
         fitTo: (puntos) => {
           const validos = (puntos || []).filter((p) => p && p.lat && p.lng);

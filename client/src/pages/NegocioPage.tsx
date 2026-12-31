@@ -71,6 +71,7 @@ import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
 import { robotsDeFicha } from "@shared/indexacion.mjs";
 import { MapView, type MapaSimple } from "@/components/Map";
+import { areaServedJsonLd, centroSab, esNegocioSab, radioSabKm, textoAreaServicio } from "@/lib/sab";
 import NotFound from "./NotFound";
 import EsTuNegocio from "@/components/EsTuNegocio";
 import { admitePresupuestoGestionado, telefonoPresupuestoValido } from "@/lib/leads";
@@ -196,6 +197,9 @@ export default function NegocioPage() {
       resenasVem.total,
       resenasVem.media
     );
+    const esSab = esNegocioSab(neg);
+    const nombreBase = ciu?.nombre || neg.ciudad_slug;
+    const coordsValidas = !esSab && neg.coordenadas && (neg.coordenadas.lat || neg.coordenadas.lng);
     const schema: Record<string, unknown> = {
       "@context": "https://schema.org",
       "@type": "LocalBusiness",
@@ -203,12 +207,13 @@ export default function NegocioPage() {
       url: "https://vistoenmaps.com" + rutaFicha,
       address: {
         "@type": "PostalAddress",
-        ...(neg.direccion ? { streetAddress: neg.direccion } : {}),
-        addressLocality: ciu?.nombre || neg.ciudad_slug,
+        ...(!esSab && neg.direccion ? { streetAddress: neg.direccion } : {}),
+        addressLocality: nombreBase,
         addressCountry: "ES",
       },
+      ...(esSab ? { areaServed: areaServedJsonLd(neg, nombreBase) } : {}),
       ...(neg.telefono ? { telephone: neg.telefono } : {}),
-      ...(neg.coordenadas
+      ...(coordsValidas
         ? {
             geo: {
               "@type": "GeoCoordinates",
@@ -337,11 +342,20 @@ export default function NegocioPage() {
     } catch { /* User cancelled or browser denied access. */ }
   };
 
+  const esSab = esNegocioSab(neg);
+  const centroAreaSab = esSab ? (centroSab(neg) || (ciu.coordenadas && (ciu.coordenadas.lat || ciu.coordenadas.lng) ? ciu.coordenadas : undefined)) : undefined;
+  const radioAreaSab = esSab ? radioSabKm(neg) : 0;
+  const tieneCoordsLocal = !esSab && Boolean(neg.coordenadas && (neg.coordenadas.lat || neg.coordenadas.lng));
+
   /* ---- Map handler ---- */
   const handleMapReady = (mapa: MapaSimple) => {
     mapRef.current = mapa;
+    if (esSab) {
+      if (centroAreaSab) mapa.addCircle(centroAreaSab, radioAreaSab);
+      return;
+    }
     // Fichas sin coordenadas: no se pone chincheta.
-    if (!neg.coordenadas) return;
+    if (!tieneCoordsLocal) return;
     mapa.addMarker(neg.coordenadas, neg.nombre);
     mapa.fitTo([neg.coordenadas]);
   };
@@ -519,7 +533,7 @@ export default function NegocioPage() {
         title={tituloPagina(`${neg.nombre} en ${ciu.nombre}`)}
         description={metaDescripcion([
           `${neg.nombre} es ${cat.nombre.toLowerCase()} en ${bar.nombre}, ${ciu.nombre}.`,
-          neg.direccion ? `Dirección: ${neg.direccion}.` : null,
+          esSab ? `${textoAreaServicio(neg, ciu.nombre)}.` : (neg.direccion ? `Dirección: ${neg.direccion}.` : null),
           neg.telefono ? `Teléfono ${neg.telefono}.` : null,
           valoracionVisible(neg.valoracion_media, neg.num_resenas)
             ? `Nota ${neg.valoracion_media} sobre 5, con ${neg.num_resenas} opiniones publicadas en Google Maps.`
@@ -577,7 +591,7 @@ export default function NegocioPage() {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-600">
                 {valoracionVisible(neg.valoracion_media, neg.num_resenas) && <span className="flex items-center gap-1.5"><Star className="w-4 h-4 fill-amber-400 text-amber-400" /><strong className="text-slate-900">{neg.valoracion_media}</strong><span>({neg.num_resenas} opiniones en Google Maps)</span></span>}
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium">{specialty}</span>
-                <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-[#1B4965]" />{ubicacionTexto(ciu.nombre, provinciaVisible(ciu.provincia))}</span>
+                <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-[#1B4965]" />{esSab ? `Servicio a domicilio · Base en ${ubicacionTexto(ciu.nombre, provinciaVisible(ciu.provincia))}` : ubicacionTexto(ciu.nombre, provinciaVisible(ciu.provincia))}</span>
                 {neg.super_destacado ? (
                   <span className="inline-flex items-center rounded-full bg-[#1B4965] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">Recomendado</span>
                 ) : (neg.destacado && !(esDestacado(neg) || reclamacionAprobada)) ? (
@@ -1092,39 +1106,62 @@ export default function NegocioPage() {
                   {admiteLead && <button onClick={() => setShowPresupuesto(true)} className="flex items-center gap-3 border border-slate-300 bg-white hover:bg-slate-50 rounded-xl p-3 text-[#1B4965] text-left"><FileText className="w-5 h-5 shrink-0" /><span><strong className="block text-sm">Solicitar presupuesto</strong><span className="text-xs">Cuéntanos qué necesitas</span></span><ChevronRight className="ml-auto w-4 h-4" /></button>}
                 </div>
                 <div className="mt-5 divide-y divide-slate-100 border-t border-slate-100 text-sm">
-                  {neg.direccion && <div className="flex gap-3 py-3"><MapPin className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" /><div><strong className="block text-slate-900">Dirección</strong><p className="text-slate-600">{neg.direccion}</p></div></div>}
+                  {esSab ? (
+                    <div className="flex gap-3 py-3">
+                      <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-[#1B4965]" />
+                      <div>
+                        <strong className="block text-slate-900">Zona de servicio</strong>
+                        <p className="text-slate-600">{textoAreaServicio(neg, ciu.nombre)}</p>
+                        <p className="text-xs text-slate-500 mt-1">Servicio a domicilio, sin local abierto al público.</p>
+                      </div>
+                    </div>
+                  ) : neg.direccion ? (
+                    <div className="flex gap-3 py-3"><MapPin className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" /><div><strong className="block text-slate-900">Dirección</strong><p className="text-slate-600">{neg.direccion}</p></div></div>
+                  ) : null}
                   {textoHorario(neg.horario) && <div className="flex gap-3 py-3"><Clock className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" /><div><strong className="block text-slate-900">Horario</strong><p className="text-slate-600 whitespace-pre-line">{textoHorario(neg.horario)}</p></div></div>}
                   {neg.email && <div className="flex gap-3 py-3"><Mail className="w-4 h-4 mt-0.5 shrink-0 text-slate-500" /><div className="min-w-0"><strong className="block text-slate-900">Correo electrónico</strong><a href={`mailto:${neg.email}`} className="text-[#1B4965] break-all">{neg.email}</a></div></div>}
                   {neg.url_google_maps && <a href={neg.url_google_maps} target="_blank" rel="noopener noreferrer" className="flex gap-3 py-3 text-[#1B4965] font-medium"><ExternalLink className="w-4 h-4 mt-0.5" /> Ver ficha en Google Maps</a>}
                 </div>
               </div>
 
-              {/* Sin calle ni coordenadas no hay mapa que mostrar */}
-              {(neg.coordenadas || neg.direccion) && (
-              <motion.div
-                {...fadeIn}
-                className="rounded-2xl bg-white overflow-hidden border border-slate-200 shadow-sm"
-              >
-                <h3 className="font-bold text-slate-900 px-4 py-3">Ubicación</h3>
-                {neg.coordenadas ? (
-                  <MapView
-                    initialCenter={neg.coordenadas}
-                    initialZoom={16}
-                    onMapReady={handleMapReady}
-                    className="h-[220px]"
-                  />
-                ) : (
-                  <div className="h-[220px] bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col items-center justify-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-[#1B4965]/10 flex items-center justify-center">
-                      <MapPin className="w-6 h-6 text-[#1B4965]" />
-                    </div>
-                    <p className="text-sm text-muted-foreground text-center px-4">
-                      {neg.direccion}
+              {/* Mapa: círculo de zona aproximada para SAB; chincheta solo si tiene local con coordenadas */}
+              {esSab ? (
+                centroAreaSab ? (
+                  <div className="rounded-2xl bg-white overflow-hidden border border-slate-200 shadow-sm">
+                    <h3 className="font-bold text-slate-900 px-4 py-3">Zona de servicio aproximada</h3>
+                    <MapView
+                      initialCenter={centroAreaSab}
+                      initialZoom={11}
+                      onMapReady={handleMapReady}
+                      className="h-[220px]"
+                    />
+                    <p className="text-xs text-slate-500 px-4 py-2.5 border-t border-slate-100">
+                      Cobertura aproximada de hasta {radioAreaSab} km desde {ciu.nombre} (sin dirección exacta).
                     </p>
                   </div>
-                )}
-              </motion.div>
-              )}
+                ) : null
+              ) : (tieneCoordsLocal || neg.direccion) ? (
+                <div className="rounded-2xl bg-white overflow-hidden border border-slate-200 shadow-sm">
+                  <h3 className="font-bold text-slate-900 px-4 py-3">Ubicación</h3>
+                  {tieneCoordsLocal ? (
+                    <MapView
+                      initialCenter={neg.coordenadas}
+                      initialZoom={16}
+                      onMapReady={handleMapReady}
+                      className="h-[220px]"
+                    />
+                  ) : (
+                    <div className="h-[220px] bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col items-center justify-center gap-3">
+                      <div className="w-12 h-12 rounded-full bg-[#1B4965]/10 flex items-center justify-center">
+                        <MapPin className="w-6 h-6 text-[#1B4965]" />
+                      </div>
+                      <p className="text-sm text-muted-foreground text-center px-4">
+                        {neg.direccion}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              ) : null}
 
               {/* Social Media Card */}
               {socialLinks.length > 0 && (

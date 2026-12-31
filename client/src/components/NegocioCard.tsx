@@ -3,6 +3,8 @@ import { Link } from "wouter";
 import type { Negocio } from "@/data/types";
 import { textoHorario } from "@/lib/destacados";
 import { valoracionVisible } from "@/lib/seo";
+import { getCiudad } from "@/data";
+import { esNegocioSab, textoAreaServicio } from "@/lib/sab";
 import MedirImpresion from "@/components/MedirImpresion";
 import { alternarComparar, leerComparar } from "@/lib/comparar";
 import { useEffect, useState } from "react";
@@ -92,7 +94,12 @@ export default function NegocioCard({ negocio }: NegocioCardProps) {
 
       {/* Info */}
       <div className="space-y-2 mb-4">
-        {negocio.direccion ? (
+        {esNegocioSab(negocio) ? (
+          <div className="flex items-start gap-2 text-sm text-muted-foreground">
+            <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-primary" />
+            <span>{textoAreaServicio(negocio, getCiudad(negocio.ciudad_slug)?.nombre || negocio.ciudad_slug)}</span>
+          </div>
+        ) : negocio.direccion ? (
           <div className="flex items-start gap-2 text-sm text-muted-foreground">
             <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-primary" />
             <span>{negocio.direccion}</span>

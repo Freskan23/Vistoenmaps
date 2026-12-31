@@ -1124,11 +1124,42 @@ function listaItems(nombre: string, items: { name: string; url: string }[]) {
   };
 }
 
+function textoSabPrerender(neg: any, ciu: any): string {
+  const radio = Math.min(40, Math.max(1, Number(neg.area_radio_km) || 20));
+  const munis = Array.isArray(neg.area_municipios) ? neg.area_municipios.filter((m: any) => typeof m === "string" && m.trim()) : [];
+  if (munis.length > 0) {
+    return `Da servicio en: ${munis.join(", ")} (hasta ${radio} km desde ${ciu.nombre})`;
+  }
+  return `Da servicio hasta ${radio} km desde ${ciu.nombre}`;
+}
+
+function areaServedPrerender(neg: any, ciu: any) {
+  const items: Record<string, unknown>[] = [];
+  const radio = Math.min(40, Math.max(1, Number(neg.area_radio_km) || 20));
+  const centro = neg.area_centro && (neg.area_centro.lat || neg.area_centro.lng)
+    ? neg.area_centro
+    : (ciu.coordenadas && (ciu.coordenadas.lat || ciu.coordenadas.lng) ? ciu.coordenadas : null);
+  if (centro) {
+    items.push({
+      "@type": "GeoCircle",
+      geoMidpoint: { "@type": "GeoCoordinates", latitude: centro.lat, longitude: centro.lng },
+      geoRadius: String(radio * 1000),
+    });
+  }
+  const munis = Array.isArray(neg.area_municipios) && neg.area_municipios.length
+    ? neg.area_municipios
+    : [ciu.nombre];
+  for (const m of munis) {
+    if (typeof m === "string" && m.trim()) items.push({ "@type": "City", name: m.trim() });
+  }
+  return items;
+}
+
 function addressDe(neg: any, ciu: any) {
   const region = comunidadDeCiudad(ciu.slug) || ciu.comunidad_autonoma || ciu.provincia;
   return {
     "@type": "PostalAddress",
-    ...(neg.direccion ? { streetAddress: neg.direccion } : {}),
+    ...(!neg.es_sab && neg.direccion ? { streetAddress: neg.direccion } : {}),
     addressLocality: ciu.nombre,
     ...(region ? { addressRegion: region } : {}),
     addressCountry: "ES",
@@ -1156,7 +1187,7 @@ function descripcionFicha(neg: any, cat: any, ciu: any, bar: any) {
   const nota = valoracionVisible(neg.valoracion_media, neg.num_resenas);
   return metaDescripcion([
     `${neg.nombre} es ${String(cat.nombre).toLowerCase()} en ${bar.nombre}, ${ciu.nombre}.`,
-    neg.direccion ? `Dirección: ${neg.direccion}.` : null,
+    neg.es_sab ? `${textoSabPrerender(neg, ciu)}.` : (neg.direccion ? `Dirección: ${neg.direccion}.` : null),
     neg.telefono ? `Teléfono ${neg.telefono}.` : null,
     nota ? `Nota ${nota.nota} sobre 5, con ${nota.opiniones} opiniones publicadas en Google Maps.` : null,
     Array.isArray(neg.servicios_destacados) && neg.servicios_destacados.length
@@ -1340,7 +1371,8 @@ for (const cat of categorias) {
             address: addressDe(neg, ciu),
             ...(neg.telefono ? { telephone: neg.telefono } : {}),
             ...(neg.email ? { email: neg.email } : {}),
-            ...(neg.coordenadas ? { geo: { "@type": "GeoCoordinates", latitude: neg.coordenadas.lat, longitude: neg.coordenadas.lng } } : {}),
+            ...(neg.es_sab ? { areaServed: areaServedPrerender(neg, ciu) } : {}),
+            ...(!neg.es_sab && neg.coordenadas && (neg.coordenadas.lat || neg.coordenadas.lng) ? { geo: { "@type": "GeoCoordinates", latitude: neg.coordenadas.lat, longitude: neg.coordenadas.lng } } : {}),
             ...(horarioTexto(neg.horario) ? { openingHours: horarioTexto(neg.horario) } : {}),
             ...construirJsonLdResenas(opinionesPorRuta.get(`/${cat.slug}/${ciu.slug}/${bar.slug}/${neg.slug}`) || []),
           }, {
@@ -1368,7 +1400,7 @@ for (const cat of categorias) {
               <h1>${esc(neg.nombre)}</h1>
               ${notaFicha ? `<p>${notaFicha.nota}/5 (${notaFicha.opiniones} opiniones en Google Maps)</p>` : ""}
               ${neg.super_destacado ? `<p><strong>Recomendado en Visto en Maps</strong></p>` : neg.destacado ? `<p><strong>Ficha verificada</strong></p>` : ""}
-              ${neg.direccion ? `<p>${esc(neg.direccion)}</p>` : ""}
+              ${neg.es_sab ? `<p>${esc(textoSabPrerender(neg, ciu))}</p>` : (neg.direccion ? `<p>${esc(neg.direccion)}</p>` : "")}
               ${neg.telefono ? `<p>📞 <a href="tel:${neg.telefono}">${esc(neg.telefono)}</a></p>` : ""}
               ${horarioTexto(neg.horario) ? `<p>🕐 ${esc(horarioTexto(neg.horario) || "")}</p>` : ""}
               ${neg.web ? `<p>🌐 <a href="${esc(neg.web)}" rel="${neg.destacado || neg.super_destacado ? "noopener" : "nofollow"}">${neg.destacado || neg.super_destacado ? "Visitar web" : esc(neg.web)}</a></p>` : ""}

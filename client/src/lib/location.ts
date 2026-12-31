@@ -5,6 +5,9 @@ export interface Coordinates {
 
 export interface Locatable {
   coordenadas?: Coordinates | null;
+  es_sab?: boolean;
+  area_centro?: Coordinates | null;
+  area_radio_km?: number | null;
 }
 
 const EARTH_RADIUS_KM = 6371;
@@ -23,6 +26,25 @@ export function distanceKm(a: Coordinates, b: Coordinates): number {
     Math.sin(dLat / 2) ** 2 +
     Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(h));
+}
+
+function validCoords(c?: Coordinates | null): c is Coordinates {
+  return Boolean(c && Number.isFinite(c.lat) && Number.isFinite(c.lng) && (c.lat !== 0 || c.lng !== 0));
+}
+
+/** Distancia efectiva para ordenar: un negocio a domicilio resta su radio (mínimo 0). */
+export function effectiveDistanceKm(point: Coordinates, item: Locatable): number {
+  if (item.es_sab) {
+    const center = validCoords(item.area_centro)
+      ? item.area_centro
+      : validCoords(item.coordenadas)
+        ? item.coordenadas
+        : null;
+    if (!center) return Number.POSITIVE_INFINITY;
+    const radio = Math.min(40, Math.max(1, Number(item.area_radio_km) || 20));
+    return Math.max(0, distanceKm(point, center) - radio);
+  }
+  return validCoords(item.coordenadas) ? distanceKm(point, item.coordenadas) : Number.POSITIVE_INFINITY;
 }
 
 /** Devuelve la ciudad más cercana a la ubicación del visitante. */
@@ -52,8 +74,8 @@ export function sortByDistance<T extends Locatable>(
   point: Coordinates,
 ): T[] {
   return [...items].sort((a, b) => {
-    const da = a.coordenadas ? distanceKm(point, a.coordenadas) : Number.POSITIVE_INFINITY;
-    const db = b.coordenadas ? distanceKm(point, b.coordenadas) : Number.POSITIVE_INFINITY;
+    const da = effectiveDistanceKm(point, a);
+    const db = effectiveDistanceKm(point, b);
     return da - db;
   });
 }

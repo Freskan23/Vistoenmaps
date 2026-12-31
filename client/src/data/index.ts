@@ -4,6 +4,7 @@ import barriosData from "./barrios.json";
 import {incorporarBarriosEditoriales} from "./fichasEditoriales";
 import type { Categoria, Ciudad, Barrio, Negocio } from "./types";
 import { distanceKm, type Coordinates } from "@/lib/location";
+import { centroSab, cubreCiudad, esNegocioSab, radioSabKm } from "@/lib/sab";
 export { superCategorias, getSuperCategoria, getSuperCategoriaForCategoria } from "./superCategorias";
 
 export const categorias: Categoria[] = categoriasData;
@@ -155,6 +156,7 @@ export interface SearchResult {
   href: string;
   coordinates?: Coordinates;
   distanceKm?: number;
+  areaRadioKm?: number;
 }
 
 /** Minúsculas, sin tildes ni signos, para que "MÁLAGA" y "malaga" sean lo mismo. */
@@ -197,7 +199,8 @@ function serviciosDe(neg: Negocio): string[] {
 }
 
 function textoNegocio(neg: Negocio): string {
-  const partes = [neg?.nombre, neg?.descripcion, ...serviciosDe(neg)];
+  const munis = Array.isArray(neg?.area_municipios) ? neg.area_municipios : [];
+  const partes = [neg?.nombre, neg?.descripcion, ...serviciosDe(neg), ...munis];
   return foldBusqueda(partes.filter((p): p is string => typeof p === "string").join(" "));
 }
 
@@ -218,6 +221,18 @@ function resultadoNegocio(neg: Negocio): SearchResult {
   const cat = getCategoria(neg.categoria_slug);
   const ciu = getCiudad(neg.ciudad_slug);
   const bar = neg.barrio_slug ? getBarrio(neg.barrio_slug, neg.ciudad_slug) : undefined;
+  if (esNegocioSab(neg)) {
+    const centro = centroSab(neg) || coordenadasDe(ciu?.coordenadas);
+    const radio = radioSabKm(neg);
+    return {
+      type: "negocio",
+      label: typeof neg.nombre === "string" && neg.nombre.trim() ? neg.nombre : "Negocio",
+      sublabel: `${cat?.nombre || ""} · Servicio a domicilio (${ciu?.nombre || ""}, hasta ${radio} km)`,
+      href: `/${neg.categoria_slug || ""}/${neg.ciudad_slug || ""}/${neg.barrio_slug || "centro"}/${neg.slug || ""}`,
+      coordinates: centro,
+      areaRadioKm: radio,
+    };
+  }
   return {
     type: "negocio",
     label: typeof neg.nombre === "string" && neg.nombre.trim() ? neg.nombre : "Negocio",
@@ -317,12 +332,12 @@ export function searchDirectory(
       href: `/${categoria.slug}/${ciudad.slug}`,
     });
     const enPar = negociosList.filter(
-      (n) => n && n.categoria_slug === categoria.slug && n.ciudad_slug === ciudad.slug,
+      (n) => n && n.categoria_slug === categoria.slug && (n.ciudad_slug === ciudad.slug || cubreCiudad(n, ciudad)),
     );
     for (const neg of ordenarNegocios(enPar).slice(0, 8)) push(resultadoNegocio(neg));
   } else if (ciudad && libre.length >= 2) {
     for (const neg of negociosList) {
-      if (!neg || neg.ciudad_slug !== ciudad.slug) continue;
+      if (!neg || (neg.ciudad_slug !== ciudad.slug && !cubreCiudad(neg, ciudad))) continue;
       if (!textoContiene(textoNegocio(neg), libre)) continue;
       push(resultadoNegocio(neg));
     }
@@ -336,7 +351,7 @@ export function searchDirectory(
   } else if (ciudad) {
     const grupos = new Map<string, number>();
     for (const neg of negociosList) {
-      if (!neg || neg.ciudad_slug !== ciudad.slug || !neg.categoria_slug) continue;
+      if (!neg || (neg.ciudad_slug !== ciudad.slug && !cubreCiudad(neg, ciudad)) || !neg.categoria_slug) continue;
       grupos.set(neg.categoria_slug, (grupos.get(neg.categoria_slug) || 0) + 1);
     }
     const orden = [...grupos.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es"));
@@ -428,7 +443,7 @@ export function searchDirectory(
     .filter((result) => result.type !== "categoria" && result.coordinates)
     .map((result) => ({
       ...result,
-      distanceKm: distanceKm(userLocation, result.coordinates!),
+      distanceKm: Math.max(0, distanceKm(userLocation, result.coordinates!) - (result.areaRadioKm || 0)),
     }))
     .sort((a, b) => a.distanceKm - b.distanceKm);
   const withoutCoordinates = results.filter(

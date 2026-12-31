@@ -16,6 +16,7 @@ import {
 } from "@/data";
 import { useNegociosCategoria, useAllBarrios, useAllCiudades, filterByBarrio } from "@/hooks/useSupabaseNegocios";
 import { textoHorario } from "@/lib/destacados";
+import { cubreCiudad, distanciaEfectivaKm, esNegocioSab } from "@/lib/sab";
 import Breadcrumb from "@/components/Breadcrumb";
 import NegocioCard from "@/components/NegocioCard";
 import CompararBarra from "@/components/CompararBarra";
@@ -32,7 +33,7 @@ import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { MapView, type MapaSimple } from "@/components/Map";
 
-type SortOption = "rating" | "reviews" | "name";
+type SortOption = "rating" | "proximity" | "reviews" | "name";
 
 export default function BarrioPage() {
   const { categoria, ciudad, barrio } = useParams<{
@@ -66,7 +67,20 @@ export default function BarrioPage() {
 
   if (!cat || !ciu || !bar) return <NotFound />;
 
-  const negociosData = filterByBarrio(allNegocios, cat.slug, ciu.slug, bar.slug);
+  const negociosLocales = filterByBarrio(allNegocios, cat.slug, ciu.slug, bar.slug);
+  const slugsLocales = new Set(negociosLocales.map((n) => n.slug));
+  const sabsBarrio = allNegocios.filter(
+    (n) =>
+      n.categoria_slug === cat.slug &&
+      esNegocioSab(n) &&
+      !slugsLocales.has(n.slug) &&
+      cubreCiudad(n, ciu),
+  );
+  const negociosData = [...negociosLocales, ...sabsBarrio];
+  const puntoReferencia =
+    bar.coordenadas && (bar.coordenadas.lat || bar.coordenadas.lng)
+      ? bar.coordenadas
+      : ciu.coordenadas;
   const barriosConFichasEnCiudad = new Set(
     allNegocios
       .filter((n) => n.categoria_slug === cat.slug && n.ciudad_slug === ciu.slug)
@@ -120,6 +134,10 @@ export default function BarrioPage() {
       const db = b.destacado === true ? 1 : 0;
       if (da !== db) return db - da;
       switch (sortBy) {
+        case "proximity":
+          return puntoReferencia
+            ? distanciaEfectivaKm(puntoReferencia, a) - distanciaEfectivaKm(puntoReferencia, b)
+            : 0;
         case "rating":
           return (b.valoracion_media ?? 0) - (a.valoracion_media ?? 0);
         case "reviews":
@@ -289,6 +307,7 @@ export default function BarrioPage() {
                     className="text-sm bg-white border border-border/60 rounded-xl px-3 py-2 text-foreground shadow-sm hover:border-primary/40 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all cursor-pointer"
                   >
                     <option value="rating">Mejor valoración</option>
+                    <option value="proximity">Más cercanos</option>
                     <option value="reviews">Más reseñas</option>
                     <option value="name">Nombre A-Z</option>
                   </select>
