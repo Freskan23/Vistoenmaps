@@ -5,23 +5,23 @@ import { Crown, Globe, Lock, MapPin, Phone, Search } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SEOHead from "@/components/SEOHead";
-import { TEXTO_IVA, TITULAR } from "@/lib/destacadosContrato";
+import { TEXTO_IVA, TITULAR, PRECIOS_SEMANALES, FIN_TARIFA_FUNDADOR_MS } from "@/lib/destacadosContrato";
 
 const STRIPE_FUNDADOR = "https://buy.stripe.com/3cI3cu4X37Mb98D9nq6g80v";
 const STRIPE_AGENCIAS = "https://buy.stripe.com/dRm5kC89f6I770v2Z26g80w";
 
-// Fin de la Tarifa Fundador: 31 de diciembre de 2026 a las 23:59:59, hora de Madrid (UTC+1).
-const FIN_TARIFA_FUNDADOR = Date.parse("2026-12-31T23:59:59+01:00");
+// Fin de la Tarifa Fundador: 1 de enero de 2027 a las 00:00, hora de Madrid (UTC+1).
+const FIN_TARIFA_FUNDADOR = FIN_TARIFA_FUNDADOR_MS;
 const TEXTO_FIN_TARIFA = "La Tarifa Fundador termina el 31 de diciembre a las 23:59";
-const RUTA_TARIFA_GENERAL = "/destacados";
+const RUTA_SOLICITUD = "/contacto";
 
 function useTarifaFundadorTerminada(): boolean {
-  const [terminada, setTerminada] = useState(() => Date.now() > FIN_TARIFA_FUNDADOR);
+  const [terminada, setTerminada] = useState(() => Date.now() >= FIN_TARIFA_FUNDADOR);
   useEffect(() => {
     if (terminada) return;
     // Comprobación periódica: cambia sola al pasar la fecha aunque la pestaña siga abierta.
     const t = window.setInterval(() => {
-      if (Date.now() > FIN_TARIFA_FUNDADOR) setTerminada(true);
+      if (Date.now() >= FIN_TARIFA_FUNDADOR) setTerminada(true);
     }, 1000);
     return () => window.clearInterval(t);
   }, [terminada]);
@@ -95,36 +95,47 @@ const pasos = [
   ["Activamos tu destacado", "Tu ficha queda destacada durante 12 meses completos desde la activación."],
 ];
 
-const preguntas: [string, string][] = [
-  [
-    "¿Por qué es una Edición Fundador?",
-    "Es la tarifa de lanzamiento del destacado regional: 50 €/año por 1 ficha y 199 €/año por el Pack Agencias de 5 fichas, solo durante las 10 plazas de lanzamiento. Cuando se agotan, el destacado regional pasa a su tarifa general de 100 €/año por ficha y esta tarifa no vuelve a abrirse.",
-  ],
-  [
-    "¿Qué pasa cuando termina el año?",
-    "El destacado caduca y tu ficha vuelve a su posición normal en el listado. No se te cobra nada más. Si quieres seguir otro año, lo contratas de nuevo al precio vigente en ese momento.",
-  ],
-  [
-    "¿Cómo funciona la factura sin IVA?",
-    "La factura la emite PANOJITO LLC, una entidad de Estados Unidos que no repercute el IVA español. Pagas exactamente 50 € o 199 €, sin impuestos añadidos. En el pago se piden tus datos de facturación (empresa, NIF y dirección) y Stripe emite la factura con ellos.",
-  ],
-  [
-    "¿La plaza cubre toda mi comunidad autónoma?",
-    "Sí. El destacado regional fija tu ficha la primera en tu categoría en toda tu comunidad autónoma, no solo en tu ciudad o barrio.",
-  ],
-  [
-    "¿Y si todavía no tengo ficha publicada?",
-    "Puedes darla de alta gratis en vistoenmaps.com/alta o escribirnos a hola@vistoenmaps.com. La ficha tiene que estar aprobada antes de activar el destacado, y lo resolvemos contigo en el correo de confirmación.",
-  ],
-  [
-    "¿Cómo indico las 5 fichas del Pack Agencias?",
-    "Después del pago te escribimos desde hola@vistoenmaps.com. Respóndenos con las 5 fichas (nombre y enlace de cada una) y comprobamos que cada plaza esté libre en su categoría y comunidad.",
-  ],
-  [
-    "¿Puedo pedir la devolución?",
-    "Antes de pagar puedes abandonar el proceso sin ningún cargo. Una vez activado el destacado no hay devolución, y el año contratado sigue hasta su fecha de fin. Lo tienes detallado en la política de cancelaciones.",
-  ],
-];
+function preguntasFrecuentes(terminada: boolean): [string, string][] {
+  return [
+    terminada
+      ? [
+          "¿Cuánto cuesta un Destacado?",
+          "Los Destacados se contratan por semanas (sin IVA): 8 €/semana por código postal, 15 €/semana por ciudad, 25 €/semana por comunidad autónoma y 80 €/semana en toda España. Para solicitarlo, escríbenos desde la página de contacto o a hola@vistoenmaps.com.",
+        ]
+      : [
+          "¿Por qué es una Edición Fundador?",
+          "Es la tarifa de lanzamiento del destacado regional: 50 €/año por 1 ficha y 199 €/año por el Pack Agencias de 5 fichas. Está disponible hasta el 31 de diciembre de 2026 a las 23:59 (hora de Madrid). Desde el 1 de enero de 2027, los Destacados se contratan por semanas (sin IVA): 8 €/semana por código postal, 15 €/semana por ciudad, 25 €/semana por comunidad autónoma y 80 €/semana en toda España.",
+        ],
+    [
+      "¿Qué pasa cuando termina el periodo contratado?",
+      "El destacado caduca y tu ficha vuelve a su posición normal en el listado. No se te cobra nada más. Si quieres seguir, lo contratas de nuevo al precio vigente en ese momento.",
+    ],
+    [
+      "¿Cómo funciona la factura sin IVA?",
+      terminada
+        ? "La factura la emite PANOJITO LLC, una entidad de Estados Unidos que no repercute el IVA español. El precio se cobra tal cual, sin impuestos añadidos. En el pago se piden tus datos de facturación (empresa, NIF y dirección) y Stripe emite la factura con ellos."
+        : "La factura la emite PANOJITO LLC, una entidad de Estados Unidos que no repercute el IVA español. Pagas exactamente 50 € o 199 €, sin impuestos añadidos. En el pago se piden tus datos de facturación (empresa, NIF y dirección) y Stripe emite la factura con ellos.",
+    ],
+    [
+      "¿La plaza cubre toda mi comunidad autónoma?",
+      "Sí. El destacado regional fija tu ficha la primera en tu categoría en toda tu comunidad autónoma, no solo en tu ciudad o barrio.",
+    ],
+    [
+      "¿Y si todavía no tengo ficha publicada?",
+      "Puedes darla de alta gratis en vistoenmaps.com/alta o escribirnos a hola@vistoenmaps.com. La ficha tiene que estar aprobada antes de activar el destacado, y lo resolvemos contigo en el correo de confirmación.",
+    ],
+    ...(terminada
+      ? []
+      : [[
+          "¿Cómo indico las 5 fichas del Pack Agencias?",
+          "Después del pago te escribimos desde hola@vistoenmaps.com. Respóndenos con las 5 fichas (nombre y enlace de cada una) y comprobamos que cada plaza esté libre en su categoría y comunidad.",
+        ] as [string, string]]),
+    [
+      "¿Puedo pedir la devolución?",
+      "Antes de pagar puedes abandonar el proceso sin ningún cargo. Una vez activado el destacado no hay devolución, y el periodo contratado sigue hasta su fecha de fin. Lo tienes detallado en la política de cancelaciones.",
+    ],
+  ];
+}
 
 /* ---------- Motion graphic del hero ---------- */
 
@@ -298,7 +309,7 @@ function usePlazasLanzamiento(): Plazas {
   return plazas;
 }
 
-function AnimacionPlazas({ plazas }: { plazas: Plazas }) {
+function AnimacionPlazas({ plazas, terminada }: { plazas: Plazas; terminada: boolean }) {
   const reducir = useReducedMotion();
   const total = plazas?.cupos ?? 10;
   const ocupadas = plazas ? plazas.cupos - plazas.libres : 0;
@@ -314,9 +325,9 @@ function AnimacionPlazas({ plazas }: { plazas: Plazas }) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
       <p className="font-semibold text-[#102e45]">
-        {plazas ? `Quedan ${plazas.libres} de ${plazas.cupos} plazas de lanzamiento` : "10 plazas de lanzamiento"}
+        {terminada ? "Tarifas semanales" : plazas ? `Quedan ${plazas.libres} de ${plazas.cupos} plazas de lanzamiento` : "10 plazas de lanzamiento"}
       </p>
-      <ol className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-10" aria-label={`${total} plazas de lanzamiento`}>
+      {!terminada && <ol className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-10" aria-label={`${total} plazas de lanzamiento`}>
         {Array.from({ length: total }, (_, i) => {
           const ocupada = i < ocupadas;
           return (
@@ -329,58 +340,23 @@ function AnimacionPlazas({ plazas }: { plazas: Plazas }) {
             </li>
           );
         })}
-      </ol>
+      </ol>}
       {ocupadas > 0 && (
         <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500"><Lock className="h-3 w-3" aria-hidden="true" /> Las plazas con candado ya están ocupadas.</p>
       )}
 
       <div className="mt-5 border-t border-slate-200 pt-4">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-xs font-medium text-slate-500">Qué pasa con el precio al terminar el lanzamiento</p>
-          {!reducir && (
-            <button
-              type="button"
-              onClick={() => setCerrado((c) => !c)}
-              className="shrink-0 text-xs font-medium text-[#1B4965] underline underline-offset-2"
-            >
-              {cerrado ? "Ver precio fundador" : "Ver precio posterior"}
-            </button>
-          )}
-        </div>
-        <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
-          <motion.div
-            animate={{ opacity: cerrado ? 0.6 : 1 }}
-            transition={{ duration: reducir ? 0 : 0.3 }}
-            className={`rounded-xl border-2 p-4 ${cerrado ? "border-slate-200" : "border-[#1B4965]"}`}
-          >
-            <p className="text-sm text-slate-600">Edición Fundador, durante el lanzamiento</p>
-            <p className="mt-1 text-2xl font-semibold text-[#102e45]">
-              <span className="relative inline-block">
-                50 €<span className="text-base">/año</span>
-                {cerrado && (
-                  <motion.span
-                    aria-hidden="true"
-                    initial={reducir ? false : { scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: reducir ? 0 : 0.35 }}
-                    className="absolute -left-1 -right-1 top-1/2 h-0.5 origin-left bg-[#102e45]"
-                  />
-                )}
-              </span>
-            </p>
-          </motion.div>
-          <span aria-hidden="true" className="hidden text-sm text-slate-500 sm:block">pasa a</span>
-          <motion.div
-            animate={{ opacity: cerrado || reducir ? 1 : 0.75 }}
-            transition={{ duration: reducir ? 0 : 0.3 }}
-            className={`rounded-xl border p-4 ${cerrado ? "border-[#102e45] bg-[#102e45]" : "border-slate-200"}`}
-          >
-            <p className={`text-sm ${cerrado ? "text-slate-200" : "text-slate-600"}`}>Después de las 10 plazas</p>
-            <p className={`mt-1 text-2xl font-semibold ${cerrado ? "text-white" : "text-[#102e45]"}`}>100 €<span className="text-base">/año</span></p>
-          </motion.div>
-        </div>
+        <p className="text-xs font-medium text-slate-500">{terminada ? "Precios sin IVA, cobro por semanas" : "Desde el 1 de enero de 2027, Destacados por semanas (sin IVA)"}</p>
+        <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {PRECIOS_SEMANALES.map((p) => (
+            <div key={p.id} className="rounded-xl border border-slate-200 p-3">
+              <dt className="text-xs text-slate-600">{p.ambito}</dt>
+              <dd className="mt-0.5 text-lg font-semibold text-[#102e45]">{p.precio}</dd>
+            </div>
+          ))}
+        </dl>
         <p className="mt-3 text-xs leading-relaxed text-slate-500">
-          Cuando se agotan las plazas de lanzamiento, la Tarifa Fundador de 50 €/año desaparece para siempre y el destacado regional pasa a 100 €/año.
+          {terminada ? "Solicítalo desde la página de contacto y te confirmamos la disponibilidad." : "La Tarifa Fundador de 50 €/año termina el 31 de diciembre de 2026 a las 23:59 (hora de Madrid)."}
         </p>
       </div>
     </div>
@@ -421,7 +397,9 @@ export default function OfertaFundadorPage() {
     <div className="min-h-screen flex flex-col bg-[#fafaf7] text-slate-800">
       <SEOHead
         title="Oferta Fundador: Negocio Destacado regional | Visto en Maps"
-        description="Edición Fundador del Negocio Destacado regional en Visto en Maps: 50 €/año por 1 ficha o Pack Agencias de 5 fichas por 199 €/año. Solo 10 plazas de lanzamiento. Sin IVA y sin renovación automática."
+        description={terminada
+          ? "Destacados por semanas en Visto en Maps: 8 € por código postal, 15 € por ciudad, 25 € por comunidad autónoma y 80 € en toda España. Precios sin IVA."
+          : "Edición Fundador del Negocio Destacado regional en Visto en Maps: 50 €/año por 1 ficha o Pack Agencias de 5 fichas por 199 €/año, hasta el 31 de diciembre de 2026. Sin IVA y sin renovación automática."}
         canonical="https://vistoenmaps.com/oferta-fundador"
         robots="noindex,follow"
       />
@@ -431,9 +409,11 @@ export default function OfertaFundadorPage() {
         <section className="bg-[#102e45] text-white">
           <div className="container grid gap-8 py-8 md:py-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-12">
             <div className="max-w-2xl">
-              <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#e3b75a]/60 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#e3b75a] sm:tracking-[0.12em]">
-                Edición Fundador · No se vuelve a repetir
-              </p>
+              {!terminada && (
+                <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#e3b75a]/60 px-3 py-1 text-xs font-semibold uppercase tracking-[0.08em] text-[#e3b75a] sm:tracking-[0.12em]">
+                  Edición Fundador · No se vuelve a repetir
+                </p>
+              )}
               <h1 className="mt-4 text-[2rem] leading-[1.15] font-semibold tracking-tight md:text-5xl md:leading-[1.08] [text-wrap:balance]">
                 Tu negocio, el primero de su categoría en toda tu comunidad autónoma
               </h1>
@@ -442,34 +422,38 @@ export default function OfertaFundadorPage() {
               </p>
               {terminada ? (
                 <>
-                  <p className="mt-5 text-lg font-semibold text-[#f3dca6]">La Tarifa Fundador ha terminado</p>
-                  <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="text-4xl font-semibold text-white md:text-5xl">100 €<span className="text-xl font-medium">/año</span></span>
-                    <span className="text-sm text-slate-300">1 ficha · sin IVA · tarifa general</span>
-                  </div>
+                  <p className="mt-5 text-lg font-semibold text-[#f3dca6]">La Tarifa Fundador ha terminado. Ahora los Destacados se contratan por semanas.</p>
+                  <dl className="mt-3 grid max-w-xl grid-cols-2 gap-2 sm:grid-cols-4">
+                    {PRECIOS_SEMANALES.map((p) => (
+                      <div key={p.id} className="rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2.5">
+                        <dt className="text-xs text-slate-300">{p.ambito}</dt>
+                        <dd className="mt-0.5 whitespace-nowrap text-base font-semibold text-white sm:text-lg">{p.precio}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <p className="mt-2 text-sm text-slate-300">Precios sin IVA.</p>
                 </>
               ) : (
                 <>
                   <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span className="text-4xl font-semibold text-white md:text-5xl">50 €<span className="text-xl font-medium">/año</span></span>
-                    <span className="text-lg text-slate-300"><s>100 €/año</s></span>
                     <span className="text-sm text-slate-300">1 ficha · sin IVA</span>
                   </div>
                   <CuentaAtrasFundador className="mt-4" />
                 </>
               )}
               <p className="mt-2 text-sm text-slate-300">
-                Pack Agencias: 199 €/año por 5 fichas, frente a 500 €/año. {plazas ? `Quedan ${plazas.libres} de ${plazas.cupos} plazas de lanzamiento.` : "Solo 10 plazas de lanzamiento."}
+                {terminada ? "Solicítalo desde la página de contacto y te confirmamos la disponibilidad." : `Pack Agencias: 199 €/año por 5 fichas. ${plazas ? `Quedan ${plazas.libres} de ${plazas.cupos} plazas de lanzamiento.` : "Solo 10 plazas de lanzamiento."}`}
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row md:mt-7">
                 {terminada ? (
-                  <Link href={RUTA_TARIFA_GENERAL} className={botonDorado.replace("whitespace-nowrap", "whitespace-normal")}>Contratar Destacado regional, 100 €/año</Link>
+                  <Link href={RUTA_SOLICITUD} className={botonDorado.replace("whitespace-nowrap", "whitespace-normal")}>Solicitar un destacado</Link>
                 ) : (
                   <a href={STRIPE_FUNDADOR} target="_blank" rel="noopener noreferrer" className={botonDorado}>Activar Tarifa Fundador, 50 €/año</a>
                 )}
-                <a href="#tarifas" className={botonClaro}>Ver las dos tarifas</a>
+                <a href="#tarifas" className={botonClaro}>{terminada ? "Ver tarifas semanales" : "Ver las dos tarifas"}</a>
               </div>
-              <p className="mt-4 text-sm text-slate-300">Pago único anual, sin IVA y sin renovación automática. 1 plaza regional por categoría y comunidad autónoma.</p>
+              <p className="mt-4 text-sm text-slate-300">{terminada ? "Cobro por semanas, sin IVA. 1 plaza regional por categoría y comunidad autónoma." : "Pago único anual, sin IVA y sin renovación automática. 1 plaza regional por categoría y comunidad autónoma."}</p>
             </div>
             <AnimacionPosicion />
           </div>
@@ -479,15 +463,18 @@ export default function OfertaFundadorPage() {
         <section className="border-b border-slate-200 bg-[#fafaf7]">
           <div className="container grid gap-8 py-10 md:py-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-12">
             <div>
-              <h2 className="text-2xl font-semibold text-[#102e45] md:text-3xl [text-wrap:balance]">10 plazas de lanzamiento. Después, esta tarifa desaparece.</h2>
+              <h2 className="text-2xl font-semibold text-[#102e45] md:text-3xl [text-wrap:balance]">{terminada ? "Destacados por semanas" : "La Tarifa Fundador termina el 31 de diciembre."}</h2>
               <p className="mt-4 leading-relaxed text-slate-700">
-                La Edición Fundador existe solo para las <strong className="font-semibold text-[#102e45]">10 plazas de lanzamiento</strong>. Cuando se agotan, la Tarifa Fundador de 50 €/año desaparece para siempre y el destacado regional pasa a 100 €/año.
+                {terminada
+                  ? "La Tarifa Fundador terminó el 31 de diciembre de 2026. Los Destacados se contratan por semanas: 8 € por código postal, 15 € por ciudad, 25 € por comunidad autónoma y 80 € en toda España (sin IVA)."
+                  : <>La Edición Fundador de 50 €/año está disponible hasta el <strong className="font-semibold text-[#102e45]">31 de diciembre de 2026 a las 23:59</strong> (hora de Madrid). Desde el 1 de enero de 2027, los Destacados se contratan por semanas.</>}
+              
               </p>
               <p className="mt-3 leading-relaxed text-slate-700">
-                Además, solo existe <strong className="font-semibold text-[#102e45]">1 plaza regional por categoría y comunidad autónoma</strong>. Cuando entra un competidor, tu zona queda cerrada 12 meses y esta tarifa no vuelve a abrirse para ella.
+                Además, solo existe <strong className="font-semibold text-[#102e45]">1 plaza regional por categoría y comunidad autónoma</strong>. {terminada ? "Cuando entra un competidor, tu zona queda cerrada mientras dure su destacado." : "Cuando entra un competidor, tu zona queda cerrada 12 meses y esta tarifa no vuelve a abrirse para ella."}
               </p>
             </div>
-            <AnimacionPlazas plazas={plazas} />
+            <AnimacionPlazas plazas={plazas} terminada={terminada} />
           </div>
         </section>
 
@@ -591,80 +578,98 @@ export default function OfertaFundadorPage() {
 
         {/* Tarifas */}
         <section id="tarifas" className="container scroll-mt-20 py-10 md:py-16">
-          <div className="max-w-3xl">
-            <h2 className="text-2xl font-semibold text-[#102e45] md:text-3xl">Tarifas de la Edición Fundador</h2>
-            <p className="mt-3 leading-relaxed text-slate-700">
-              Precio de lanzamiento irrepetible, solo durante las 10 plazas de lanzamiento. Pago único anual, sin IVA y sin renovación automática.
-            </p>
-          </div>
-          <div className="mt-6 grid gap-4 md:mt-8 md:grid-cols-2 md:gap-6 lg:max-w-5xl">
-            <article className="relative flex flex-col rounded-2xl border-2 border-[#1B4965] bg-white p-6 md:p-8">
-              <p className="absolute -top-3 left-6 rounded-full bg-[#e3b75a] px-3 py-0.5 text-xs font-semibold text-[#102e45]">{terminada ? "Tarifa general" : "Edición Fundador"}</p>
-              <h3 className="mt-1 text-xl font-semibold text-[#102e45]">{terminada ? "Destacado regional" : "Tarifa Fundador"}</h3>
-              <p className="mt-1 text-slate-600">1 ficha destacada regional</p>
-              {terminada ? (
-                <>
-                  <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="text-4xl font-semibold text-[#102e45]">100 €<span className="text-xl font-medium">/año</span></span>
-                    <span className="text-slate-500">sin IVA</span>
-                  </p>
-                  <p className="mt-1 text-sm text-slate-600">La Tarifa Fundador ha terminado. Este es el precio de la tarifa general.</p>
-                </>
-              ) : (
-                <>
+          {terminada ? (
+            <>
+              <div className="max-w-3xl">
+                <h2 className="text-2xl font-semibold text-[#102e45] md:text-3xl">Destacados por semanas</h2>
+                <p className="mt-3 leading-relaxed text-slate-700">
+                  La Tarifa Fundador terminó el 31 de diciembre de 2026. Elige el alcance del destacado. Precios sin IVA, cobro por semanas.
+                </p>
+              </div>
+              <dl className="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white md:mt-8 lg:max-w-3xl">
+                {PRECIOS_SEMANALES.map((p) => (
+                  <div key={p.id} className="flex items-baseline justify-between gap-4 px-5 py-4 md:px-6">
+                    <dt className="text-slate-700">{p.ambito}</dt>
+                    <dd className="whitespace-nowrap text-2xl font-semibold text-[#102e45]">{p.precio}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                <Link href={RUTA_SOLICITUD} className={botonPrimario}>Solicitar un destacado</Link>
+              </div>
+              <p className="mt-3 text-sm text-slate-600">
+                También puedes escribirnos a{" "}
+                <a href="mailto:hola@vistoenmaps.com" className="font-medium text-[#1B4965] underline underline-offset-2">hola@vistoenmaps.com</a>{" "}
+                y te confirmamos la disponibilidad en tu categoría y zona.
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="max-w-3xl">
+                <h2 className="text-2xl font-semibold text-[#102e45] md:text-3xl">Tarifas de la Edición Fundador</h2>
+                <p className="mt-3 leading-relaxed text-slate-700">
+                  Disponibles hasta el 31 de diciembre de 2026 a las 23:59 (hora de Madrid). Pago único anual, sin IVA y sin renovación automática.
+                </p>
+              </div>
+              <div className="mt-6 grid gap-4 md:mt-8 md:grid-cols-2 md:gap-6 lg:max-w-5xl">
+                <article className="relative flex flex-col rounded-2xl border-2 border-[#1B4965] bg-white p-6 md:p-8">
+                  <p className="absolute -top-3 left-6 rounded-full bg-[#e3b75a] px-3 py-0.5 text-xs font-semibold text-[#102e45]">Edición Fundador</p>
+                  <h3 className="mt-1 text-xl font-semibold text-[#102e45]">Tarifa Fundador</h3>
+                  <p className="mt-1 text-slate-600">1 ficha destacada regional</p>
                   <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span className="text-4xl font-semibold text-[#102e45]">50 €<span className="text-xl font-medium">/año</span></span>
                     <span className="text-slate-500">sin IVA</span>
                   </p>
-                  <p className="mt-1 text-sm text-slate-600">Tarifa general después del lanzamiento: <s>100 €/año</s></p>
                   <p className="mt-1 text-sm font-medium text-[#7a5a17]">{TEXTO_FIN_TARIFA}.</p>
-                </>
-              )}
-              <ul className="mt-5 space-y-2 text-slate-700">
-                <li>Para un negocio que quiere la plaza de su categoría en su comunidad.</li>
-                <li>12 meses de destacado desde la activación.</li>
-                <li>Sin permanencia ni renovación automática.</li>
-              </ul>
-              <div className="mt-6 pt-2 md:mt-auto md:pt-8">
-                {terminada ? (
-                  <>
-                    <Link href={RUTA_TARIFA_GENERAL} className={botonPrimario.replace("whitespace-nowrap", "whitespace-normal") + " sm:w-full"}>
-                      Contratar Destacado regional, 100 €/año
-                    </Link>
-                    <p className="mt-2 text-center text-xs text-slate-500">Eliges tu ficha y pagas desde la página de Destacados.</p>
-                  </>
-                ) : (
-                  <>
+                  <ul className="mt-5 space-y-2 text-slate-700">
+                    <li>Para un negocio que quiere la plaza de su categoría en su comunidad.</li>
+                    <li>12 meses de destacado desde la activación.</li>
+                    <li>Sin permanencia ni renovación automática.</li>
+                  </ul>
+                  <div className="mt-6 pt-2 md:mt-auto md:pt-8">
                     <a href={STRIPE_FUNDADOR} target="_blank" rel="noopener noreferrer" className={botonPrimario + " sm:w-full"}>
                       Activar Tarifa Fundador, 50 €/año
                     </a>
                     <p className="mt-2 text-center text-xs text-slate-500">Pago seguro en Stripe. Se abre en una pestaña nueva.</p>
-                  </>
-                )}
-              </div>
-            </article>
+                  </div>
+                </article>
 
-            <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
-              <h3 className="text-xl font-semibold text-[#102e45]">Pack Agencias</h3>
-              <p className="mt-1 text-slate-600">5 fichas destacadas regionales</p>
-              <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="text-4xl font-semibold text-[#102e45]">199 €<span className="text-xl font-medium">/año</span></span>
-                <span className="text-slate-500">sin IVA</span>
-              </p>
-              <p className="mt-1 text-sm text-slate-600">39,80 €/año por ficha, frente a <s>500 €/año</s> por 5 fichas en tarifa general</p>
-              <ul className="mt-5 space-y-2 text-slate-700">
-                <li>Para agencias SEO y de marketing que gestionan varios clientes.</li>
-                <li>Cada ficha ocupa su propia plaza, respetando la regla de 1 plaza regional por categoría y comunidad autónoma.</li>
-                <li>Sin permanencia ni renovación automática.</li>
-              </ul>
-              <div className="mt-6 pt-2 md:mt-auto md:pt-8">
-                <a href={STRIPE_AGENCIAS} target="_blank" rel="noopener noreferrer" className={botonSecundario + " sm:w-full"}>
-                  Contratar Pack Agencias, 199 €/año
-                </a>
-                <p className="mt-2 text-center text-xs text-slate-500">Pago seguro en Stripe. Se abre en una pestaña nueva.</p>
+                <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 md:p-8">
+                  <h3 className="text-xl font-semibold text-[#102e45]">Pack Agencias</h3>
+                  <p className="mt-1 text-slate-600">5 fichas destacadas regionales</p>
+                  <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="text-4xl font-semibold text-[#102e45]">199 €<span className="text-xl font-medium">/año</span></span>
+                    <span className="text-slate-500">sin IVA</span>
+                  </p>
+                  <p className="mt-1 text-sm text-slate-600">39,80 €/año por ficha. Disponible hasta el 31 de diciembre a las 23:59.</p>
+                  <ul className="mt-5 space-y-2 text-slate-700">
+                    <li>Para agencias SEO y de marketing que gestionan varios clientes.</li>
+                    <li>Cada ficha ocupa su propia plaza, respetando la regla de 1 plaza regional por categoría y comunidad autónoma.</li>
+                    <li>Sin permanencia ni renovación automática.</li>
+                  </ul>
+                  <div className="mt-6 pt-2 md:mt-auto md:pt-8">
+                    <a href={STRIPE_AGENCIAS} target="_blank" rel="noopener noreferrer" className={botonSecundario + " sm:w-full"}>
+                      Contratar Pack Agencias, 199 €/año
+                    </a>
+                    <p className="mt-2 text-center text-xs text-slate-500">Pago seguro en Stripe. Se abre en una pestaña nueva.</p>
+                  </div>
+                </article>
               </div>
-            </article>
-          </div>
+
+              <div className="mt-10 lg:max-w-5xl">
+                <h3 className="text-lg font-semibold text-[#102e45]">Desde el 1 de enero de 2027, Destacados por semanas</h3>
+                <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {PRECIOS_SEMANALES.map((p) => (
+                    <div key={p.id} className="rounded-xl border border-slate-200 bg-white p-4">
+                      <dt className="text-sm text-slate-600">{p.ambito}</dt>
+                      <dd className="mt-0.5 text-xl font-semibold text-[#102e45]">{p.precio}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-2 text-sm text-slate-600">Precios sin IVA.</p>
+              </div>
+            </>
+          )}
         </section>
 
         {/* Qué incluye */}
@@ -711,13 +716,13 @@ export default function OfertaFundadorPage() {
                 <div>
                   <h3 className="font-semibold text-[#102e45]">Quién factura</h3>
                   <p className="mt-1 leading-relaxed text-slate-700">
-                    La facturación corre a cargo de {TITULAR.nombre}. El importe final es sin IVA: pagas exactamente 50 € o 199 €, sin impuestos añadidos.
+                    La facturación corre a cargo de {TITULAR.nombre}. {terminada ? "El importe final es sin IVA: pagas exactamente el precio indicado, sin impuestos añadidos." : "El importe final es sin IVA: pagas exactamente 50 € o 199 €, sin impuestos añadidos."}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">{TEXTO_IVA}</p>
                 </div>
                 <div>
                   <h3 className="font-semibold text-[#102e45]">Pago único, sin renovación</h3>
-                  <p className="mt-1 leading-relaxed text-slate-700">Pagas una vez por el año. No hay renovación automática ni permanencias.</p>
+                  <p className="mt-1 leading-relaxed text-slate-700">{terminada ? "El cobro es por semanas. No hay renovación automática ni permanencias." : "Pagas una vez por el año. No hay renovación automática ni permanencias."}</p>
                 </div>
                 <div>
                   <h3 className="font-semibold text-[#102e45]">Cancelación y devoluciones</h3>
@@ -746,7 +751,7 @@ export default function OfertaFundadorPage() {
           <div className="max-w-3xl">
             <h2 className="text-2xl font-semibold text-[#102e45] md:text-3xl">Preguntas frecuentes</h2>
             <div className="mt-6 divide-y divide-slate-200 border-y border-slate-200">
-              {preguntas.map(([pregunta, respuesta]) => (
+              {preguntasFrecuentes(terminada).map(([pregunta, respuesta]) => (
                 <details key={pregunta} className="group py-4">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-[#102e45] [&::-webkit-details-marker]:hidden">
                     {pregunta}
@@ -764,21 +769,21 @@ export default function OfertaFundadorPage() {
         <section className="bg-[#102e45] text-white">
           <div className="container py-10 md:py-14">
             <div className="max-w-3xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[#e3b75a]">{terminada ? "Negocio Destacado regional" : "Edición Fundador · No se vuelve a repetir"}</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[#e3b75a]">{terminada ? "Destacados por semanas" : "Edición Fundador · No se vuelve a repetir"}</p>
               <h2 className="mt-3 text-2xl font-semibold md:text-3xl">Reserva la plaza de tu categoría antes de que se cierre</h2>
               <p className="mt-3 leading-relaxed text-slate-200">
                 {terminada
-                  ? "La Tarifa Fundador ha terminado. El Destacado regional sigue disponible a su tarifa general de 100 €/año."
-                  : plazas ? `Quedan ${plazas.libres} de ${plazas.cupos} plazas de lanzamiento a 50 €/año.` : "La Tarifa Fundador de 50 €/año solo existe durante las 10 plazas de lanzamiento."} Cuando la plaza de tu categoría en tu comunidad se ocupa, queda cerrada el resto del año.
+                  ? "La Tarifa Fundador ha terminado. Los Destacados se contratan por semanas: 8 € por código postal, 15 € por ciudad, 25 € por comunidad autónoma y 80 € en toda España (sin IVA)."
+                  : `${TEXTO_FIN_TARIFA}: 50 €/año por 1 ficha o 199 €/año el Pack Agencias de 5 fichas.`} Cuando la plaza de tu categoría en tu comunidad se ocupa, queda cerrada el resto del año.
               </p>
               {!terminada && <CuentaAtrasFundador className="mt-5" />}
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 {terminada ? (
-                  <Link href={RUTA_TARIFA_GENERAL} className={botonDorado.replace("whitespace-nowrap", "whitespace-normal")}>Contratar Destacado regional, 100 €/año</Link>
+                  <Link href={RUTA_SOLICITUD} className={botonDorado.replace("whitespace-nowrap", "whitespace-normal")}>Solicitar un destacado</Link>
                 ) : (
                   <a href={STRIPE_FUNDADOR} target="_blank" rel="noopener noreferrer" className={botonDorado}>Activar Tarifa Fundador, 50 €/año</a>
                 )}
-                <a href={STRIPE_AGENCIAS} target="_blank" rel="noopener noreferrer" className={botonClaro}>Contratar Pack Agencias, 199 €/año</a>
+                {!terminada && <a href={STRIPE_AGENCIAS} target="_blank" rel="noopener noreferrer" className={botonClaro}>Contratar Pack Agencias, 199 €/año</a>}
               </div>
             </div>
           </div>

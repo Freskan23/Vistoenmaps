@@ -18,14 +18,14 @@ export default function CancelacionesPage() {
         {
           titulo: "Una vez activado",
           parrafos: [
-            "No hay devolución cuando el destacado ya está activo. El año contratado sigue hasta su fecha de fin. No se cancela a mitad de periodo ni se cambia por otra categoría o comunidad.",
+            "No hay devolución cuando el destacado ya está activo. El periodo contratado sigue hasta su fecha de fin. No se cancela a mitad de periodo ni se cambia por otra categoría o zona.",
             `${TITULAR.nombre} no acepta reembolsos de destacados activados. Para cualquier duda: ${TITULAR.email}.`,
           ],
         },
         {
           titulo: "No se renueva solo",
           parrafos: [
-            "Al terminar el año el destacado pasa a expirado y la ficha deja de ir la primera. No se vuelve a cobrar. Si se quiere otro año, hay que contratarlo otra vez al precio vigente, que se muestra sin IVA.",
+            "Al terminar el periodo contratado el destacado pasa a expirado y la ficha deja de ir la primera. No se vuelve a cobrar. Si se quiere seguir, hay que contratarlo otra vez al precio vigente, que se muestra sin IVA.",
             "Unos 30 días y 7 días antes del fin se avisa por correo, cuando ese aviso está activado, con un enlace para recontratar.",
           ],
         },

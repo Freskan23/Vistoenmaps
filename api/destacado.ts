@@ -14,6 +14,27 @@ export const PRECIO_REGIONAL_CENTIMOS = 10000;
 export const PRECIO_NACIONAL_CENTIMOS = 110000;
 export const RESERVA_MINUTOS = 30;
 
+/** Fin de la Tarifa Fundador y del Pack Agencias: 1 de enero de 2027 a las 00:00, hora de Madrid (UTC+1). */
+export const FIN_TARIFA_FUNDADOR_MS = Date.parse("2027-01-01T00:00:00+01:00");
+
+export function tarifaFundadorTerminada(ahora: number = Date.now()): boolean {
+  return ahora >= FIN_TARIFA_FUNDADOR_MS;
+}
+
+/** Precios semanales de los Destacados desde el 1 de enero de 2027 (sin IVA). */
+export const PRECIOS_SEMANALES = [
+  { id: "codigo_postal", ambito: "Código postal", precio: "8 €/semana" },
+  { id: "ciudad", ambito: "Ciudad", precio: "15 €/semana" },
+  { id: "comunidad", ambito: "Comunidad autónoma", precio: "25 €/semana" },
+  { id: "espana", ambito: "Toda España", precio: "80 €/semana" },
+] as const;
+
+export const TEXTO_PRECIOS_SEMANALES =
+  "Desde el 1 de enero de 2027, los Destacados se contratan por semanas (sin IVA): 8 €/semana por código postal, 15 €/semana por ciudad, 25 €/semana por comunidad autónoma y 80 €/semana en toda España.";
+
+export const TEXTO_FUNDADOR_HASTA =
+  "Hasta el 31 de diciembre de 2026 a las 23:59 (hora de Madrid) siguen vigentes la Tarifa Fundador, de 50 €/año por 1 ficha destacada regional, y el Pack Agencias, de 199 €/año por 5 fichas destacadas regionales (sin IVA, pago único y sin renovación automática).";
+
 export const TITULAR = {
   nombre: "PANOJITO LLC",
   forma: "single-member LLC de Montana, Estados Unidos",
@@ -37,7 +58,7 @@ export function etiquetaPrecio(centimos: number): string {
         : Math.round(centimos / 100)
             .toString()
             .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  return `${euros} €/año (sin IVA)`;
+  return `${euros} € (sin IVA)`;
 }
 
 export function pieCheckout(centimos: number): string {
@@ -1379,11 +1400,12 @@ export async function consultarDisponibilidad(db: SupabaseClient, categoria?: st
   }
   return {
     proximamente: false,
-    precios: {
-      regional: etiquetaPrecio(cfg.precioRegional),
-      nacional: etiquetaPrecio(cfg.precioNacional),
-    },
-    importes: { regional: cfg.precioRegional, nacional: cfg.precioNacional },
+    // Desde el 1/1/2027 los Destacados se cobran por semanas; ya no se publican los precios anuales antiguos.
+    modelo: tarifaFundadorTerminada() ? "semanal" : "fundador",
+    preciosSemanales: Object.fromEntries(PRECIOS_SEMANALES.map((p) => [p.id, p.precio + " (sin IVA)"])),
+    precios: tarifaFundadorTerminada()
+      ? { regional: "25 €/semana (sin IVA)", nacional: "80 €/semana (sin IVA)" }
+      : { regional: "50 €/año (sin IVA), Tarifa Fundador hasta el 31/12/2026", nacional: "80 €/semana (sin IVA) desde el 01/01/2027" },
     libres,
     cupos: { regional: cfg.cupoRegional, nacional: cfg.cupoNacional },
     hueco,
@@ -1640,7 +1662,7 @@ export default async function handler(req: any, res: any) {
       res.setHeader("Cache-Control", "no-store");
       const db = servicio();
       if (!db || !process.env.STRIPE_SECRET_KEY) {
-        return res.status(200).json({ proximamente: true, precios: { regional: "100 €/año (sin IVA)", nacional: "1.100 €/año (sin IVA)" }, libres: { regional: null, nacional: null } });
+        return res.status(200).json({ proximamente: true, modelo: tarifaFundadorTerminada() ? "semanal" : "fundador", preciosSemanales: Object.fromEntries(PRECIOS_SEMANALES.map((p) => [p.id, p.precio + " (sin IVA)"])), libres: { regional: null, nacional: null } });
       }
       const datos = await consultarDisponibilidad(db, String(req.query.categoria || "") || undefined, String(req.query.comunidad || "") || undefined);
       res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=60");
@@ -1665,6 +1687,12 @@ export default async function handler(req: any, res: any) {
       if (!pagosListos()) return res.status(200).json({ proximamente: true });
       const db = servicio();
       if (!db) return res.status(200).json({ proximamente: true });
+      // El checkout anual (100 €/año regional, 1.100 €/año nacional) ya no existe: no se cobra ningún importe antiguo.
+      // Hasta el 31/12/2026 la Tarifa Fundador se activa desde /oferta-fundador; desde el 1/1/2027 se solicita por contacto.
+      if (tarifaFundadorTerminada()) {
+        return res.status(409).json({ error: "Los Destacados se contratan por semanas. Escríbenos desde la página de contacto para solicitarlo.", contacto: "/contacto", semanal: true });
+      }
+      return res.status(409).json({ error: "La Tarifa Fundador se activa desde la página de la oferta, hasta el 31 de diciembre a las 23:59.", oferta: "/oferta-fundador" });
       const user = await usuarioDe(req.headers.authorization);
       if (!user) return res.status(401).json({ error: "Entra con tu cuenta para contratar." });
       const raw = await leerCuerpo(req);

@@ -11,6 +11,27 @@ export const PRECIO_REGIONAL_CENTIMOS = 10000;
 export const PRECIO_NACIONAL_CENTIMOS = 110000;
 export const RESERVA_MINUTOS = 30;
 
+/** Fin de la Tarifa Fundador y del Pack Agencias: 1 de enero de 2027 a las 00:00, hora de Madrid (UTC+1). */
+export const FIN_TARIFA_FUNDADOR_MS = Date.parse("2027-01-01T00:00:00+01:00");
+
+export function tarifaFundadorTerminada(ahora: number = Date.now()): boolean {
+  return ahora >= FIN_TARIFA_FUNDADOR_MS;
+}
+
+/** Precios semanales de los Destacados desde el 1 de enero de 2027 (sin IVA). */
+export const PRECIOS_SEMANALES = [
+  { id: "codigo_postal", ambito: "Código postal", precio: "8 €/semana" },
+  { id: "ciudad", ambito: "Ciudad", precio: "15 €/semana" },
+  { id: "comunidad", ambito: "Comunidad autónoma", precio: "25 €/semana" },
+  { id: "espana", ambito: "Toda España", precio: "80 €/semana" },
+] as const;
+
+export const TEXTO_PRECIOS_SEMANALES =
+  "Desde el 1 de enero de 2027, los Destacados se contratan por semanas (sin IVA): 8 €/semana por código postal, 15 €/semana por ciudad, 25 €/semana por comunidad autónoma y 80 €/semana en toda España.";
+
+export const TEXTO_FUNDADOR_HASTA =
+  "Hasta el 31 de diciembre de 2026 a las 23:59 (hora de Madrid) siguen vigentes la Tarifa Fundador, de 50 €/año por 1 ficha destacada regional, y el Pack Agencias, de 199 €/año por 5 fichas destacadas regionales (sin IVA, pago único y sin renovación automática).";
+
 export const TITULAR = {
   nombre: "PANOJITO LLC",
   forma: "single-member LLC de Montana, Estados Unidos",
@@ -34,7 +55,7 @@ export function etiquetaPrecio(centimos: number): string {
         : Math.round(centimos / 100)
             .toString()
             .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  return `${euros} €/año (sin IVA)`;
+  return `${euros} € (sin IVA)`;
 }
 
 export function pieCheckout(centimos: number): string {

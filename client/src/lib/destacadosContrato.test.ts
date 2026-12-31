@@ -2,6 +2,8 @@ import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   PRECIO_NACIONAL_CENTIMOS,
+  tarifaFundadorTerminada,
+  PRECIOS_SEMANALES,
   PRECIO_REGIONAL_CENTIMOS,
   TEXTO_IVA,
   TITULAR,
@@ -23,9 +25,9 @@ function fila(parcial: Partial<FilaHueco> & Pick<FilaHueco, "tipo" | "categoria"
 }
 
 describe("precios sin IVA", () => {
-  it("etiqueta 100 y 1.100 sin añadir impuestos", () => {
-    expect(etiquetaPrecio(PRECIO_REGIONAL_CENTIMOS)).toBe("100 €/año (sin IVA)");
-    expect(etiquetaPrecio(PRECIO_NACIONAL_CENTIMOS)).toBe("1.100 €/año (sin IVA)");
+  it("etiqueta importes sin añadir impuestos ni periodo anual", () => {
+    expect(etiquetaPrecio(PRECIO_REGIONAL_CENTIMOS)).toBe("100 € (sin IVA)");
+    expect(etiquetaPrecio(PRECIO_NACIONAL_CENTIMOS)).toBe("1.100 € (sin IVA)");
     expect(TEXTO_IVA).toContain("no repercute el IVA español");
     expect(TEXTO_IVA).toContain("inversión del sujeto pasivo");
   });
@@ -49,7 +51,7 @@ describe("precios sin IVA", () => {
     expect(texto).not.toContain("automatic_tax");
     expect(texto).not.toContain("payment_method_types");
     expect(texto).toContain('"currency":"eur"');
-    expect(texto).toContain("100 €/año (sin IVA)");
+    expect(texto).toContain("100 € (sin IVA)");
     expect(texto).toContain(TITULAR.ein);
     expect(texto).toContain("invoice_creation");
     const linea = (params.line_items as { price_data: { unit_amount: number } }[])[0];
@@ -115,5 +117,15 @@ describe("fichas de pago", () => {
     expect(lista[0].destacado_alcance).toBe("espana");
     expect(lista[1].super_destacado).toBeUndefined();
     expect(lista[1].destacado).toBe(true);
+  });
+});
+
+describe("tarifas semanales desde 2027", () => {
+  it("la Tarifa Fundador termina el 1 de enero de 2027 a las 00:00 hora de Madrid", () => {
+    expect(tarifaFundadorTerminada(Date.parse("2026-12-31T23:59:59+01:00"))).toBe(false);
+    expect(tarifaFundadorTerminada(Date.parse("2027-01-01T00:00:00+01:00"))).toBe(true);
+  });
+  it("publica los cuatro precios semanales", () => {
+    expect(PRECIOS_SEMANALES.map((p) => p.precio)).toEqual(["8 €/semana", "15 €/semana", "25 €/semana", "80 €/semana"]);
   });
 });

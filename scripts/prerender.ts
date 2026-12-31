@@ -3,7 +3,7 @@ import { metaDescripcion, tituloPagina, valoracionVisible } from "../client/src/
 import { construirJsonLdResenas } from "../shared/opiniones.mjs";
 import { guiaTatuajesCoruna as gt, mapaEstudio, mapaResenasTatuajeria as mr } from "../client/src/data/guiaTatuajesCoruna.ts";
 import { comunidadDeCiudad } from "../client/src/lib/comunidades.ts";
-import { TEXTO_IVA, TITULAR, etiquetaPrecio, PRECIO_REGIONAL_CENTIMOS, PRECIO_NACIONAL_CENTIMOS } from "../client/src/lib/destacadosContrato.ts";
+import { TEXTO_IVA, TITULAR } from "../client/src/lib/destacadosContrato.ts";
 import { negocioFueraDeEspana } from "../shared/fuera-espana.mjs";
 import { esFichaTier1, robotsDeBarrio, robotsDeCategoria, robotsDeCiudad, robotsDeFicha } from "../shared/indexacion.mjs";
 import { htmlAnuncioCiudad } from "../client/src/data/anunciosCiudad.ts";
@@ -979,20 +979,20 @@ for (const lg of LEGALES) {
 generatePage({
   route: "/destacados",
   title: "Destaca tu negocio | Visto en Maps",
-  description: `Destacado regional a ${etiquetaPrecio(PRECIO_REGIONAL_CENTIMOS)} o nacional a ${etiquetaPrecio(PRECIO_NACIONAL_CENTIMOS)}. Pago único, sin renovación automática.`,
+  description: "Destacados en Visto en Maps: Tarifa Fundador de 50 €/año hasta el 31 de diciembre de 2026; desde el 1 de enero de 2027, por semanas desde 8 €/semana. Sin IVA.",
   canonical: `${BASE_URL}/destacados`,
   schemaJson: [],
-  ssrHtml: `<main><h1>Destaca tu ficha</h1><p>Regional: ${esc(etiquetaPrecio(PRECIO_REGIONAL_CENTIMOS))}. Nacional: ${esc(etiquetaPrecio(PRECIO_NACIONAL_CENTIMOS))}. Pago único de un año, sin renovación automática y sin devolución una vez activado. Tarjeta o Bizum.</p><p>${esc(TEXTO_IVA)}</p><p>Prestador: ${esc(TITULAR.nombre)}, EIN ${esc(TITULAR.ein)}, ${esc(TITULAR.direccion)}. ${esc(TITULAR.email)}.</p><p><a href="/condiciones-contratacion">Condiciones de contratación</a> · <a href="/cancelaciones">Cancelaciones</a></p></main>`,
+  ssrHtml: `<main><h1>Destaca tu ficha</h1><p>Hasta el 31 de diciembre de 2026 a las 23:59 (hora de Madrid) siguen vigentes la Tarifa Fundador, de 50 €/año por 1 ficha destacada regional, y el Pack Agencias, de 199 €/año por 5 fichas (sin IVA, pago único y sin renovación automática).</p><p>Desde el 1 de enero de 2027, los Destacados se contratan por semanas (sin IVA): 8 €/semana por código postal, 15 €/semana por ciudad, 25 €/semana por comunidad autónoma y 80 €/semana en toda España.</p><p>Sin devolución una vez activado el destacado.</p><p>${esc(TEXTO_IVA)}</p><p>Prestador: ${esc(TITULAR.nombre)}, EIN ${esc(TITULAR.ein)}, ${esc(TITULAR.direccion)}. ${esc(TITULAR.email)}.</p><p><a href="/condiciones-contratacion">Condiciones de contratación</a> · <a href="/cancelaciones">Cancelaciones</a></p></main>`,
 });
 count++;
 generatePage({
   route: "/oferta-fundador",
   title: "Oferta Fundador: Negocio Destacado regional | Visto en Maps",
-  description: "Negocio Destacado regional en Visto en Maps con Tarifa Fundador: 50 €/año por 1 ficha o Pack Agencias de 5 fichas por 199 €/año. Sin IVA y sin renovación automática.",
+  description: "Negocio Destacado regional en Visto en Maps con Tarifa Fundador: 50 €/año por 1 ficha o Pack Agencias de 5 fichas por 199 €/año, hasta el 31 de diciembre de 2026. Después, Destacados por semanas. Sin IVA.",
   canonical: `${BASE_URL}/oferta-fundador`,
   robots: "noindex,follow",
   schemaJson: [],
-  ssrHtml: `<main><h1>Tu negocio, el primero de su categoría en toda tu comunidad autónoma</h1><p>Con el Negocio Destacado regional, tu ficha queda fijada la primera y marcada como destacada en su categoría dentro de toda tu comunidad, con enlace directo a tu web y acceso inmediato a tu contacto.</p><h2>Tarifas de lanzamiento</h2><p>Tarifa Fundador: 1 ficha destacada regional, 50 €/año (sin IVA). La Tarifa Fundador termina el 31 de diciembre a las 23:59 (hora de Madrid). <a href="https://buy.stripe.com/3cI3cu4X37Mb98D9nq6g80v" data-tarifa-fundador>Activar Tarifa Fundador</a>.</p><p data-tarifa-fundador-fin hidden>La Tarifa Fundador ha terminado. Destacado regional: 1 ficha, 100 €/año (sin IVA). <a href="/destacados">Contratar Destacado regional, 100 €/año</a>.</p><script>(function(){if(Date.now()>Date.parse("2026-12-31T23:59:59+01:00")){var a=document.querySelectorAll("[data-tarifa-fundador]");for(var i=0;i<a.length;i++){a[i].parentNode.hidden=true;}var f=document.querySelector("[data-tarifa-fundador-fin]");if(f){f.hidden=false;}}})();</script><p>Pack Agencias: 5 fichas destacadas regionales, 199 €/año (sin IVA). <a href="https://buy.stripe.com/dRm5kC89f6I770v2Z26g80w">Contratar Pack Agencias</a>.</p><p>Pago único anual, sin renovación automática. Solo existe 1 plaza regional por categoría y comunidad autónoma.</p><p>${esc(TITULAR.nombre)} · ${esc(TITULAR.email)}.</p><p><a href="/condiciones-contratacion">Condiciones de contratación</a> · <a href="/cancelaciones">Cancelaciones</a></p></main>`,
+  ssrHtml: `<main><h1>Tu negocio, el primero de su categoría en toda tu comunidad autónoma</h1><p>Con el Negocio Destacado regional, tu ficha queda fijada la primera y marcada como destacada en su categoría dentro de toda tu comunidad, con enlace directo a tu web y acceso inmediato a tu contacto.</p><div data-tarifa-fundador><h2>Tarifas de la Edición Fundador</h2><p>Tarifa Fundador: 1 ficha destacada regional, 50 €/año (sin IVA). La Tarifa Fundador termina el 31 de diciembre de 2026 a las 23:59 (hora de Madrid). <a href="https://buy.stripe.com/3cI3cu4X37Mb98D9nq6g80v">Activar Tarifa Fundador</a>.</p><p>Pack Agencias: 5 fichas destacadas regionales, 199 €/año (sin IVA). <a href="https://buy.stripe.com/dRm5kC89f6I770v2Z26g80w">Contratar Pack Agencias</a>.</p><p>Pago único anual, sin renovación automática.</p></div><div data-tarifa-fundador-fin hidden><h2>Destacados por semanas</h2><p>La Tarifa Fundador ha terminado. Los Destacados se contratan por semanas (sin IVA): 8 €/semana por código postal, 15 €/semana por ciudad, 25 €/semana por comunidad autónoma y 80 €/semana en toda España. <a href="/contacto">Solicitar un destacado</a>.</p></div><p data-tarifa-fundador>Desde el 1 de enero de 2027, los Destacados se contratan por semanas (sin IVA): 8 €/semana por código postal, 15 €/semana por ciudad, 25 €/semana por comunidad autónoma y 80 €/semana en toda España.</p><script>(function(){if(Date.now()>=Date.parse("2027-01-01T00:00:00+01:00")){var a=document.querySelectorAll("[data-tarifa-fundador]");for(var i=0;i<a.length;i++){a[i].hidden=true;}var f=document.querySelector("[data-tarifa-fundador-fin]");if(f){f.hidden=false;}}})();</script><p>Solo existe 1 plaza regional por categoría y comunidad autónoma.</p><p>${esc(TITULAR.nombre)} · ${esc(TITULAR.email)}.</p><p><a href="/condiciones-contratacion">Condiciones de contratación</a> · <a href="/cancelaciones">Cancelaciones</a></p></main>`,
 });
 count++;
 generatePage({
@@ -1001,7 +1001,7 @@ generatePage({
   description: "Condiciones del destacado: precio sin IVA, pago único y prestador PANOJITO LLC.",
   canonical: `${BASE_URL}/condiciones-contratacion`,
   schemaJson: [],
-  ssrHtml: `<main><h1>Condiciones de contratación</h1><p>${esc(TITULAR.nombre)}, ${esc(TITULAR.forma)}. Domicilio: ${esc(TITULAR.direccion)}. EIN: ${esc(TITULAR.ein)}. Contacto: ${esc(TITULAR.email)}.</p><p>Regional ${esc(etiquetaPrecio(PRECIO_REGIONAL_CENTIMOS))}. Nacional ${esc(etiquetaPrecio(PRECIO_NACIONAL_CENTIMOS))}. Pago único, sin renovación automática.</p><p>${esc(TEXTO_IVA)}</p></main>`,
+  ssrHtml: `<main><h1>Condiciones de contratación</h1><p>${esc(TITULAR.nombre)}, ${esc(TITULAR.forma)}. Domicilio: ${esc(TITULAR.direccion)}. EIN: ${esc(TITULAR.ein)}. Contacto: ${esc(TITULAR.email)}.</p><p>Hasta el 31 de diciembre de 2026 a las 23:59 (hora de Madrid) siguen vigentes la Tarifa Fundador, de 50 €/año por 1 ficha destacada regional, y el Pack Agencias, de 199 €/año por 5 fichas (sin IVA, pago único y sin renovación automática).</p><p>Desde el 1 de enero de 2027, los Destacados se contratan por semanas (sin IVA): 8 €/semana por código postal, 15 €/semana por ciudad, 25 €/semana por comunidad autónoma y 80 €/semana en toda España.</p><p>Sin renovación automática.</p><p>${esc(TEXTO_IVA)}</p></main>`,
 });
 count++;
 generatePage({
@@ -1010,7 +1010,7 @@ generatePage({
   description: "Sin devolución una vez activado el destacado. No hay renovación automática.",
   canonical: `${BASE_URL}/cancelaciones`,
   schemaJson: [],
-  ssrHtml: `<main><h1>Política de cancelaciones</h1><p>La reserva dura 30 minutos. Una vez activado el destacado no hay devolución. No se renueva solo. El precio, ${esc(etiquetaPrecio(PRECIO_REGIONAL_CENTIMOS))} o ${esc(etiquetaPrecio(PRECIO_NACIONAL_CENTIMOS))}, no lleva IVA añadido. ${esc(TITULAR.nombre)} · ${esc(TITULAR.email)}.</p></main>`,
+  ssrHtml: `<main><h1>Política de cancelaciones</h1><p>La reserva dura 30 minutos. Una vez activado el destacado no hay devolución. No se renueva solo. El precio no lleva IVA añadido. ${esc(TITULAR.nombre)} · ${esc(TITULAR.email)}.</p></main>`,
 });
 count++;
 
